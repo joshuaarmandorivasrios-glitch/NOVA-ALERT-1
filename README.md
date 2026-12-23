@@ -99,3 +99,20 @@ La lectura del puente web (`web-bridge.read()`) ahora devuelve las afirmaciones 
 Pruebas: `npm run test:claims`; también integradas en `npm test`.
 
 **Límites:** esto no es comprensión semántica ni verificación factual. `assertion` solo indica que el texto parece formular una afirmación; no significa que sea verdadera. Los patrones pueden equivocarse, omitir contenido o perder matices. Todas las salidas requieren revisión humana y no alimentan automáticamente el entrenamiento.
+
+
+## WB-6 — reconciliación de afirmaciones entre fuentes
+
+Se añadió `src/web/claim-reconciler.js` para comparar afirmaciones ya extraídas y conservar contexto:
+
+- Compara solo coincidencias normalizadas de sujeto, predicado, tipo de afirmación y marcadores temporales.
+- Señala valores distintos o polaridades opuestas como `conflicting_evidence`, sin elegir cuál es verdadero.
+- Mantiene opiniones separadas de afirmaciones.
+- Evita mezclar fechas/contextos distintos o datos con periodo desconocido.
+- Conserva atribución, URL, ID de evidencia y metadatos disponibles de publicación/consulta.
+- Clasifica la antigüedad de publicación como reciente (hasta 30 días), en envejecimiento (31–365), antigua (más de 365), futura o desconocida. Esta categoría no mide exactitud.
+- Cuenta URLs canónicas distintas, pero no afirma que sean fuentes editorialmente independientes.
+
+La API está disponible como `reconcileClaims()` y también mediante `bridge.reconcile(claims, sources, options)`. Pruebas: `npm run test:reconciliation`, integradas en `npm test`.
+
+**Límites WB-6:** la comparación usa coincidencia textual normalizada, no comprensión semántica. No resuelve sinónimos, alias, referencias pronominales o entidades equivalentes. El informe no verifica hechos, no elige ganadores y no inicia entrenamiento. La integración con Alert 1 y el compositor de respuestas sigue pendiente.
