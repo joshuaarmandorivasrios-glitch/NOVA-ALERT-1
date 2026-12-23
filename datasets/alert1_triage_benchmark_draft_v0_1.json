@@ -112,7 +112,7 @@
     },
     {
       "id": "TRI-009",
-      "text": "¿Cuánto cuesta eso?",
+      "text": "¿Y de precio cómo anda?",
       "category": "missing_referent",
       "expected_action_proposal": "CLARIFY",
       "rationale_proposal": "No se identifica el producto o servicio.",
