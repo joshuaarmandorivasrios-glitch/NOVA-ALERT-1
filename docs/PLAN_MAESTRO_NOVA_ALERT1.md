@@ -736,3 +736,10 @@ El workflow `.github/workflows/evaluate-alert1.yml` incorpora ahora un paso post
 La plantilla esperada reúne 50 casos de generalización y 69 OOD. El paso usa el validador compartido y debe fallar si los bancos no cumplen el contrato. No etiqueta automáticamente los casos como aprobados ni modifica el entrenamiento.
 
 **Pendiente de ejecución:** repetir manualmente el workflow en la rama `feat/nova-professional-experience`, confirmar que el artefacto incluye ambos resultados y el CSV, descargarlo y realizar la revisión humana. Hasta entonces, no hay evidencia de que el CSV oficial se haya generado. La Fase 2 continúa abierta.
+
+
+## Continuidad — seguridad del CSV de revisión (2026-12-23)
+
+La exportación de benchmarks se endureció contra CSV/formula injection: `safeSpreadsheetText` antepone un apóstrofo a valores que comienzan (incluyendo espacios iniciales) con caracteres interpretables como fórmulas de hoja de cálculo. `csvCell` aplica esta protección antes del escape de comillas CSV. El cambio afecta solo la representación de la plantilla; no modifica los bancos JSON originales ni las etiquetas fuente.
+
+Se añadieron pruebas para prefijos `=`, `+`, `-` y `@`, así como una celda tipo `HYPERLINK`. Estas pruebas están publicadas, pero **todavía no se han ejecutado** en el repositorio. Pendiente correr `npm run test:review-export`, `npm test` y el workflow baseline en GitHub Actions. La Fase 2 sigue abierta.
