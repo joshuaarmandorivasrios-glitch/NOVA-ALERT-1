@@ -1,0 +1,37 @@
+name: Entrenar Alert 1 (candidato limpio)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencia numérica
+        run: python -m pip install --upgrade pip numpy
+      - name: Validar scripts
+        run: python -m py_compile tools/entrenar_limpio.py
+      - name: Entrenar Alert 1 con particiones limpias
+        env:
+          OPENBLAS_NUM_THREADS: "1"
+          OMP_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
+        run: |
+          python tools/entrenar_limpio.py Proyecto_Nova_v3.zip --dataset datasets/alert1_intent_catalog_v1.json --epochs 500 --out alert1-clean-output
+      - name: Guardar candidato y métricas
+        uses: actions/upload-artifact@v4
+        with:
+          name: alert1-clean-candidate
+          path: alert1-clean-output/
+          if-no-files-found: error
+          retention-days: 30
