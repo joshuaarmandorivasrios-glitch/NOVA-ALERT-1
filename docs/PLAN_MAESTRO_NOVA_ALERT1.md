@@ -710,3 +710,20 @@ Commits de este bloque: `2e7ddf9`, `b962b3c`, `3b2f066`, `10e0570`, `24363ea`.
 Commits de corrección: `354966a`, `1b709b0`, `6ee6cf8`, `7e93d4c`.
 
 **Alcance de la prueba:** el 12/12 valida solamente el módulo de validación de datasets y sus fixtures. No equivale a una evaluación del modelo ni a aprobar la Fase 2.
+
+
+---
+
+## Continuidad — preparación de revisión humana de benchmarks (2026-12-23)
+
+Se añadió una utilidad para convertir los dos bancos actuales en una plantilla CSV de revisión sin tocar los datos originales:
+
+- `tools/exportar_revision_benchmarks.js` genera una fila por cada uno de los 50 casos válidos y 69 casos OOD.
+- El exportador ejecuta primero los validadores compartidos; un banco inválido detiene la exportación.
+- La plantilla contiene estado de revisión, etiqueta corregida y notas para que el revisor no sobrescriba las etiquetas originales.
+- `docs/REVISION_HUMANA_BENCHMARKS.md` define criterios de aprobación, corrección, ambigüedad e invalidez, además de reglas para evitar contaminación entre prueba y entrenamiento.
+- Cuatro pruebas unitarias del exportador se ejecutaron localmente con Node.js 22.16.0: **4/4 aprobadas**.
+
+**Pendiente:** ejecutar `npm test` completo; generar la plantilla con los bancos oficiales; revisar manualmente los 119 casos; ejecutar el workflow baseline y auditar los artefactos.
+
+Este bloque no modifica pesos, benchmarks ni el runtime de Nova. No representa una mejora de precisión ni cierra la Fase 2.
