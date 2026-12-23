@@ -31,7 +31,7 @@ aside hr{width:100%;border:0;border-top:1px solid color-mix(in srgb,var(--ink) 1
 #welcome{width:100%;margin:auto;display:flex;flex-direction:column;align-items:center;text-align:center;padding:22px 0 32px;animation:nova-in .5s ease both}
 .nova-orb{width:70px;height:70px;border-radius:24px;display:grid;place-items:center;margin-bottom:25px;background:radial-gradient(circle at 30% 24%,#eee9ff,#a38ce9 43%,#5c4a96 90%);box-shadow:0 0 0 9px #a78bfa0c,0 15px 50px #9277e044;position:relative}
 .nova-orb:after{content:"";position:absolute;inset:7px;border:1px solid #ffffff75;border-radius:18px}
-.nova-orb svg{width:33px;height:33px;stroke:#211a36;stroke-width:1.8;fill:none}
+.nova-orb svg{width:48px;height:48px;overflow:visible}.nova-orb .nova-orbit,.nova-orb .nova-ray{stroke:#211a36}.nova-orb .nova-flare{fill:#211a36;stroke:#211a36}.nova-orb .nova-core{fill:#211a36;stroke:#fff}.nova-orb .nova-particle{fill:#211a36}
 #welcome h1{font-size:clamp(28px,4vw,42px);line-height:1.12;letter-spacing:-.045em;font-weight:650;margin:0 0 12px}
 #welcome .sub{max-width:480px;color:color-mix(in srgb,var(--ink) 56%,transparent);margin:0 0 28px}
 .prompt-grid{width:min(680px,100%);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -50,14 +50,16 @@ aside hr{width:100%;border:0;border-top:1px solid color-mix(in srgb,var(--ink) 1
 .brand-row{display:flex;align-items:center;gap:12px;padding:9px 9px 16px}
 .brandmark{width:39px;height:39px;min-width:39px;display:grid;place-items:center;padding:5px;border:1px solid color-mix(in srgb,var(--a) 28%,transparent);border-radius:13px;background:linear-gradient(145deg,color-mix(in srgb,var(--a) 22%,var(--side)),var(--side));color:var(--a);box-shadow:0 5px 22px color-mix(in srgb,var(--a) 12%,transparent)}
 .brandmark svg{width:100%;height:100%;overflow:visible}
-.nova-frame{fill:none;stroke:currentColor;stroke-width:3.2;stroke-linejoin:round;opacity:.82}
-.nova-letter{fill:none;stroke:currentColor;stroke-width:5.2;stroke-linecap:round;stroke-linejoin:round}
-.nova-node{fill:#fff;stroke:var(--a);stroke-width:1.8}
+.nova-orbit{fill:none;stroke:currentColor;stroke-width:2;stroke-dasharray:3 2;opacity:.65}
+.nova-ray{fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;opacity:.82}
+.nova-flare{fill:currentColor;opacity:.18;stroke:currentColor;stroke-width:1.2;stroke-linejoin:round}
+.nova-core{fill:currentColor;stroke:#fff;stroke-width:1.4}
+.nova-particle{fill:currentColor;stroke:none}
 .brandmark.spin{animation:nova-mark-spin .68s cubic-bezier(.2,.8,.2,1)}
 @keyframes nova-mark-spin{0%{transform:rotate(0) scale(1)}45%{transform:rotate(14deg) scale(1.12)}100%{transform:rotate(0) scale(1)}}
 .header-mark{width:35px;height:35px;min-width:35px;padding:4px}
 .nova-orb{width:76px;height:76px;border-radius:25px}
-.nova-orb svg{width:48px;height:48px;stroke:none;fill:none}.nova-orb .nova-frame{stroke:#211a36;stroke-width:3.2}.nova-orb .nova-letter{stroke:#211a36;stroke-width:5.2;stroke-linecap:round;stroke-linejoin:round}.nova-orb .nova-node{fill:#211a36;stroke:#fff;stroke-width:1.5}
+.nova-orb svg{width:48px;height:48px;overflow:visible}.nova-orb .nova-orbit,.nova-orb .nova-ray{stroke:#211a36}.nova-orb .nova-flare{fill:#211a36;stroke:#211a36}.nova-orb .nova-core{fill:#211a36;stroke:#fff}.nova-orb .nova-particle{fill:#211a36}
 .nova-dialog{width:min(440px,calc(100% - 28px));max-width:440px;padding:23px;border:1px solid color-mix(in srgb,var(--ink) 13%,transparent);border-radius:22px;background:var(--side);color:var(--ink);box-shadow:0 25px 90px #0008}
 .nova-dialog::backdrop{background:#07070bcc;backdrop-filter:blur(7px)}
 .nova-dialog h2{font-size:22px;letter-spacing:-.035em;margin:3px 0 12px}
