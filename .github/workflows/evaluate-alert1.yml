@@ -1,6 +1,9 @@
 name: Evaluar Alert 1 (baseline independiente)
 
 on:
+  push:
+    branches:
+      - feat/nova-professional-experience
   workflow_dispatch:
 
 permissions:
