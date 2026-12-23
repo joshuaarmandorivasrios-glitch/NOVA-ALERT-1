@@ -169,3 +169,16 @@ La aprobación 9/9 solo cubre el módulo de métricas. No se marca la Fase 2 com
 - [ ] Obtener los artefactos de 50 casos válidos y 69 OOD.
 
 **Importante:** el cambio es código preparado; no se marca como validado hasta ejecutar las pruebas.
+
+
+### Cargador de modelo y pruebas — 2026-12-23
+
+- [x] Añadido extractor compartido para el bloque inline que declara `function think()`.
+- [x] Ambos evaluadores usan el mismo extractor.
+- [x] Añadidos cuatro tests del cargador y conectados a `npm test`.
+- [x] Ejecución local aislada del cargador: **4/4 pass**.
+- [ ] Ejecutar los 12 tests de métricas ampliados.
+- [ ] Ejecutar `npm test` completo (integridad + métricas + cargador).
+- [ ] Probar el HTML original y obtener artefactos de 50 casos válidos + 69 OOD.
+
+El 4/4 corresponde únicamente a los fixtures del cargador; no certifica la evaluación integral de Alert 1.
