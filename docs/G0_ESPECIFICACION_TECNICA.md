@@ -1,6 +1,6 @@
 # Nova — G0: especificación del primer experimento generativo
 
-**Estado:** tokenizer, atención causal, forward, pérdida, backward completo, Adam, paso causal y ejecutor secuencial de microentrenamiento implementados. Termux confirmó 70/70 pruebas del paso causal; el ejecutor secuencial está pendiente de validación local.
+**Estado:** tokenizer, atención causal, forward, pérdida, backward completo, Adam, paso causal y ejecutor secuencial de microentrenamiento implementados. Termux confirmó 75/75 pruebas, incluyendo el ejecutor secuencial. La evaluación de pérdida sin actualización está implementada y pendiente de validación local.
 **Rama:** feat/nova-professional-experience
 **Principio:** todos los pesos se inicializarán aleatoriamente. No se importarán pesos ni embeddings de modelos preentrenados.
 
@@ -49,6 +49,7 @@ Antes de cualquier entrenamiento lingüístico: aprobar licencia y privacidad; d
 - [x] Forward y backward producen valores finitos.
 - [x] Los gradientes son finitos y los pesos cambian tras un paso Adam.
 - [ ] En un microconjunto sintético, la pérdida de entrenamiento baja de forma reproducible.
+- [x] Evaluación next-token de solo lectura, ponderada por cantidad de tokens y reproducible (pruebas locales pendientes).
 - [ ] El checkpoint guarda pesos, configuración, convención de tokens, semilla y estado necesario.
 - [ ] Guardar y volver a cargar reproduce logits dentro de tolerancia numérica.
 - [ ] La generación es autoregresiva y respeta el contexto máximo.
@@ -72,12 +73,12 @@ GitHub Actions ejecutará pruebas unitarias y smoke tests pequeños, no entrenam
 ## 8. Siguiente bloque
 
 1. Validar en Termux el primer paso de entrenamiento causal.
-2. Validar el ejecutor secuencial de microentrenamiento sintético con límite explícito de pasos.
-3. Medir pérdida inicial/final sin confundir memorización con comprensión.
+2. Validar evaluación next-token de solo lectura y ponderada por token.
+3. Ejecutar un experimento sintético controlado y medir pérdida inicial/final sin confundir memorización con comprensión.
 4. Diseñar checkpoints reanudables y pruebas de guardar/cargar.
 5. Auditar resultados antes de abrir G1.
 
-**Estado actual:** existe un Transformer G0 con pesos aleatorios propios, forward y backward completos, pérdida next-token y Adam. `train_step` conecta estas piezas en una actualización causal sobre una secuencia. Aún no hay microentrenamiento de varias secuencias, checkpoint, generación validada ni entrenamiento lingüístico. No es un chatbot.
+**Estado actual:** existe un Transformer G0 con pesos aleatorios propios, forward y backward completos, pérdida next-token y Adam. `train_step` conecta estas piezas en una actualización causal sobre una secuencia. Existe un ejecutor secuencial de microentrenamiento y una función de evaluación de pérdida de solo lectura; falta validar localmente esta última y medir descenso reproducible en un microconjunto. Aún no hay checkpoint, generación validada ni entrenamiento lingüístico. No es un chatbot.
 
 ## 9. Implementación forward actual
 
@@ -107,6 +108,6 @@ La actualización valida el conjunto completo antes de mutar parámetros. Rechaz
 
 Pruebas nuevas en `tests/test_nova_g0_optimizer.py` verifican la fórmula del primer paso, descenso de una función cuadrática sintética, múltiples tensores, errores sin mutación parcial e integración con forward + pérdida + backward de un Transformer pequeño.
 
-**Paso de entrenamiento:** `nova_g0/training.py` implementa `train_step`: desplaza la secuencia para next-token prediction, ejecuta forward, calcula cross-entropy, retropropaga, aplica clipping global opcional y actualiza los parámetros con Adam. Devuelve pérdida, norma del gradiente, cantidad de tokens y número de paso. `train_sequence_steps` permite repetir un número explícito y limitado de pasos sobre secuencias pequeñas, recorriéndolas en orden cíclico y determinista. Cada secuencia actualiza los pesos antes de procesar la siguiente; no es entrenamiento batch paralelo.
+**Paso de entrenamiento:** `nova_g0/training.py` implementa `train_step`: desplaza la secuencia para next-token prediction, ejecuta forward, calcula cross-entropy, retropropaga, aplica clipping global opcional y actualiza los parámetros con Adam. Devuelve pérdida, norma del gradiente, cantidad de tokens y número de paso. `train_sequence_steps` permite repetir un número explícito y limitado de pasos sobre secuencias pequeñas, recorriéndolas en orden cíclico y determinista. Cada secuencia actualiza los pesos antes de procesar la siguiente; no es entrenamiento batch paralelo. `evaluate_sequence_loss` calcula la pérdida next-token ponderada por cantidad de tokens sin modificar pesos ni estado de Adam, para comparar evaluación antes y después del microentrenamiento.
 
 **Límites:** aún no hay entrenamiento por batches ni corpus, scheduler, weight decay, checkpoint reanudable ni generación autoregresiva validada. El ejemplo cuadrático y el smoke test del Transformer son pruebas de ingeniería, no evidencia de comprensión o diálogo competente.
