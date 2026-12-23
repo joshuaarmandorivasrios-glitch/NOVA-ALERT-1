@@ -536,7 +536,7 @@ Run CI verificado: [51365962466](https://github.com/joshuaarmandorivasrios-glitc
 - [x] Añadir metadatos de procedencia (URL, proveedor, fecha de publicación si existe y fecha de recuperación).
 - [x] Marcar el contenido recuperado como `untrusted_external_content`.
 - [x] Añadir pruebas unitarias con fetch simulado; la suite se ejecuta en GitHub Actions.
-- [ ] Cerrar la validación de CI de WB-1/WB-2 sobre el HEAD más reciente; los intentos anteriores detectaron un test con expectativa incorrecta de mensaje y se corrigió sin relajar la protección.
+- [x] Validar WB-1/WB-2 con CI exitoso: **72/72 pruebas, 0 fallos, 0 omitidas** en run `51377729304`, commit `74fb50e`. El HEAD actual añade únicamente documentación posterior; queda pendiente una repetición final sobre ese HEAD.
 - [ ] Hacer una prueba de integración de red controlada contra la API pública desde un entorno de ejecución autorizado.
 - [ ] Añadir otros proveedores mediante adaptadores independientes después de revisar sus términos.
 - [ ] Conectar el puente al router y al generador conversacional futuro; todavía no está conectado al modelo HTML original.
