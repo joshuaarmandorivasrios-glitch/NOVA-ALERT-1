@@ -153,3 +153,15 @@ Se añadió `src/web/corpus-curator.js` y `tools/corpus-curator.test.js`.
 La curación exige que el texto sea explícitamente público, que el método de recopilación sea una API oficial, un dataset licenciado o material proporcionado por el usuario, que se hayan revisado las condiciones de la fuente y que la licencia esté en una lista inicial permitida (CC0, CC-BY, CC-BY-SA o dominio público). También descarta URLs no HTTPS, textos fuera de tamaño, posibles correos/teléfonos y duplicados exactos normalizados.
 
 **Importante:** público no significa automáticamente reutilizable. Esta puerta es deliberadamente conservadora y el detector de datos de contacto es heurístico, no garantiza anonimización. No se ha recopilado ni entrenado ningún texto real. Las redes sociales requerirán adaptadores de API oficiales, revisión de términos y permisos/licencias apropiados. La aceptación de un registro no certifica por sí sola el cumplimiento legal ni la calidad lingüística.
+
+## WB-3 — búsqueda federada y metadatos académicos
+
+Se añadieron dos adaptadores:
+
+- `crossref-provider.js`: consulta la API pública oficial de Crossref y devuelve metadatos bibliográficos (título, DOI, editorial, tipo, fecha y autores). No descarga ni reproduce abstracts ni artículos.
+- `federated-provider.js`: combina proveedores, limita el número de resultados, deduplica URLs y tolera fallos parciales.
+- `createDefaultSearchProvider()`: configura Wikipedia en español + Crossref. El puente continúa en modo offline por defecto.
+
+Los resultados bibliográficos se marcan con `sourceType: bibliographic_metadata` y conservan el DOI. Un DOI no implica que el texto completo sea abierto ni que pueda usarse para entrenamiento. La búsqueda de Crossref es metadatos únicamente; la lectura de páginas sigue restringida por la allowlist del lector y no intenta abrir automáticamente páginas de editoriales.
+
+Se añadieron pruebas específicas para el endpoint oficial, límites, errores HTTP, normalización de metadatos, deduplicación y fallos parciales. La validación de red real queda separada de las pruebas unitarias simuladas.
