@@ -616,3 +616,16 @@ Se añadió `npm run test:benchmarks` y el workflow de evaluación ejecutará la
 - [x] Añadir tres grupos de pruebas de regresión para entradas inválidas.
 
 **Pendiente de ejecución:** los nuevos casos están escritos, pero aún no se ha ejecutado la suite ampliada ni el workflow completo. No se declara aprobada esta ampliación hasta obtener salida real de Node/GitHub Actions.
+
+
+### Carga robusta del código del modelo — 2026-12-23
+
+- [x] Crear `tools/cargar_modelo.js` para extraer la función global `think()` del bloque inline correcto.
+- [x] Ignorar scripts externos y bloques auxiliares que no contienen `think()`.
+- [x] Aceptar etiquetas script con atributos y variaciones de espacios/mayúsculas.
+- [x] Rechazar ausencia de `think()` o extracción ambigua.
+- [x] Reutilizar el cargador desde los evaluadores de generalización y OOD.
+- [x] Integrar cuatro pruebas de regresión en `npm test`.
+- [x] Ejecutar localmente las cuatro pruebas del cargador: **4/4 aprobadas**.
+
+**Límite de validación:** se probaron cuatro fixtures HTML sintéticos. No se ha ejecutado aún el HTML real extraído del ZIP ni la suite completa del repositorio.
