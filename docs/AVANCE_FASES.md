@@ -41,6 +41,7 @@ Los bancos OOD y de generalización válida son solo de evaluación y están sep
 - [x] Crear `tools/evaluar_generalizacion.js` con exactitud, macro-F1, matriz de confusión, resultados por intención y ECE top-label exploratorio.
 - [x] Crear workflow manual `.github/workflows/evaluate-alert1.yml` para evaluar baseline en generalización v1 y OOD v2, y guardar ambos JSON como artefactos.
 - [ ] Ejecutar ambos bancos ampliados y revisar errores, matriz de confusión y categorías.
+- [x] Documentar diseño preliminar multi-señal: `docs/PROTOCOLO_ABSTENCION_ALERT1.md` (todavía no implementado ni validado).
 - [ ] Diseñar rechazo con señales múltiples; no depender de un umbral softmax simple.
 - [ ] Validar calibración con datos suficientes; ECE del piloto será exploratorio y Brier multiclase requiere probabilidades completas.
 - [ ] No promover ningún candidato que no supere las pruebas de forma consistente.
