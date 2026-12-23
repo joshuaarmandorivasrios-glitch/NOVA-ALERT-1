@@ -116,3 +116,14 @@ Se añadió `src/web/claim-reconciler.js` para comparar afirmaciones ya extraíd
 La API está disponible como `reconcileClaims()` y también mediante `bridge.reconcile(claims, sources, options)`. Pruebas: `npm run test:reconciliation`, integradas en `npm test`.
 
 **Límites WB-6:** la comparación usa coincidencia textual normalizada, no comprensión semántica. No resuelve sinónimos, alias, referencias pronominales o entidades equivalentes. El informe no verifica hechos, no elige ganadores y no inicia entrenamiento. La integración con Alert 1 y el compositor de respuestas sigue pendiente.
+
+
+## WB-7 — paquete de contexto para respuestas fundamentadas
+
+El módulo `src/web/answer-context.js` prepara un paquete `nova_answer_context_v1` para un futuro generador. Combina resultados de búsqueda y páginas leídas, deduplica URLs HTTPS, asigna citas locales `[S1]`, `[S2]`, enlaza afirmaciones a sus fuentes y separa contradicciones, opiniones, posibles duplicados y datos desconocidos.
+
+También conserva errores parciales, lecturas fallidas, afirmaciones sin estructura comparable y recuentos de truncamiento. Aplica límites máximos de 20 fuentes y 200 afirmaciones (por defecto 12 y 100). No incluye el cuerpo completo de las páginas.
+
+API: `buildAnswerContext()` desde `src/web/index.js` o `bridge.buildAnswerContext(input)`. Pruebas: `npm run test:answer-context`, integradas en `npm test`.
+
+**Límites WB-7:** organiza evidencia, no redacta respuestas ni verifica hechos. Los IDs de fuente solo son referencias locales del paquete. Alert 1 sigue siendo un clasificador de intenciones y todavía no consume este paquete. No hay entrenamiento automático.
