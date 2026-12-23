@@ -84,3 +84,28 @@ test('rechaza umbral y etiquetas de clasificación inválidos', () => {
   assert.throws(() => summarizeOod([], { threshold: 2 }), /threshold/);
   assert.throws(() => summarizeClassification([], ['a', 'a']), /etiquetas únicas/);
 });
+
+
+test('rechaza etiquetas esperadas vacías, no textuales o vacías de contenido', () => {
+  assert.throws(() => summarizeClassification([], []), /no vacío/);
+  assert.throws(() => summarizeClassification([], ['']), /no vacío/);
+  assert.throws(() => summarizeClassification([], [1]), /no vacío/);
+});
+
+test('rechaza filas de clasificación incompletas antes de construir la matriz', () => {
+  assert.throws(() => summarizeClassification([
+    { expected_intent: 'no_declarada', predicted_intent: 'a', confidence: 0.5 }
+  ], ['a']), /Etiqueta esperada inválida/);
+  assert.throws(() => summarizeClassification([
+    { expected_intent: 'a', predicted_intent: ' ', confidence: 0.5 }
+  ], ['a']), /Etiqueta predicha inválida/);
+  assert.throws(() => summarizeClassification([
+    ['fila', 0.5]
+  ], ['a']), /Fila inválida/);
+});
+
+test('rechaza categorías OOD vacías o no textuales', () => {
+  assert.throws(() => summarizeOod([{ category: '', confidence: 0.4 }]), /Categoría OOD inválida/);
+  assert.throws(() => summarizeOod([], { categories: [''] }), /nombres de texto/);
+  assert.throws(() => summarizeOod([], { categories: [3] }), /nombres de texto/);
+});
