@@ -96,6 +96,8 @@ test('online mode returns cited search metadata and marks read content untrusted
   assert.equal(results.evidenceGroups[0].sources, 1);
   const read = await bridge.read(results.results[0].url);
   assert.equal(read.evidence.text, 'La capital de Honduras es Tegucigalpa. La tierra no es plana.');
+  assert.equal(read.sourceEvidence.url, 'https://es.wikipedia.org/wiki/Documento');
+  assert.equal(read.sourceEvidence.provider, 'source_fetcher');
   assert.equal(read.claims.length, 2);
   assert.equal(read.claims[0].value, 'Tegucigalpa');
   assert.equal(read.claims[1].polarity, 'negative');
@@ -130,4 +132,20 @@ test('online bridge exposes partial provider failures without losing successful 
   assert.equal(result.evidence.length, 1);
   assert.equal(result.evidenceGroups.length, 1);
   assert.equal(result.errors[0].provider, 'crossref');
+});
+
+
+test('bridge reconciles claims from separately read pages without choosing truth', () => {
+  const bridge = createWebBridge({ mode: 'offline' });
+  const result = bridge.reconcile([
+    { subject: 'La capital de Honduras', predicate: 'es', value: 'Tegucigalpa', polarity: 'positive', claimType: 'assertion', sourceUrl: 'https://one.example/a' },
+    { subject: 'La capital de Honduras', predicate: 'es', value: 'San Pedro Sula', polarity: 'positive', claimType: 'assertion', sourceUrl: 'https://two.example/b' }
+  ], [
+    { url: 'https://one.example/a', publishedAt: '2026-12-01T00:00:00Z' },
+    { url: 'https://two.example/b', publishedAt: '2026-12-02T00:00:00Z' }
+  ], { referenceTime: '2026-12-23T00:00:00Z' });
+  assert.equal(result.status, 'conflicts_found');
+  assert.equal(result.groups[0].sourceCount, 2);
+  assert.equal(result.policy.automaticTruthDecision, false);
+  assert.equal(result.policy.automaticTraining, false);
 });
