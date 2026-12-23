@@ -41,7 +41,7 @@ function createCrossrefSearchProvider({ fetchImpl = globalThis.fetch, endpoint =
         const authors = Array.isArray(row.author) ? row.author.slice(0, 5).map(author => clean([author.given, author.family].filter(Boolean).join(' '), 100)).filter(Boolean) : [];
         return {
           title,
-          url: doi ? 'https://doi.org/' + encodeURIComponent(doi) : clean(row.URL, 500),
+          url: doi ? 'https://doi.org/' + doi.split('/').map(encodeURIComponent).join('/') : clean(row.URL, 500),
           snippet: [row.type, row.publisher, authors.length ? 'Autores: ' + authors.join(', ') : ''].filter(Boolean).join(' · ').slice(0, 500),
           publishedAt,
           provider: 'crossref',
