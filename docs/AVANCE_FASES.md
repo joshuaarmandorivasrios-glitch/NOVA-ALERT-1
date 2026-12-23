@@ -257,3 +257,22 @@ Commits de este bloque: `2e7ddf9`, `b962b3c`, `3b2f066`, `10e0570`, `24363ea`.
 Commits de corrección: `354966a`, `1b709b0`, `6ee6cf8`, `7e93d4c`.
 
 **Alcance de la prueba:** el 12/12 valida solamente el módulo de validación de datasets y sus fixtures. No equivale a una evaluación del modelo ni a aprobar la Fase 2.
+
+
+### Preparación de revisión humana de benchmarks — 2026-12-23
+
+- [x] Crear `tools/exportar_revision_benchmarks.js` para producir una plantilla CSV con los 50 casos válidos y 69 casos OOD.
+- [x] Validar ambos bancos con los validadores compartidos antes de exportar; si un banco es inválido, no se genera la plantilla.
+- [x] Añadir columnas separadas para estado de revisión, etiqueta corregida y notas.
+- [x] Documentar criterios para marcar casos aprobados, corregidos, ambiguos o inválidos, y reglas para evitar contaminación del entrenamiento.
+- [x] Añadir cuatro pruebas unitarias del exportador e integrar `test:review-export` en `npm test`.
+- [x] Ejecutar localmente las cuatro pruebas del exportador en Node.js 22.16.0: **4/4 pass, 0 fail**.
+- [ ] Ejecutar `npm test` completo en el repositorio.
+- [ ] Ejecutar el exportador con los JSON oficiales y revisar manualmente los 119 casos.
+- [ ] Repetir el workflow baseline en GitHub Actions y revisar los artefactos 50 + 69.
+
+Archivos: `tools/exportar_revision_benchmarks.js`, `tools/exportar_revision_benchmarks.test.js`, `docs/REVISION_HUMANA_BENCHMARKS.md`.
+
+Commits: exportador `dbef0e6`; pruebas `1be5599`; guía `a9eb2f5`; integración npm `eaa09d9`.
+
+**Alcance:** el 4/4 valida únicamente el exportador con fixtures pequeños. No se ha generado aún el CSV oficial, no se han revisado los 119 casos por una persona, no se ejecutó la suite completa ni se evaluó el modelo. La Fase 2 continúa abierta.
