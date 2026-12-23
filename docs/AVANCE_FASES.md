@@ -26,7 +26,10 @@ El candidato de 200 épocas **no se promovió**: obtuvo 30/57 en validación y 3
 
 Los bancos OOD y de generalización válida son solo de evaluación y están separados del catálogo de entrenamiento. Los evaluadores miden clasificación/confianza; todavía no implementan una abstención fiable ni demuestran que una respuesta sea verdadera.
 
-- [!] Ejecutar el workflow manual **Evaluar Alert 1 (baseline independiente)** y descargar `alert1-baseline-evaluation`; el archivo ya está publicado en `main` (commit `87fda1d1b79c013f34cbbbc9dbdc5987343ff643`), pero todavía no hay resultados de ejecución.
+- [x] Iniciar la primera ejecución manual del workflow (run #1, ID `51226561619`).
+- [!] Run #1 terminó en `failure`, sin artefactos; los logs detallados no estuvieron disponibles y la causa exacta no está confirmada.
+- [x] Endurecer el workflow: localizar archivos dentro del ZIP, validar datasets y usar ruta absoluta del modelo.
+- [!] Repetir el workflow actualizado y descargar `alert1-baseline-evaluation`; aún no hay resultados.
 - [ ] Ejecutar el workflow de 500 épocas desde GitHub Actions.
 - [ ] Revisar artefactos y métricas completas del candidato.
 - [ ] Comparar contra baseline con exactitud y macro-F1 en conjuntos reservados.
@@ -41,6 +44,7 @@ Los bancos OOD y de generalización válida son solo de evaluación y están sep
 - [x] Crear `tools/evaluar_generalizacion.js` con exactitud, macro-F1, matriz de confusión, resultados por intención y ECE top-label exploratorio.
 - [x] Crear workflow manual `.github/workflows/evaluate-alert1.yml` para evaluar baseline en generalización v1 y OOD v2, y guardar ambos JSON como artefactos.
 - [x] Publicar el mismo workflow en `main` para habilitar `workflow_dispatch`, sin fusionar la rama de desarrollo.
+- [x] Registrar la primera ejecución fallida y preparar una versión reforzada del workflow en la rama de desarrollo.
 - [ ] Ejecutar ambos bancos ampliados y revisar errores, matriz de confusión y categorías.
 - [x] Documentar diseño preliminar multi-señal: `docs/PROTOCOLO_ABSTENCION_ALERT1.md` (todavía no implementado ni validado).
 - [ ] Diseñar rechazo con señales múltiples; no depender de un umbral softmax simple.
