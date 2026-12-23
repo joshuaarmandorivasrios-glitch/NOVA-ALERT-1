@@ -45,7 +45,7 @@ test('source URL requires HTTPS and exact allowlisted host', () => {
   assert.throws(() => validateSourceUrl('https://es.wikipedia.org.evil.test', ['es.wikipedia.org']), /autorizadas/);
   assert.throws(() => validateSourceUrl('https://127.0.0.1', ['127.0.0.1']), /direcciones IP/);
   assert.throws(() => validateSourceUrl('https://[::1]', ['::1']), /direcciones IP/);
-  assert.throws(() => validateSourceUrl('https://es.wikipedia.org@evil.test', ['es.wikipedia.org']), /autorizadas/);
+  assert.throws(() => validateSourceUrl('https://es.wikipedia.org@evil.test', ['es.wikipedia.org']), /credenciales/);
   assert.equal(validateSourceUrl('https://es.wikipedia.org/wiki/Nova', ['es.wikipedia.org']).hostname, 'es.wikipedia.org');
 });
 
