@@ -277,7 +277,7 @@ Nova puede recuperar información de documentos disponibles, indicar de dónde l
 
 ## FASE 5 — Arquitectura generativa de Alert 1
 
-**Estado:** [ ] Pendiente; requiere investigación y decisión técnica.
+**Estado:** [~] Diseño inicial documentado en G-1; selección definitiva de modelo, corpus y entorno de entrenamiento pendiente.
 
 ### Objetivo
 Pasar de seleccionar una intención a generar respuestas nuevas token a token.
@@ -841,3 +841,26 @@ Los workflows de pruebas y evaluación detectaron una colisión normalizada: TRI
 Se añadió `datasets/alert1_triage_benchmark_draft_v0_1.json`, un piloto de 24 casos para separar ANSWER, CLARIFY y ABSTAIN. Cada caso declara un perfil de capacidades, una justificación propuesta y un estado de revisión pendiente. El validador comprueba estructura, distribución de acciones, unicidad y colisiones normalizadas con los bancos existentes.
 
 Este artefacto es solo un borrador sintético: no se utiliza para entrenar, calibrar ni comparar oficialmente el modelo. La etiqueta final requiere revisión humana. La integración de `test:triage` en `npm test` queda como puerta de calidad para detectar daños estructurales, no para aprobar semánticamente las etiquetas.
+
+---
+
+## G-1 — Diseño inicial de arquitectura generativa (2026-12-23)
+
+Se añadió `docs/ARQUITECTURA_GENERATIVA_ALERT1_G1.md` como especificación de decisión, no como implementación del generador.
+
+### Decisiones de diseño provisionales
+- Separar el clasificador heredado, el futuro generador autoregresivo, la recuperación de evidencia y la memoria conversacional.
+- Tomar un Transformer decoder-only como arquitectura objetivo para generación causal; la predicción del siguiente token será el objetivo de entrenamiento.
+- Mantener dos rutas comparables: (A) adaptar un modelo base compacto con licencia y soporte de español verificados; (B) entrenar un modelo pequeño desde cero como experimento educativo controlado.
+- No prometer calidad conversacional competitiva desde cero sin corpus grande, limpio y autorizado y recursos de cómputo suficientes.
+- No fijar un modelo base, tokenizer, tamaño final ni corpus hasta medir licencia, calidad en español, RAM, almacenamiento, latencia y disponibilidad de cómputo.
+- Mantener intacto el clasificador baseline y el puente web; no entrenar con benchmarks, OOD, memoria privada ni resultados de búsqueda sin permiso/licencia.
+- No se creó código de entrenamiento generativo ni se ejecutó entrenamiento en este bloque.
+
+### Siguiente bloque G-1
+1. Inventariar fuentes/datasets candidatos y sus licencias exactas.
+2. Identificar entorno realista de entrenamiento/ajuste sin asumir GPU gratuita.
+3. Crear matriz comparativa de modelos/tokenizers y pruebas de compatibilidad Android.
+4. Aprobar una ruta antes de implementar el primer pipeline.
+
+**Estado:** especificación inicial registrada; decisión técnica final y validación experimental siguen pendientes.

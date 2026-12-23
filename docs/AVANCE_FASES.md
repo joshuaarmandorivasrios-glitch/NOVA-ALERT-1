@@ -673,3 +673,21 @@ Run CI verificado: [51365962466](https://github.com/joshuaarmandorivasrios-glitc
 - [ ] Evaluar con respuestas humanas anotadas y conectar a un generador real cuando exista.
 
 Límites: valida estructura, IDs, URLs y coincidencias léxicas; no demuestra respaldo semántico ni verdad. No detecta afirmaciones omitidas del registro estructurado, no modifica Alert 1 y no inicia entrenamiento.
+
+
+---
+
+### G-1 — diseño inicial de arquitectura generativa (2026-12-23)
+
+- [x] Revisar el HEAD, la rama activa, CI y evaluación baseline antes de continuar.
+- [x] Confirmar que el modelo actual sigue siendo un clasificador de intenciones; no existe todavía generación autoregresiva.
+- [x] Crear la especificación inicial `docs/ARQUITECTURA_GENERATIVA_ALERT1_G1.md` (ver nombre corregido abajo).
+- [x] Definir separación entre clasificador, generador, recuperación de evidencia y memoria.
+- [x] Establecer Transformer decoder-only como arquitectura objetivo provisional y comparar adaptación de pesos abiertos frente a entrenamiento desde cero.
+- [x] Documentar riesgos de corpus/licencias, fugas, cómputo, evaluación y despliegue Android.
+- [ ] Seleccionar y verificar un corpus en español con licencia compatible.
+- [ ] Verificar el entorno real de entrenamiento y sus límites; no asumir GPU gratuita ni capacidad de GitHub Actions para entrenar un LLM.
+- [ ] Comparar modelos base compactos, tokenizer y formatos de inferencia Android.
+- [ ] Aprobar la ruta y sus criterios antes de implementar el pipeline.
+
+**Resultado:** diseño documental inicial; no se modificaron pesos, baseline, datasets ni el puente web. No se entrenó un generador y no se afirma que Nova ya genere lenguaje libre.
