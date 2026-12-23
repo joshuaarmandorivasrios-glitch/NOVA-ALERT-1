@@ -536,9 +536,23 @@ Run CI verificado: [51365962466](https://github.com/joshuaarmandorivasrios-glitc
 - [x] Añadir metadatos de procedencia (URL, proveedor, fecha de publicación si existe y fecha de recuperación).
 - [x] Marcar el contenido recuperado como `untrusted_external_content`.
 - [x] Añadir pruebas unitarias con fetch simulado; la suite se ejecuta en GitHub Actions.
-- [ ] Verificar el resultado de CI del commit `c7bf850` y reparar cualquier fallo.
+- [ ] Cerrar la validación de CI de WB-1/WB-2 sobre el HEAD más reciente; los intentos anteriores detectaron un test con expectativa incorrecta de mensaje y se corrigió sin relajar la protección.
 - [ ] Hacer una prueba de integración de red controlada contra la API pública desde un entorno de ejecución autorizado.
 - [ ] Añadir otros proveedores mediante adaptadores independientes después de revisar sus términos.
 - [ ] Conectar el puente al router y al generador conversacional futuro; todavía no está conectado al modelo HTML original.
 
 **Límites de este prototipo:** el proveedor de búsqueda solo consulta Wikipedia; el lector de páginas solo permite hosts configurados explícitamente (por defecto Wikipedia). No es todavía un buscador universal ni una integración con redes sociales. El modo offline no llama a los proveedores. No hay entrenamiento ni almacenamiento automático del contenido consultado.
+
+### WB-2 — curación conservadora de texto público (2026-12-23)
+
+- [x] Crear `src/web/corpus-curator.js` para validar procedencia y elegibilidad de textos antes de considerarlos material de entrenamiento.
+- [x] Permitir únicamente métodos iniciales `official_api`, `licensed_dataset` y `user_provided`; rechazar scraping no autorizado.
+- [x] Exigir visibilidad pública explícita, revisión de términos y licencias permitidas (CC0, CC-BY, CC-BY-SA o dominio público).
+- [x] Rechazar fuentes no HTTPS, texto fuera de límites, posibles correos/teléfonos y duplicados exactos normalizados.
+- [x] Añadir ocho pruebas unitarias y el comando `npm run test:corpus` dentro de `npm test`.
+- [x] Añadir chequeo sintáctico del curador al workflow de CI.
+- [ ] Confirmar suite completa en el último HEAD; ejecuciones intermedias fueron canceladas por concurrencia al llegar nuevos commits.
+- [ ] Evaluar precisión/recall del filtro de datos personales con un conjunto de revisión antes de usarlo en producción.
+- [ ] No recopilar ni entrenar textos reales hasta revisar términos, licencias, permisos y calidad.
+
+**Límite:** el curador es una puerta inicial, no una certificación legal ni un sistema de anonimización. El detector de correos/teléfonos es heurístico y puede producir falsos positivos o falsos negativos. No se ha recopilado contenido de redes sociales ni se ha entrenado Alert 1 con estos registros.
