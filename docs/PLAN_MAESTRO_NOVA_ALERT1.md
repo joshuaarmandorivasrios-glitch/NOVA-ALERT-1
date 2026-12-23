@@ -752,3 +752,8 @@ La revisión del código detectó que la función de neutralización de celdas s
 Se incorporó .github/workflows/test-alert1.yml, que se dispara en pushes y pull requests dirigidos a feat/nova-professional-experience, además de permitir ejecución manual. Comprueba sintaxis, ejecuta npm test y valida los bancos oficiales con Node.js 22.
 
 **Pendiente:** comprobar la primera ejecución real del workflow y resolver los errores que revele. Este CI no sustituye al workflow baseline, que debe ejecutar los benchmarks de 50 casos válidos y 69 OOD. No se declara ninguna prueba nueva como aprobada hasta observar sus resultados.
+
+
+### Diagnóstico CI — 2026-12-23
+
+El CI automático quedó publicado y GitHub lo disparó. Sin embargo, el run n.º 3 y su segundo intento terminaron en fallo antes de exponer pasos de ejecución: el job reportó cero pasos, runner_id 0 y la descarga de logs devolvió 404 BlobNotFound. No hay evidencia suficiente para atribuir el fallo al código ni para afirmar que npm test se ejecutó. Se detienen los reintentos hasta obtener el mensaje de inicialización desde la vista de GitHub Actions. El estado del CI permanece pendiente, no aprobado.
