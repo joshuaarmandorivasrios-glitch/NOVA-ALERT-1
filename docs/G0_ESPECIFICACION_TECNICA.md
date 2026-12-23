@@ -1,6 +1,6 @@
 # Nova — G0: especificación del primer experimento generativo
 
-**Estado:** tokenizer, atención causal, forward, pérdida y gradiente de logits implementados. Operaciones lineal y LayerNorm ya tienen backward independiente y pruebas de diferencias finitas; el backward integral del Transformer aún no está implementado.
+**Estado:** tokenizer, atención causal, forward, pérdida, backward completo del Transformer y optimizador Adam inicial implementados. Las pruebas locales de Termux confirmaron 50/50 pruebas del modelo y primitivas; el nuevo bloque Adam tiene pruebas añadidas y está pendiente de ejecución local/CI.
 **Rama:** feat/nova-professional-experience
 **Principio:** todos los pesos se inicializarán aleatoriamente. No se importarán pesos ni embeddings de modelos preentrenados.
 
@@ -98,3 +98,14 @@ nova_g0/loss.py implementa entropía cruzada media numéricamente estable para l
 - Cachés explícitas para reutilizar valores del forward sin recalcularlos.
 
 Las pruebas de `tests/test_nova_g0_ops.py` comparan los gradientes analíticos con diferencias finitas para las entradas y parámetros de ambas operaciones. Estas primitivas todavía no se han integrado en `TransformerG0`; por tanto, no se debe afirmar que el modelo ya entrena.
+
+
+## 12. Optimizador Adam y estado de entrenamiento
+
+`nova_g0/optimizer.py` incorpora una implementación inicial de Adam para mappings de parámetros NumPy con nombres estables. Mantiene los momentos por parámetro, aplica corrección de sesgo y actualiza los arrays in-place.
+
+La actualización valida el conjunto completo antes de mutar parámetros. Rechaza claves, formas, tipos, parámetros no finitos, gradientes no finitos y cambios en el conjunto de parámetros tras el primer paso. Los candidatos de todos los tensores se calculan antes de aplicar el paso.
+
+Pruebas nuevas en `tests/test_nova_g0_optimizer.py` verifican la fórmula del primer paso, descenso de una función cuadrática sintética, múltiples tensores, errores sin mutación parcial e integración con forward + pérdida + backward de un Transformer pequeño.
+
+**Límites:** aún no hay bucle de entrenamiento por batches, clipping, scheduler, weight decay, checkpoint reanudable ni generación autoregresiva validada. El ejemplo cuadrático y el smoke test del Transformer son pruebas de ingeniería, no evidencia de comprensión o diálogo competente.
