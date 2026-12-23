@@ -40,6 +40,7 @@ jobs:
           node --check src/web/index.js
           node --check src/web/corpus-curator.js
           node --check tools/cargar_modelo.js
+          node --check tools/web-live-smoke.js
           node --check tools/evaluar_ood.js
           node --check tools/evaluar_generalizacion.js
           node --check tools/exportar_revision_benchmarks.js
