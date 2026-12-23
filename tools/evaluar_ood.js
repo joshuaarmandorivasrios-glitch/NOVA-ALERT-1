@@ -8,7 +8,7 @@ const el=()=>({value:'',style:{},classList:{add(){},remove(){}},append(){},remov
 const sandbox={console,Math,JSON,Array,Object,String,Number,Set,Map,RegExp,Date,Intl,localStorage:{getItem:()=>null,setItem(){}},window:{},document:{documentElement:el(),getElementById:id=>E[id]??=el(),createElement:el}};
 vm.createContext(sandbox); vm.runInContext(script,sandbox,{timeout:15000});
 const tests=JSON.parse(fs.readFileSync(data,'utf8')).cases; sandbox.__tests=tests;
-const names=fs.readFileSync('variaciones.txt','utf8').trim().split('\\n').map(line=>line.split(':')[0]); sandbox.__names=names;
+const names=fs.readFileSync('variaciones.txt','utf8').trim().split(String.fromCharCode(10)).map(line=>line.split(':')[0]); sandbox.__names=names;
 const result=vm.runInContext('(function(tests){const expand=s=>s.split(/\\s+/).map(w=>{const k=w.toLowerCase();return Object.hasOwn(M.lang.abr,k)?M.lang.abr[k]:w}).join(" ");return tests.map(t=>{const [intent,confidence]=think(expand(t.text));return {id:t.id,category:t.category,text:t.text,intent_index:intent,intent_name:__names[intent]||'desconocida',confidence:Number(confidence.toFixed(4)),high_confidence_ood:confidence>=0.8};});})(__tests)',sandbox,{timeout:30000});
 const groups={}; for(const r of result)(groups[r.category]??=[]).push(r);
 const high=result.filter(x=>x.high_confidence_ood);
