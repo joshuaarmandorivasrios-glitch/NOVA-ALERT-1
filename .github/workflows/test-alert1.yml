@@ -1,0 +1,40 @@
+name: Pruebas automáticas de Alert 1
+
+on:
+  push:
+    branches:
+      - feat/nova-professional-experience
+  pull_request:
+    branches:
+      - feat/nova-professional-experience
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: alert1-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+      - name: Preparar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Comprobar sintaxis de herramientas
+        run: |
+          node --check tools/validar_benchmarks.js
+          node --check tools/cargar_modelo.js
+          node --check tools/evaluar_ood.js
+          node --check tools/evaluar_generalizacion.js
+          node --check tools/exportar_revision_benchmarks.js
+      - name: Ejecutar suite completa
+        run: npm test
+      - name: Validar bancos oficiales
+        run: node tools/validar_benchmarks.js
