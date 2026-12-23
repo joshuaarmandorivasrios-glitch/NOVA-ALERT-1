@@ -165,3 +165,13 @@ Se añadieron dos adaptadores:
 Los resultados bibliográficos se marcan con `sourceType: bibliographic_metadata` y conservan el DOI. Un DOI no implica que el texto completo sea abierto ni que pueda usarse para entrenamiento. La búsqueda de Crossref es metadatos únicamente; la lectura de páginas sigue restringida por la allowlist del lector y no intenta abrir automáticamente páginas de editoriales.
 
 Se añadieron pruebas específicas para el endpoint oficial, límites, errores HTTP, normalización de metadatos, deduplicación y fallos parciales. La validación de red real queda separada de las pruebas unitarias simuladas.
+
+## WB-3 — búsqueda federada y metadatos académicos
+
+El proveedor `crossref-provider.js` consulta exclusivamente el endpoint oficial `https://api.crossref.org/works` y devuelve metadatos bibliográficos: título, DOI, tipo de publicación, editorial, fecha y un número limitado de autores. No extrae abstracts ni texto completo.
+
+`federated-provider.js` combina proveedores, limita resultados, deduplica URLs y tolera fallos parciales. Rechaza resultados que no usen HTTPS o que incluyan credenciales. La fábrica `createDefaultSearchProvider()` combina Wikipedia y Crossref; `createDefaultWebBridge()` conserva el modo offline por defecto.
+
+El puente conserva `sourceType` y DOI para distinguir metadatos bibliográficos de páginas web. El DOI es un identificador/enlace, no prueba de acceso abierto ni permiso de entrenamiento.
+
+La suite incluye pruebas simuladas; no se han realizado llamadas reales a Internet. La integración de red se hará en un paso separado, con límites y términos revisados.
