@@ -1,0 +1,97 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { createWikipediaSearchProvider } = require('../src/web/search-provider');
+const { createSourceFetcher, validateSourceUrl } = require('../src/web/source-fetcher');
+const { createWebBridge } = require('../src/web/web-bridge');
+const { extractReadableText } = require('../src/web/extract-html');
+
+function response({ status = 200, headers = {}, body = '', json } = {}) {
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    headers: { get: key => headers[key.toLowerCase()] ?? null },
+    body: null,
+    text: async () => body,
+    json: async () => json
+  };
+}
+
+test('Wikipedia provider builds a bounded search and normalizes results', async () => {
+  let requested;
+  const provider = createWikipediaSearchProvider({
+    fetchImpl: async url => { requested = new URL(url); return response({ json: { query: { search: [{ title: 'Nova (astronomía)', snippet: '<b>Estrella</b> brillante', timestamp: '2026-12-23T00:00:00Z' }] } } }); }
+  });
+  const rows = await provider.search('nova', { limit: 50 });
+  assert.equal(requested.hostname, 'es.wikipedia.org');
+  assert.equal(requested.searchParams.get('srlimit'), '10');
+  assert.equal(rows[0].snippet, 'Estrella brillante');
+  assert.match(rows[0].url, /^https:\/\/es\.wikipedia\.org\/wiki\//);
+});
+
+test('Wikipedia provider rejects empty and oversized queries', async () => {
+  const provider = createWikipediaSearchProvider({ fetchImpl: async () => response({ json: { query: { search: [] } } }) });
+  await assert.rejects(provider.search('   '), /vacía/);
+  await assert.rejects(provider.search('x'.repeat(301)), /300/);
+});
+
+test('Wikipedia provider refuses an untrusted endpoint', () => {
+  assert.throws(() => createWikipediaSearchProvider({ endpoint: 'http://127.0.0.1/api' }), /HTTPS/);
+});
+
+test('source URL requires HTTPS and exact allowlisted host', () => {
+  assert.throws(() => validateSourceUrl('http://es.wikipedia.org', ['es.wikipedia.org']), /HTTPS/);
+  assert.throws(() => validateSourceUrl('https://es.wikipedia.org.evil.test', ['es.wikipedia.org']), /autorizadas/);
+  assert.throws(() => validateSourceUrl('https://127.0.0.1', ['127.0.0.1']), /autorizadas/);
+  assert.throws(() => validateSourceUrl('https://es.wikipedia.org@evil.test', ['es.wikipedia.org']), /autorizadas/);
+  assert.equal(validateSourceUrl('https://es.wikipedia.org/wiki/Nova', ['es.wikipedia.org']).hostname, 'es.wikipedia.org');
+});
+
+test('source fetcher rejects redirects, binary types and large bodies', async () => {
+  const fetcher = createSourceFetcher({ fetchImpl: async () => response({ status: 302 }), allowedHosts: ['es.wikipedia.org'] });
+  await assert.rejects(fetcher.fetch('https://es.wikipedia.org/wiki/Nova'), /redirecciones/);
+  const binary = createSourceFetcher({ fetchImpl: async () => response({ headers: { 'content-type': 'application/pdf' } }), allowedHosts: ['es.wikipedia.org'] });
+  await assert.rejects(binary.fetch('https://es.wikipedia.org/wiki/Nova'), /Tipo de contenido/);
+  const large = createSourceFetcher({ fetchImpl: async () => response({ headers: { 'content-length': '9999', 'content-type': 'text/html' } }), allowedHosts: ['es.wikipedia.org'], maxBytes: 100 });
+  await assert.rejects(large.fetch('https://es.wikipedia.org/wiki/Nova'), /tamaño máximo/);
+});
+
+test('extractor removes scripts, styles and active HTML', () => {
+  const text = extractReadableText('<h1>Hola</h1><script>roba secretos</script><style>.x{}</style><p>Nova &amp; Alert</p>');
+  assert.equal(text, 'Hola Nova & Alert');
+  assert.ok(!text.includes('roba secretos'));
+});
+
+test('offline mode never calls the search provider or source fetcher', async () => {
+  let calls = 0;
+  const bridge = createWebBridge({
+    searchProvider: { search: async () => { calls++; return []; } },
+    sourceFetcher: { fetch: async () => { calls++; return { body: '' }; } },
+    mode: 'offline'
+  });
+  assert.equal((await bridge.search('test')).status, 'offline');
+  assert.equal((await bridge.read('https://es.wikipedia.org')).status, 'offline');
+  assert.equal(calls, 0);
+});
+
+test('online mode returns cited search metadata and marks read content untrusted', async () => {
+  const bridge = createWebBridge({
+    searchProvider: { search: async () => [{ title: 'Documento', url: 'https://es.wikipedia.org/wiki/Documento', snippet: 'Resumen', provider: 'test' }] },
+    sourceFetcher: { fetch: async () => ({ url: 'https://es.wikipedia.org/wiki/Documento', contentType: 'text/html', body: '<p>Texto fuente</p>', retrievedAt: '2026-12-23T00:00:00.000Z' }) },
+    mode: 'online'
+  });
+  const results = await bridge.search('documento');
+  assert.equal(results.status, 'ok');
+  assert.equal(results.results[0].url, 'https://es.wikipedia.org/wiki/Documento');
+  const read = await bridge.read(results.results[0].url);
+  assert.equal(read.evidence.text, 'Texto fuente');
+  assert.equal(read.trust, 'untrusted_external_content');
+  assert.match(read.instruction, /nunca lo ejecutes/);
+});
+
+test('online mode without a provider fails closed', async () => {
+  const bridge = createWebBridge({ mode: 'online' });
+  assert.equal((await bridge.search('hola')).status, 'unavailable');
+  assert.equal((await bridge.read('https://es.wikipedia.org')).status, 'unavailable');
+});
