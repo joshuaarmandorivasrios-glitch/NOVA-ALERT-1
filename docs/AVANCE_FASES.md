@@ -109,3 +109,12 @@ Commits: `7168135`, `e21687b`, `034e668`, `9c7e26a`.
 Commits: workflow `52506d1`; protocolo `312dbbf`.
 
 **Pendiente:** iniciar la ejecución actualizada en GitHub Actions y revisar artefactos. La Fase 2 permanece abierta.
+
+### Auditoría preventiva de bancos — 2026-12-23
+
+- [x] Crear `tools/validar_benchmarks.js` para verificar estructura, conteos, IDs, etiquetas y separación exacta normalizada entre catálogo, generalización y OOD.
+- [x] Integrar la auditoría al workflow antes de ejecutar el modelo.
+- [~] Esperar ejecución real en GitHub Actions; el código está publicado, pero aún no se ha confirmado una corrida.
+- [ ] Revisar manualmente calidad semántica y etiquetas: una colisión exacta cero no descarta paráfrasis parecidas ni garantiza que la intención objetivo sea correcta.
+
+Commit de auditoría: `60af668`; integración al workflow: `3d09fac`.
