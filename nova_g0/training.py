@@ -114,5 +114,46 @@ def train_sequence_steps(
     return history
 
 
-__all__ = ["train_step", "train_sequence_steps"]
+def evaluate_sequence_loss(
+    model: TransformerG0,
+    sequences: Sequence[Sequence[int] | np.ndarray],
+) -> float:
+    """Evalúa pérdida next-token media ponderada por token sin actualizar pesos."""
+    if not isinstance(model, TransformerG0):
+        raise TypeError("model debe ser TransformerG0")
+    if not isinstance(sequences, Sequence) or isinstance(sequences, (str, bytes)):
+        raise TypeError("sequences debe ser una secuencia no vacía de secuencias de tokens")
+    if len(sequences) == 0:
+        raise ValueError("sequences no puede estar vacío")
+
+    total_loss = 0.0
+    total_tokens = 0
+    for token_ids in sequences:
+        ids = np.asarray(token_ids)
+        if ids.ndim != 1:
+            raise ValueError("cada secuencia debe tener forma [sequence]")
+        if not np.issubdtype(ids.dtype, np.integer) or np.issubdtype(ids.dtype, np.bool_):
+            raise TypeError("cada secuencia debe contener IDs enteros")
+        if ids.size < 2:
+            raise ValueError("cada secuencia necesita al menos dos tokens")
+        if ids.size - 1 > model.config.max_context:
+            raise ValueError("una secuencia supera el contexto máximo del modelo")
+        if np.any(ids < 0) or np.any(ids >= model.config.vocab_size):
+            raise ValueError("token_id fuera del vocabulario")
+
+        inputs = ids[:-1].astype(np.int64, copy=False)
+        targets = ids[1:].astype(np.int64, copy=False)
+        logits = model.forward(inputs)
+        loss, _ = next_token_cross_entropy_with_gradient(logits, targets)
+        count = int(targets.size)
+        total_loss += loss * count
+        total_tokens += count
+
+    result = total_loss / total_tokens
+    if not np.isfinite(result):
+        raise FloatingPointError("la pérdida de evaluación no es finita")
+    return float(result)
+
+
+__all__ = ["train_step", "train_sequence_steps", "evaluate_sequence_loss"]
 
