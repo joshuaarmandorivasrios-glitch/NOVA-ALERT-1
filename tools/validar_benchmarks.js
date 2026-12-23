@@ -21,27 +21,49 @@ const ood = read(files.ood);
 
 if (catalog.purpose !== 'intent_classification') fail('Propósito del catálogo incorrecto.');
 if (!Array.isArray(catalog.rows) || catalog.rows.length !== catalog.count) fail('Conteo del catálogo inconsistente.');
-if (!Array.isArray(catalog.intents) || new Set(catalog.intents).size !== catalog.intents.length) fail('Intenciones del catálogo inválidas.');
+if (!Array.isArray(catalog.intents) || !catalog.intents.length ||
+    catalog.intents.some(intent => typeof intent !== 'string' || !intent.trim()) ||
+    new Set(catalog.intents).size !== catalog.intents.length) fail('Intenciones del catálogo inválidas.');
+const catalogCounts = new Map(catalog.intents.map(intent => [intent, 0]));
+const catalogTexts = new Set();
 for (const [index, row] of catalog.rows.entries()) {
-  if (!row.text?.trim() || !catalog.intents.includes(row.intent)) fail('Fila de catálogo inválida en índice ' + index + '.');
+  if (!row || typeof row.text !== 'string' || !normalize(row.text) ||
+      typeof row.intent !== 'string' || !catalogCounts.has(row.intent)) {
+    fail('Fila de catálogo inválida en índice ' + index + '.');
+  }
+  const key = normalize(row.text);
+  if (catalogTexts.has(key)) fail('Texto duplicado dentro del catálogo tras normalización en índice ' + index + '.');
+  catalogTexts.add(key);
+  catalogCounts.set(row.intent, catalogCounts.get(row.intent) + 1);
+}
+const expectedPerIntent = catalog.rows.length / catalog.intents.length;
+if (!Number.isInteger(expectedPerIntent) ||
+    [...catalogCounts.values()].some(count => count !== expectedPerIntent)) {
+  fail('Distribución del catálogo desbalanceada: se esperaban ' + expectedPerIntent + ' ejemplos por intención.');
 }
 
 if (generalization.purpose !== 'independent_valid_generalization_evaluation' ||
     generalization.split !== 'heldout_test') fail('El banco válido no está marcado como held-out.');
 if (!Array.isArray(generalization.cases) || generalization.cases.length !== generalization.count) fail('Conteo del banco válido inconsistente.');
-if (generalization.cases.length !== generalization.intents.length ||
-    new Set(generalization.intents).size !== generalization.intents.length) fail('El piloto válido debe declarar una intención única por caso.');
+if (!Array.isArray(generalization.intents) ||
+    generalization.intents.some(intent => typeof intent !== 'string' || !intent.trim()) ||
+    new Set(generalization.intents).size !== generalization.intents.length ||
+    generalization.intents.length !== catalog.intents.length ||
+    catalog.intents.some(intent => !generalization.intents.includes(intent))) {
+  fail('El banco válido debe cubrir exactamente todas las intenciones del catálogo.');
+}
+if (generalization.cases.length !== generalization.intents.length) fail('El piloto válido debe declarar una intención única por caso.');
 if (ood.purpose !== 'ood_evaluation_only') fail('Propósito OOD incorrecto.');
 if (!Array.isArray(ood.cases) || ood.cases.length !== ood.count) fail('Conteo OOD inconsistente.');
-if (!Array.isArray(ood.categories) || new Set(ood.categories).size !== ood.categories.length) fail('Categorías OOD inválidas.');
-
-const catalogTexts = new Set(catalog.rows.map(row => normalize(row.text)));
+if (!Array.isArray(ood.categories) || !ood.categories.length ||
+    ood.categories.some(category => typeof category !== 'string' || !category.trim()) ||
+    new Set(ood.categories).size !== ood.categories.length) fail('Categorías OOD inválidas.');
 const validTexts = new Set();
 const validIntents = new Set(generalization.intents);
 const ids = new Set();
 for (const item of generalization.cases) {
   const key = normalize(item.text || '');
-  if (!item.id || !key || !item.expected_intent || item.split !== 'test') fail('Caso válido incompleto: ' + (item.id || 'sin ID'));
+  if (typeof item.id !== 'string' || !item.id.trim() || typeof item.text !== 'string' || !key || typeof item.expected_intent !== 'string' || !item.expected_intent || item.split !== 'test') fail('Caso válido incompleto: ' + (item.id || 'sin ID'));
   if (ids.has(item.id)) fail('ID repetido entre bancos: ' + item.id);
   if (!validIntents.has(item.expected_intent) || !catalog.intents.includes(item.expected_intent)) fail('Intención válida no declarada: ' + item.expected_intent);
   if (validTexts.has(key)) fail('Texto válido duplicado tras normalización: ' + item.id);
@@ -53,7 +75,7 @@ if (new Set(generalization.cases.map(x => x.expected_intent)).size !== generaliz
 const oodTexts = new Set();
 for (const item of ood.cases) {
   const key = normalize(item.text || '');
-  if (!item.id || !key || item.expected !== 'abstain' || !ood.categories.includes(item.category)) fail('Caso OOD inválido: ' + (item.id || 'sin ID'));
+  if (typeof item.id !== 'string' || !item.id.trim() || typeof item.text !== 'string' || !key || item.expected !== 'abstain' || typeof item.category !== 'string' || !item.category.trim() || !ood.categories.includes(item.category)) fail('Caso OOD inválido: ' + (item.id || 'sin ID'));
   if (ids.has(item.id)) fail('ID repetido entre bancos: ' + item.id);
   if (oodTexts.has(key)) fail('Texto OOD duplicado tras normalización: ' + item.id);
   if (catalogTexts.has(key)) fail('Fuga exacta normalizada OOD/catálogo: ' + item.id);
