@@ -32,10 +32,15 @@ El banco OOD es solo de evaluación y está separado del catálogo de entrenamie
 - [x] Crear un conjunto OOD independiente de 49 preguntas: entidades inventadas, hechos futuros, referencias no verificadas, preguntas compuestas, contradicciones, entradas sin sentido, datos no disponibles y preguntas incompletas.
 - [x] Crear `tools/evaluar_ood.js` para medir confianza alta en consultas OOD sin modificar el modelo.
 - [x] Ejecutar una prueba de humo del evaluador con el modelo publicado: «¿Quién es el presidente de Marte?» obtuvo 99.16 % de confianza; una entrada sin sentido obtuvo 11.67 %. Esto confirma que la confianza sola no permite detectar preguntas inventadas.
-- [ ] Ejecutar el evaluador sobre las 49 preguntas y analizar los casos de mayor riesgo.
-- [ ] Medir falsas respuestas seguras y diseñar rechazo cuando el modelo no tenga evidencia.
+- [x] Ejecutar el evaluador sobre las 49 preguntas: 2/49 superaron el umbral exploratorio 0.80 (4.08 %). Los dos casos de mayor riesgo se clasificaron como `ciencia` con 0.8516 y 0.8243.
+- [x] Guardar informe reproducible: `reports/alert1_ood_baseline_2026-12-22.md`.
+- [ ] Diseñar rechazo con señales múltiples: el umbral softmax simple no es fiable. Una prueba adicional «¿Quién es el presidente de Marte?» obtuvo 99.16 % de confianza.
 - [ ] Probar frases nuevas que no estén copiadas del catálogo.
 - [ ] No promover ningún candidato que no supere las pruebas de forma consistente.
+
+## Informe OOD del baseline
+
+El baseline publicado se evaluó con los 49 casos. Dos preguntas superaron 0.80 de confianza (4.08 %): una sobre una científica inventada y otra sobre una enfermedad inventada. Este porcentaje describe únicamente este pequeño banco, no una tasa general de alucinación. Una prueba adicional sobre el presidente de Marte obtuvo 99.16 %, confirmando que la confianza no basta para rechazar consultas falsas. Ver `reports/alert1_ood_baseline_2026-12-22.md`.
 
 ## Fase 3 — Comprensión semántica
 
