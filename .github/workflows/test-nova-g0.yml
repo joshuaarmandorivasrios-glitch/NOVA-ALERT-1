@@ -17,7 +17,9 @@ on:
     paths:
       - "nova_g0/**"
       - "tests/test_nova_g0_*.py"
+      - "scripts/run_nova_g0_microtraining.py"
       - "scripts/run_nova_g0_generalization.py"
+      - "scripts/run_nova_g0_generalization_sweep.py"
       - ".github/workflows/test-nova-g0.yml"
   workflow_dispatch:
 
