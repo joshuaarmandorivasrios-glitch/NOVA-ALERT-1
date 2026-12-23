@@ -53,3 +53,10 @@ Para ejecutar sus pruebas: `npm run test:web`. Para ejecutar toda la suite: `npm
 El módulo `src/web/corpus-curator.js` valida registros antes de que puedan considerarse para un corpus futuro. Exige fuente explícitamente pública, método aprobado (API oficial, dataset licenciado o texto aportado por el usuario), revisión de términos y una licencia permitida. Descarta posibles datos de contacto y duplicados exactos.
 
 Ejecuta sus pruebas con `npm run test:corpus`. Esta herramienta no recolecta datos ni entrena el modelo. El filtro de datos personales es heurístico y no garantiza anonimización; público no equivale automáticamente a reutilizable.
+
+
+## Búsqueda federada WB-3
+
+El puente puede combinar Wikipedia en español y Crossref mediante `createDefaultSearchProvider()`. Crossref aporta metadatos bibliográficos (no abstracts ni texto completo); la búsqueda federada deduplica resultados y tolera fallos parciales. El modo por defecto del puente sigue siendo offline.
+
+Pruebas: `npm run test:web-providers`. La suite completa se ejecuta con `npm test`.
