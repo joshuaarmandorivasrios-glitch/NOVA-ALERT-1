@@ -7,7 +7,7 @@ function round(value, digits = 4) {
 function validateRows(rows, type) {
   if (!Array.isArray(rows)) throw new TypeError(type + ' debe ser un arreglo.');
   for (const [index, row] of rows.entries()) {
-    if (!row || typeof row !== 'object') throw new TypeError('Fila inválida en índice ' + index + '.');
+    if (!row || typeof row !== 'object' || Array.isArray(row)) throw new TypeError('Fila inválida en índice ' + index + '.');
     if (typeof row.confidence !== 'number' || !Number.isFinite(row.confidence) || row.confidence < 0 || row.confidence > 1) {
       throw new RangeError('Confianza fuera de [0, 1] en índice ' + index + '.');
     }
@@ -16,16 +16,24 @@ function validateRows(rows, type) {
 
 function summarizeClassification(rows, expectedLabels, binCount = 10) {
   validateRows(rows, 'Clasificación');
-  if (!Array.isArray(expectedLabels) || new Set(expectedLabels).size !== expectedLabels.length) {
-    throw new TypeError('expectedLabels debe ser un arreglo de etiquetas únicas.');
+  if (!Array.isArray(expectedLabels) || expectedLabels.length === 0 ||
+      expectedLabels.some(label => typeof label !== 'string' || !label.trim()) ||
+      new Set(expectedLabels).size !== expectedLabels.length) {
+    throw new TypeError('expectedLabels debe ser un arreglo no vacío de etiquetas de texto únicas.');
   }
   if (!Number.isInteger(binCount) || binCount < 1) throw new RangeError('binCount debe ser un entero positivo.');
+  for (const [index, row] of rows.entries()) {
+    if (typeof row.expected_intent !== 'string' || !expectedLabels.includes(row.expected_intent)) {
+      throw new Error('Etiqueta esperada inválida o no declarada en índice ' + index + '.');
+    }
+    if (typeof row.predicted_intent !== 'string' || !row.predicted_intent.trim()) {
+      throw new Error('Etiqueta predicha inválida en índice ' + index + '.');
+    }
+  }
 
   const labels = [...new Set([...expectedLabels, ...rows.map(row => row.predicted_intent)])].sort();
   const matrix = Object.fromEntries(labels.map(actual => [actual, Object.fromEntries(labels.map(predicted => [predicted, 0]))]));
   for (const row of rows) {
-    if (!expectedLabels.includes(row.expected_intent)) throw new Error('Etiqueta esperada no declarada: ' + row.expected_intent);
-    if (typeof row.predicted_intent !== 'string' || !row.predicted_intent) throw new Error('Etiqueta predicha inválida.');
     matrix[row.expected_intent][row.predicted_intent]++;
   }
 
@@ -82,9 +90,15 @@ function summarizeOod(rows, options = {}) {
   if (typeof threshold !== 'number' || !Number.isFinite(threshold) || threshold < 0 || threshold > 1) {
     throw new RangeError('threshold debe estar entre 0 y 1.');
   }
-  const declared = options.categories || [];
-  if (!Array.isArray(declared) || new Set(declared).size !== declared.length) {
-    throw new TypeError('categories debe contener categorías únicas.');
+  const declared = options.categories === undefined ? [] : options.categories;
+  if (!Array.isArray(declared) || declared.some(name => typeof name !== 'string' || !name.trim()) ||
+      new Set(declared).size !== declared.length) {
+    throw new TypeError('categories debe contener nombres de texto únicos y no vacíos.');
+  }
+  for (const [index, row] of rows.entries()) {
+    if (typeof row.category !== 'string' || !row.category.trim()) {
+      throw new TypeError('Categoría OOD inválida en índice ' + index + '.');
+    }
   }
   const categoryNames = [...new Set([...declared, ...rows.map(row => row.category)])].sort();
   const groups = Object.fromEntries(categoryNames.map(name => [name, rows.filter(row => row.category === name)]));
