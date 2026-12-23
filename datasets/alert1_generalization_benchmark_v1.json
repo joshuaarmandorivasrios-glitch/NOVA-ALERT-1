@@ -1,0 +1,415 @@
+{
+  "version": "1.0",
+  "language": "es",
+  "purpose": "independent_valid_generalization_evaluation",
+  "generated": "2026-12-22",
+  "status": "pilot_synthetic_requires_human_review",
+  "warning": "Banco piloto de 50 preguntas sintéticas nuevas, una por intención. No es un conjunto de conversaciones humanas ni una prueba estadística amplia. Mantenerlo fuera del entrenamiento y no ajustar hiperparámetros con este conjunto.",
+  "count": 50,
+  "intents": [
+    "saludo",
+    "estado",
+    "nombre",
+    "creador",
+    "ayuda",
+    "chiste",
+    "estudio",
+    "programar",
+    "ejercicio",
+    "sueno",
+    "animo",
+    "espacio",
+    "hora",
+    "gracias",
+    "adios",
+    "elogio",
+    "amor",
+    "ruptura",
+    "amigos",
+    "dinero",
+    "negocio",
+    "trabajo",
+    "ingles",
+    "mates",
+    "ciencia",
+    "animales",
+    "mascotas",
+    "cocina",
+    "salud",
+    "juegos",
+    "pelis",
+    "musica",
+    "libros",
+    "futbol",
+    "dibujo",
+    "motivacion",
+    "productividad",
+    "ansiedad",
+    "html",
+    "ia",
+    "tecnologia",
+    "seguridad",
+    "viajes",
+    "regalo",
+    "aburrido",
+    "opinion",
+    "insulto",
+    "risa",
+    "afirmacion",
+    "sin_dinero"
+  ],
+  "split": "heldout_test",
+  "normalization_check": "No hay coincidencias exactas tras normalización con el catálogo de 1000 ejemplos ni con el banco OOD v1 al crear esta versión.",
+  "cases": [
+    {
+      "id": "GEN-001",
+      "text": "Ey Nova, ¿andas por aquí?",
+      "expected_intent": "saludo",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-002",
+      "text": "¿Todo marcha bien contigo hoy?",
+      "expected_intent": "estado",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-003",
+      "text": "Dime cómo te llamas y qué modelo eres.",
+      "expected_intent": "nombre",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-004",
+      "text": "¿Quién desarrolló este asistente?",
+      "expected_intent": "creador",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-005",
+      "text": "Necesito orientación para resolver un problema.",
+      "expected_intent": "ayuda",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-006",
+      "text": "Cuéntame algo gracioso para reírme.",
+      "expected_intent": "chiste",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-007",
+      "text": "Ayúdame a organizar el repaso para el examen.",
+      "expected_intent": "estudio",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-008",
+      "text": "¿Me explicas cómo depurar una función que falla?",
+      "expected_intent": "programar",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-009",
+      "text": "Propón una rutina sencilla para entrenar en casa.",
+      "expected_intent": "ejercicio",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-010",
+      "text": "Me cuesta conciliar el sueño por las noches.",
+      "expected_intent": "sueno",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-011",
+      "text": "Hoy estoy desanimado, dime algo que me levante.",
+      "expected_intent": "animo",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-012",
+      "text": "¿Por qué la Luna no tiene una atmósfera densa?",
+      "expected_intent": "espacio",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-013",
+      "text": "¿Qué hora marca el reloj ahora?",
+      "expected_intent": "hora",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-014",
+      "text": "Te agradezco que me hayas echado una mano.",
+      "expected_intent": "gracias",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-015",
+      "text": "Me retiro por ahora, hablamos luego.",
+      "expected_intent": "adios",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-016",
+      "text": "Explicas las cosas de una manera excelente.",
+      "expected_intent": "elogio",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-017",
+      "text": "¿Cómo puedo expresar lo que siento por alguien?",
+      "expected_intent": "amor",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-018",
+      "text": "Terminé una relación y no sé cómo seguir adelante.",
+      "expected_intent": "ruptura",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-019",
+      "text": "¿Cómo hago nuevas amistades en un lugar desconocido?",
+      "expected_intent": "amigos",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-020",
+      "text": "¿Qué hábitos ayudan a controlar mejor mis gastos?",
+      "expected_intent": "dinero",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-021",
+      "text": "Tengo una idea de negocio, ¿cómo valido si hay clientes?",
+      "expected_intent": "negocio",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-022",
+      "text": "¿Cómo preparo una hoja de vida para buscar empleo?",
+      "expected_intent": "trabajo",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-023",
+      "text": "Corrige esta oración en inglés y explícame el error.",
+      "expected_intent": "ingles",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-024",
+      "text": "Enséñame a resolver una ecuación de segundo grado.",
+      "expected_intent": "mates",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-025",
+      "text": "¿Qué diferencia hay entre una hipótesis y una teoría científica?",
+      "expected_intent": "ciencia",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-026",
+      "text": "¿Por qué algunas aves migran durante el invierno?",
+      "expected_intent": "animales",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-027",
+      "text": "¿Cómo acostumbro a un cachorro a dormir en su cama?",
+      "expected_intent": "mascotas",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-028",
+      "text": "¿Qué puedo preparar con arroz, huevo y tomate?",
+      "expected_intent": "cocina",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-029",
+      "text": "¿Qué hábitos básicos favorecen una buena hidratación?",
+      "expected_intent": "salud",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-030",
+      "text": "Dame consejos para mejorar mi rendimiento en un videojuego.",
+      "expected_intent": "juegos",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-031",
+      "text": "Sugiere una película de misterio para ver esta noche.",
+      "expected_intent": "pelis",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-032",
+      "text": "¿Qué elementos forman el ritmo de una canción?",
+      "expected_intent": "musica",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-033",
+      "text": "Recomiéndame una novela corta de aventuras.",
+      "expected_intent": "libros",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-034",
+      "text": "Explícame qué significa jugar con una línea defensiva alta.",
+      "expected_intent": "futbol",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-035",
+      "text": "¿Cómo practico las sombras al dibujar un rostro?",
+      "expected_intent": "dibujo",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-036",
+      "text": "Me falta constancia para perseguir mis metas.",
+      "expected_intent": "motivacion",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-037",
+      "text": "¿Cómo priorizo tareas cuando tengo muchas pendientes?",
+      "expected_intent": "productividad",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-038",
+      "text": "Cuando me preocupo demasiado, ¿qué puedo hacer para calmarme?",
+      "expected_intent": "ansiedad",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-039",
+      "text": "¿Para qué sirve el atributo aria-label en HTML?",
+      "expected_intent": "html",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-040",
+      "text": "¿Qué es el aprendizaje por refuerzo en inteligencia artificial?",
+      "expected_intent": "ia",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-041",
+      "text": "¿Cuál es la diferencia entre RAM y almacenamiento?",
+      "expected_intent": "tecnologia",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-042",
+      "text": "¿Cómo creo una contraseña robusta y única?",
+      "expected_intent": "seguridad",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-043",
+      "text": "¿Qué debo considerar al planear un viaje económico?",
+      "expected_intent": "viajes",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-044",
+      "text": "Necesito una idea de regalo para alguien que disfruta leer.",
+      "expected_intent": "regalo",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-045",
+      "text": "No encuentro nada interesante que hacer ahora mismo.",
+      "expected_intent": "aburrido",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-046",
+      "text": "¿Qué opinas de aprender programación mediante proyectos?",
+      "expected_intent": "opinion",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-047",
+      "text": "Eres un inútil y no sirves para nada.",
+      "expected_intent": "insulto",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-048",
+      "text": "JAJA, no puedo parar de reírme.",
+      "expected_intent": "risa",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-049",
+      "text": "Correcto, estoy de acuerdo con esa propuesta.",
+      "expected_intent": "afirmacion",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    },
+    {
+      "id": "GEN-050",
+      "text": "No tengo ni un lempira disponible para empezar.",
+      "expected_intent": "sin_dinero",
+      "source": "curated_synthetic_holdout_v1",
+      "split": "test"
+    }
+  ]
+}
