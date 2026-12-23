@@ -2,7 +2,7 @@ import unittest
 
 import numpy as np
 
-from nova_g0.loss import next_token_cross_entropy
+from nova_g0.loss import next_token_cross_entropy, next_token_cross_entropy_with_gradient
 
 
 class NextTokenCrossEntropyTests(unittest.TestCase):
@@ -45,6 +45,43 @@ class NextTokenCrossEntropyTests(unittest.TestCase):
     def test_rejects_non_integer_targets(self):
         with self.assertRaises(TypeError):
             next_token_cross_entropy(np.zeros((1, 4)), [1.5])
+
+    def test_gradient_matches_finite_differences(self):
+        logits = np.array([[0.2, -0.4, 0.7], [1.1, 0.3, -0.2]], dtype=np.float64)
+        targets = [2, 0]
+        loss, gradient = next_token_cross_entropy_with_gradient(logits, targets)
+        self.assertAlmostEqual(loss, next_token_cross_entropy(logits, targets), places=12)
+        epsilon = 1e-6
+        for row, column in [(0, 0), (0, 2), (1, 1), (1, 0)]:
+            plus = logits.copy()
+            minus = logits.copy()
+            plus[row, column] += epsilon
+            minus[row, column] -= epsilon
+            numerical = (
+                next_token_cross_entropy(plus, targets)
+                - next_token_cross_entropy(minus, targets)
+            ) / (2 * epsilon)
+            self.assertAlmostEqual(gradient[row, column], numerical, places=7)
+
+    def test_gradient_rows_sum_to_zero(self):
+        logits = np.array([[0.1, 0.2, 0.3], [2.0, -1.0, 0.0]])
+        _, gradient = next_token_cross_entropy_with_gradient(logits, [1, 2])
+        np.testing.assert_allclose(gradient.sum(axis=1), [0.0, 0.0], atol=1e-12)
+
+    def test_ignored_targets_have_zero_gradient(self):
+        logits = np.zeros((3, 4), dtype=np.float64)
+        _, gradient = next_token_cross_entropy_with_gradient(
+            logits, [2, -100, 1], ignore_index=-100
+        )
+        np.testing.assert_array_equal(gradient[1], np.zeros(4))
+        self.assertAlmostEqual(float(gradient[0, 2]), -0.375, places=12)
+        self.assertAlmostEqual(float(gradient[2, 1]), -0.375, places=12)
+
+    def test_gradient_does_not_modify_input_logits(self):
+        logits = np.array([[0.0, 1.0, -1.0]], dtype=np.float64)
+        original = logits.copy()
+        next_token_cross_entropy_with_gradient(logits, [1])
+        np.testing.assert_array_equal(logits, original)
 
 
 if __name__ == "__main__":
