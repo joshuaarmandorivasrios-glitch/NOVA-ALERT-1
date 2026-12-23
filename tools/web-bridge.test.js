@@ -20,11 +20,13 @@ function response({ status = 200, headers = {}, body = '', json } = {}) {
 
 test('Wikipedia provider builds a bounded search and normalizes results', async () => {
   let requested;
+  let headers;
   const provider = createWikipediaSearchProvider({
-    fetchImpl: async url => { requested = new URL(url); return response({ json: { query: { search: [{ title: 'Nova (astronomía)', snippet: '<b>Estrella</b> brillante', timestamp: '2026-12-23T00:00:00Z' }] } } }); }
+    fetchImpl: async (url, options) => { requested = new URL(url); headers = options.headers; return response({ json: { query: { search: [{ title: 'Nova (astronomía)', snippet: '<b>Estrella</b> brillante', timestamp: '2026-12-23T00:00:00Z' }] } } }); }
   });
   const rows = await provider.search('nova', { limit: 50 });
   assert.equal(requested.hostname, 'es.wikipedia.org');
+  assert.match(headers['user-agent'], /Nova-Alert1/);
   assert.equal(requested.searchParams.get('srlimit'), '10');
   assert.equal(rows[0].snippet, 'Estrella brillante');
   assert.match(rows[0].url, /^https:\/\/es\.wikipedia\.org\/wiki\//);
