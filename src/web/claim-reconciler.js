@@ -77,8 +77,11 @@ function reconcileClaims(claims, sources = [], { referenceTime = new Date().toIS
     }
     const claimType = claim.claimType === 'opinion' ? 'opinion' : 'assertion';
     const polarity = claim.polarity === 'negative' ? 'negative' : 'positive';
-    const temporalMarkers = normalizeTemporalContext(claim.temporalMarkers);
-    const temporalKey = temporalMarkers.join('|') || 'unspecified';
+    const temporalMarkersOriginal = Array.isArray(claim.temporalMarkers)
+      ? [...new Set(claim.temporalMarkers.map(item => clean(item, 100)).filter(Boolean))]
+      : [];
+    const normalizedTemporalMarkers = normalizeTemporalContext(temporalMarkersOriginal);
+    const temporalKey = normalizedTemporalMarkers.join('|') || 'unspecified';
     const bucketKey = [key(subject), key(predicate), claimType, temporalKey].join('::');
     const sourceUrl = canonicalUrl(claim.sourceUrl);
     const sourceId = clean(claim.evidenceId, 100);
@@ -91,7 +94,8 @@ function reconcileClaims(claims, sources = [], { referenceTime = new Date().toIS
       polarity,
       claimType,
       attribution: clean(claim.attribution, 100) || null,
-      temporalMarkers,
+      temporalMarkers: temporalMarkersOriginal,
+      normalizedTemporalMarkers,
       evidenceId: sourceId || null,
       sourceUrl,
       source: metadata,
@@ -116,6 +120,7 @@ function reconcileClaims(claims, sources = [], { referenceTime = new Date().toIS
       predicate: rows[0].predicate,
       claimType: rows[0].claimType,
       temporalMarkers: rows[0].temporalMarkers,
+      normalizedTemporalMarkers: rows[0].normalizedTemporalMarkers,
       status: conflict ? 'conflicting_evidence' : rows.length > 1 ? 'repeated_claim' : 'single_claim',
       values: [...new Set(rows.map(row => row.value))],
       polarities,
