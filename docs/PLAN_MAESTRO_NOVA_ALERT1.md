@@ -165,7 +165,7 @@ La base original queda conservada, el proceso limpio está preparado y existe un
 
 ## FASE 2 — Robustez, evaluación independiente y abstención
 
-**Estado:** [~] En progreso. El primer barrido OOD del baseline ya está ejecutado; la política de abstención y la evaluación del candidato siguen pendientes.
+**Estado:** [~] En progreso. Ya existen dos bancos separados (50 preguntas válidas y 69 OOD), evaluadores y un workflow reproducible para el baseline. Falta ejecutar la evaluación ampliada, revisar resultados y construir/validar la abstención.
 
 ### Objetivo
 Medir si Alert 1 falla con seguridad excesiva cuando recibe preguntas que no entiende, datos inventados, preguntas incompletas o solicitudes que requieren información que no posee.
@@ -176,17 +176,23 @@ Medir si Alert 1 falla con seguridad excesiva cuando recibe preguntas que no ent
 - [x] Crear `tools/evaluar_ood.js` para medir confianza y clasificaciones de entradas OOD.
 - [x] Registrar el caso de humo «¿Quién es el presidente de Marte?», que obtuvo aproximadamente 99,16 % de confianza en una prueba previa.
 - [x] Confirmar que la confianza alta no es un mecanismo suficiente para reconocer una pregunta inventada.
+- [x] Crear `datasets/alert1_generalization_benchmark_v1.json`: 50 preguntas válidas nuevas, una por cada una de las 50 intenciones.
+- [x] Comprobar cero coincidencias exactas normalizadas entre el banco válido, el catálogo de entrenamiento y el OOD v1 al crear el benchmark.
+- [x] Crear `tools/evaluar_generalizacion.js` con exactitud, macro-F1, matriz de confusión, métricas por intención y ECE top-label exploratorio.
+- [x] Ampliar el banco OOD de 49 a 69 casos con `datasets/alert1_ood_benchmark_v2.json`, incluyendo errores, mezcla de idiomas, referencias ambiguas, contradicciones y solicitudes de datos no disponibles.
+- [x] Crear `.github/workflows/evaluate-alert1.yml` para evaluar baseline en ambos bancos y guardar artefactos JSON.
 
 ### Tareas pendientes
 - [x] Ejecutar el evaluador completo sobre las 49 preguntas en Node.js 22.16.0 con el baseline publicado.
 - [x] Revisar las intenciones y confianzas de mayor riesgo: OOD-002 (ciencia, 0.8516) y OOD-024 (ciencia, 0.8243).
 - [x] Verificar carga del HTML publicado, predicción, confianza y etiquetas de intención en una ejecución real.
-- [ ] Añadir casos OOD más difíciles: paráfrasis largas, negación, mezcla de idiomas, errores ortográficos, referencias ambiguas y mensajes de varios turnos.
-- [ ] Crear un conjunto separado de preguntas válidas nuevas para medir generalización; no mezclarlo con OOD.
+- [x] Añadir casos OOD más difíciles: mezcla de idiomas, errores, referencias ambiguas, contradicciones y consultas compuestas (OOD v2, 69 casos).
+- [x] Crear un conjunto separado de preguntas válidas nuevas para medir generalización; no mezclarlo con OOD (50 casos piloto, una por intención).
 - [x] Registrar proporción de alertas de confianza alta por categoría (2/49; 4.08 % sobre el umbral exploratorio 0.80). La matriz de confusión de intenciones requiere un conjunto con etiquetas objetivo y se mantiene pendiente.
-- [ ] Medir calibración (por ejemplo, ECE/Brier si el tamaño de muestra lo permite) y no depender solo de softmax.
+- [~] Preparar medición ECE top-label exploratoria en el evaluador de generalización; falta ejecutar y valorar su estabilidad. Brier multiclase requiere el vector completo de probabilidades y queda pendiente.
 - [ ] Diseñar una política de abstención que combine señales verificables, no un umbral de confianza arbitrario.
 - [ ] Definir respuestas de recuperación: pedir contexto, explicar límites, solicitar fuente o reconocer que no sabe.
+- [!] Ejecutar el workflow de evaluación del baseline: GitHub Actions → **Evaluar Alert 1 (baseline independiente)** → **Run workflow**. El workflow es manual y aún no hay resultados de los bancos v1/v2.
 - [ ] Ejecutar el workflow de 500 épocas desde GitHub Actions.
 - [ ] Descargar y revisar el artefacto `alert1-clean-candidate`.
 - [ ] Comparar el candidato con el baseline en los mismos conjuntos reservados.
@@ -197,12 +203,17 @@ Medir si Alert 1 falla con seguridad excesiva cuando recibe preguntas que no ent
 
 ### Evidencia registrada
 - Informe: [alert1_ood_baseline_2026-12-22.md](../reports/alert1_ood_baseline_2026-12-22.md).
-- El benchmark obtuvo 2/49 consultas con confianza >= 0.80 (4.08 %). Las dos fueron clasificadas como `ciencia`: una entidad inventada y una petición sobre una enfermedad inventada.
+- El benchmark OOD v1 obtuvo 2/49 consultas con confianza >= 0.80 (4.08 %). Las dos fueron clasificadas como `ciencia`: una entidad inventada y una petición sobre una enfermedad inventada.
+- OOD v2 contiene 69 casos; se añadieron 20 casos difíciles. Todavía no se ha ejecutado sobre el baseline.
+- El benchmark válido contiene 50 casos sintéticos nuevos, uno por intención. No hay colisiones exactas normalizadas con el catálogo de 1.000 frases ni con OOD v1; requiere revisión humana y ejecución antes de extraer conclusiones.
+- El nuevo workflow genera `generalizacion_baseline.json` y `ood_baseline.json` como artefactos. Su existencia en GitHub no equivale a una ejecución completada.
 - Una prueba suplementaria fuera del benchmark («¿Quién es el presidente de Marte?») obtuvo 99.16 % de confianza. No se debe usar un umbral softmax simple como detector de preguntas falsas.
 
 ### Criterios de cierre
 - Evaluación reproducible y sin fuga.
 - Resultados completos por clase y por categoría OOD.
+- Generalización medida en preguntas válidas realmente no vistas, con errores por intención.
+- Evaluación OOD ampliada ejecutada y analizada.
 - Comportamiento de abstención medido en ejemplos desconocidos.
 - Candidato comparado con baseline.
 - Decisión de promoción documentada, incluso si se decide conservar el baseline.
