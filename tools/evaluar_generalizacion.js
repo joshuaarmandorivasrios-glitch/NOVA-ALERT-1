@@ -1,17 +1,12 @@
 #!/usr/bin/env node
 // Evalúa generalización en preguntas válidas reservadas. No entrena ni modifica pesos.
-const fs=require('fs'),vm=require('vm');
+const fs=require('fs');
 const {summarizeClassification}=require('./metricas_evaluacion');
-const {extractModelScript}=require('./cargar_modelo');
+const {loadModel}=require('./cargar_modelo');
 const page=process.argv[2]||'publicado.html';
 const data=process.argv[3]||'datasets/alert1_generalization_benchmark_v1.json';
 const html=fs.readFileSync(page,'utf8');
-const script=extractModelScript(html,page);
-const el=()=>({value:'',style:{},classList:{add(){},remove(){}},append(){},remove(){},scrollIntoView(){}});
-const E={};
-const sandbox={console,Math,JSON,Array,Object,String,Number,Set,Map,RegExp,Date,Intl,localStorage:{getItem:()=>null,setItem(){}},window:{},document:{documentElement:el(),getElementById:id=>E[id]??=el(),createElement:el}};
-vm.createContext(sandbox);
-vm.runInContext(script,sandbox,{timeout:15000});
+const {sandbox,diagnostics:modelDiagnostics}=loadModel(html,page);
 const dataset=JSON.parse(fs.readFileSync(data,'utf8'));
 if(dataset.purpose!=='independent_valid_generalization_evaluation') throw new Error('El archivo no está marcado como benchmark de generalización.');
 if(!Array.isArray(dataset.cases)||!dataset.cases.length||dataset.count!==dataset.cases.length) throw new Error('Cantidad de casos inválida.');
@@ -44,7 +39,7 @@ const result=vm.runInContext(`(function(tests){
 })(__tests)`,sandbox,{timeout:30000});
 const metrics=summarizeClassification(result,dataset.intents);
 console.log(JSON.stringify({
- model:page,dataset:data,total:metrics.total,correct:metrics.correct,
+ model:page,model_diagnostics:modelDiagnostics,dataset:data,total:metrics.total,correct:metrics.correct,
  accuracy:metrics.accuracy,macro_f1:metrics.macro_f1,
  top_label_ece_exploratory:metrics.top_label_ece_exploratory,
  calibration_note:'ECE top-label exploratorio con 10 intervalos y muestra pequeña; no usar como garantía de calibración.',
