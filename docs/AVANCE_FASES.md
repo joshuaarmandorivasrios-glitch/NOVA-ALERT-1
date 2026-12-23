@@ -345,3 +345,12 @@ Commits de corrección CSV: d440dbd, 3543386. Workflow CI añadido en este bloqu
 - [ ] Confirmar suite completa y auditoría estática en nueva ejecución CI.
 
 **Ejecución que detectó el problema:** [run 51358086997](https://github.com/joshuaarmandorivasrios-glitch/NOVA-ALERT-1/actions/runs/51358086997). Falló en `test:benchmarks`, no por infraestructura. No se ha evaluado aún la precisión del modelo.
+
+
+### Ajuste de aserción detectado por CI — 2026-12-23
+
+- [x] Corrección OOD: 13/13 pruebas de validación de datasets y 10/10 del auditor estático pasaron en CI.
+- [x] Identificar una aserción desactualizada en métricas: la validación rechaza correctamente etiquetas duplicadas, pero el regex de la prueba esperaba un mensaje anterior.
+- [x] Actualizar solo el patrón de la aserción para coincidir con el mensaje real; no se cambió la validación de producción.
+- [ ] Confirmar el resto de la suite completa en una nueva ejecución CI.
+
