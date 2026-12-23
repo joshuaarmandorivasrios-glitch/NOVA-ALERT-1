@@ -31,6 +31,11 @@ jobs:
         run: |
           node --check tools/validar_benchmarks.js
           node --check tools/validar_triage_benchmark.js
+          node --check src/web/search-provider.js
+          node --check src/web/source-fetcher.js
+          node --check src/web/extract-html.js
+          node --check src/web/web-bridge.js
+          node --check src/web/index.js
           node --check tools/cargar_modelo.js
           node --check tools/evaluar_ood.js
           node --check tools/evaluar_generalizacion.js
