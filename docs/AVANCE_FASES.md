@@ -594,6 +594,7 @@ Run CI verificado: [51365962466](https://github.com/joshuaarmandorivasrios-glitc
 - [x] Diferenciar afirmación única, repetición y conflicto; la repetición no se considera corroboración independiente.
 - [x] Mantener el contenido externo como no confiable y desactivar cualquier entrenamiento o decisión automática de verdad.
 - [x] Exportar el módulo desde `src/web/index.js` e integrar `npm run test:evidence` en `npm test`.
+- [x] Integrar la normalización y agrupamiento en la respuesta de búsqueda online del `web-bridge`; conservar también los resultados originales y los errores parciales.
 - [x] Añadir nueve pruebas unitarias y chequeos de sintaxis en CI.
 - [x] CI integral exitoso en el HEAD de WB-4: **89/89 pruebas, 0 fallos, 0 omitidas** (run `51393407037`, commit `003022b`).
 - [ ] Diseñar y revisar manualmente un conjunto de afirmaciones extraídas de evidencia antes de automatizar extracción.
