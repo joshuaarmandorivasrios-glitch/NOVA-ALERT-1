@@ -28,7 +28,7 @@ function clean(value, max = MAX_SENTENCE_CHARS) {
 }
 
 function splitSentences(text) {
-  return clean(text, MAX_TEXT_CHARS).match(/[^.!?¿¡]+[.!?]?/g)?.map(part => part.trim()).filter(Boolean) || [];
+  return clean(text, MAX_TEXT_CHARS).match(/[^.!?]+[.!?]?/g)?.map(part => part.trim()).filter(Boolean) || [];
 }
 
 function parseProposition(sentence) {
@@ -65,6 +65,10 @@ function extractClaims(text, provenance = {}) {
   for (let index = 0; index < considered.length; index++) {
     const original = clean(considered[index], MAX_SENTENCE_CHARS);
     if (!original) continue;
+    if (original.startsWith('¿') || original.startsWith('¡') || /[?!]$/.test(original)) {
+      unparsedSentences.push({ sentence: original, reason: 'question_or_exclamation_not_parsed_as_assertion' });
+      continue;
+    }
     let candidate = original;
     let claimType = 'assertion';
     let attribution = null;
