@@ -12,7 +12,10 @@ import zipfile
 
 LEAKY = "W=train(aug(entrena+[p for p in test if clave(p[0]) not in {clave(a) for a,_ in val+prueba}]))"
 CLEAN = """reservadas = {clave(a) for a,_ in val+prueba+test}
-candidatos = aug(entrena)
+catalog_keys = {clave(row['text']) for row in catalog['rows']}
+base_pairs = [p for p in entrena if clave(p[0]) not in catalog_keys]
+catalog_pairs = [p for p in entrena if clave(p[0]) in catalog_keys]
+candidatos = aug(base_pairs) + catalog_pairs
 train_pairs = list({(clave(a),b):(a,b) for a,b in candidatos if clave(a) not in reservadas}.values())
 assert not ({clave(a) for a,_ in train_pairs} & reservadas), 'FUGA: augment volvió a generar una frase reservada'
 W=train(train_pairs)
@@ -84,6 +87,11 @@ def main():
             raise SystemExit("No se encontró el punto de integración del catálogo.")
         source=source.replace(catalog_marker,catalog_code+catalog_marker,1)
         source=source.replace(LEAKY,CLEAN,1)
+        old_train="r=np.random.default_rng(seed); X=np.array([feats(a) for a,_ in pairs]); Y=np.eye(len(names))[[b for _,b in pairs]]\\n    W=[r.normal(0,.1,(N,160)),np.zeros(160),r.normal(0,.1,(160,len(names))),np.zeros(len(names))]"
+        new_train="r=np.random.default_rng(seed); X=np.asarray([feats(a) for a,_ in pairs],dtype=np.float32); Y=np.eye(len(names),dtype=np.float32)[[b for _,b in pairs]]\\n    W=[r.normal(0,.1,(N,160)).astype(np.float32),np.zeros(160,dtype=np.float32),r.normal(0,.1,(160,len(names))).astype(np.float32),np.zeros(len(names),dtype=np.float32)]"
+        if old_train not in source:
+            raise SystemExit("No coincide la función train() esperada.")
+        source=source.replace(old_train,new_train,1)
         source=source.replace('"n":N,"ans":','"n":N,"temp":CAL_TEMP,"ans":',1)
         source=source.replace("for t in range(1,501):","for t in range(1,int(__import__('os').environ.get('ALERT1_EPOCHS','500'))+1):",1)
         source=source.replace(PRINT_OLD,PRINT_NEW,1)
