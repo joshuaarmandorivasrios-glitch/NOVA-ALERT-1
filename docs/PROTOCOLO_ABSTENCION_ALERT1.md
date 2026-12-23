@@ -112,3 +112,45 @@ No se fija todavía un umbral numérico de producción. Antes de aprobarlo se ne
 5. Implementar primero las reglas duras de capacidad, contexto y entrada.
 6. Diseñar una evaluación de riesgo-cobertura antes de fijar umbrales.
 7. Ejecutar entrenamiento limpio de 500 épocas cuando el usuario dispare su workflow y evaluar el artefacto por separado.
+
+
+---
+
+## 8. Aclaración operativa — revisión 2026-12-23
+
+Se mantienen las seis señales anteriores. Esta revisión aclara su salida operativa y evita mezclar una intención reconocida con una respuesta factual.
+
+### 8.1 Tres decisiones de producto
+
+| Decisión | Cuándo usarla | Resultado visible |
+|---|---|---|
+| `ANSWER` | Entrada entendible, capacidad disponible y evidencia/contexto suficiente para la tarea | Responder solo dentro de lo que el módulo puede sostener. |
+| `CLARIFY` | Falta un dato esencial o hay varias interpretaciones razonables | Una pregunta concreta para resolver la ambigüedad. |
+| `ABSTAIN` | Falta capacidad, acceso, fuente o base suficiente; o la entrada no puede interpretarse | Reconocer el límite sin inventar. |
+
+`ANSWER_INTENT` en la tabla anterior significa únicamente que el clasificador puede enrutar la solicitud. No autoriza una afirmación factual. La decisión de responder debe pasar también por capacidad y evidencia.
+
+### 8.2 Orden de precedencia
+
+1. Permisos y herramientas disponibles.
+2. Integridad y legibilidad de la entrada.
+3. Contexto y ambigüedad.
+4. Existencia de un módulo que realmente pueda ejecutar la tarea.
+5. Señales del clasificador (intención, estabilidad y distribución).
+6. Evidencia recuperada, si la tarea requiere hechos.
+
+Las reglas duras de falta de acceso/capacidad siempre prevalecen sobre softmax. Un clasificador con 99 % puede estar equivocado.
+
+### 8.3 Métricas que se reportarán juntas
+
+- **Cobertura:** fracción de solicitudes en las que el sistema decide responder.
+- **Riesgo selectivo:** error entre las solicitudes que sí respondió.
+- **Rechazo válido:** preguntas válidas rechazadas por error.
+- **Abstención OOD:** solicitudes fuera de capacidad en las que no inventó una respuesta.
+- **Aclaración útil:** casos ambiguos en los que pidió el dato faltante en lugar de rechazar sin explicación.
+
+No se declarará una política exitosa con una sola cifra. Se reportarán resultados globales y por categoría, con el tamaño de muestra visible.
+
+### 8.4 Estado después de la revisión
+
+Este documento sigue siendo una especificación. No se ha añadido todavía un motor de abstención al runtime, no se han aprobado umbrales y no se ha medido una política integrada. El siguiente bloqueo es ejecutar el baseline independiente y revisar los casos antes de escribir reglas automáticas.
