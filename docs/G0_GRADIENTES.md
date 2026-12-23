@@ -33,3 +33,21 @@ Se implementa `causal_attention_backward`, que calcula gradientes respecto a que
 ## Estado pendiente
 
 Las operaciones lineales, LayerNorm, GELU y atención causal tienen backward por separado. Aún falta conectarlas en una caché de activaciones y recorrer en orden inverso los bloques Transformer completos. Todavía no hay actualización de parámetros ni entrenamiento integral validado.
+
+## Backward del Transformer completo (implementación inicial)
+
+`TransformerG0.forward_with_cache` ejecuta el forward y conserva cachés de las capas. `TransformerG0.backward` propaga gradientes desde logits a través de la cabeza de lenguaje, LayerNorm final, los bloques MLP y atención causal, y acumula gradientes de embeddings de token y posición.
+
+`TransformerG0.parameter_arrays` expone los parámetros con nombres estables para que el optimizador pueda consumirlos posteriormente.
+
+### Pruebas añadidas
+
+- Equivalencia entre `forward` y `forward_with_cache`.
+- Cobertura de forma y finitud de gradiente para cada parámetro.
+- Comparación de un elemento de cada tensor de parámetros con diferencias finitas en un modelo pequeño.
+- Integración de la derivada de entropía cruzada con el backward del modelo.
+- Rechazo de gradientes de logits con forma incorrecta o valores no finitos.
+
+### Estado
+
+La implementación y las pruebas están publicadas, pero aún requieren ejecución en CI y en Termux antes de considerarse verificadas. No se ha añadido optimizador ni actualización de pesos. El siguiente hito, después de validar este backward, será un optimizador pequeño con pruebas de actualización, estabilidad y descenso de pérdida en un corpus sintético de prueba.
