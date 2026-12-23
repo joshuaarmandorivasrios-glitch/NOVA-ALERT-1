@@ -6,6 +6,13 @@ const { createFederatedSearchProvider } = require('./federated-provider');
 const { createSourceFetcher } = require('./source-fetcher');
 const { createWebBridge } = require('./web-bridge');
 const { extractReadableText } = require('./extract-html');
+const {
+  canonicalUrl,
+  normalizeEvidence,
+  groupSimilarEvidence,
+  compareClaims,
+  buildEvidenceReport
+} = require('./evidence-engine');
 
 function createDefaultSearchProvider(options = {}) {
   const providers = options.providers || [
@@ -29,5 +36,10 @@ module.exports = {
   createFederatedSearchProvider,
   createSourceFetcher,
   createWebBridge,
-  extractReadableText
+  extractReadableText,
+  canonicalUrl,
+  normalizeEvidence,
+  groupSimilarEvidence,
+  compareClaims,
+  buildEvidenceReport
 };
