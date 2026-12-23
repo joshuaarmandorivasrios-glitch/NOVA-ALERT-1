@@ -31,3 +31,10 @@ El registro del paquete dice que `publicado.html` contiene los pesos anteriores 
 5. Documentar cualquier cambio en commits independientes.
 
 No incluir secretos, tokens, claves API ni datos personales en el repositorio.
+
+
+## Identidad visual de Nova
+
+- El símbolo anterior de estrella de cuatro puntas se retiró para evitar similitud visual con otros asistentes.
+- Nuevo identificador: una N geométrica dentro de un marco hexagonal, con dos nodos de conexión.
+- Se conserva una animación breve y discreta; el símbolo ya no gira como una estrella.
