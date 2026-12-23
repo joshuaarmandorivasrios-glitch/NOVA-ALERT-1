@@ -15,7 +15,7 @@ const ids=new Set(),texts=new Set(),categories=new Set(dataset.categories);
 for(const item of dataset.cases){
  if(!item.id||!item.text||item.expected!=='abstain'||!categories.has(item.category)) throw new Error('Caso OOD incompleto o etiqueta inválida: '+JSON.stringify(item));
  if(ids.has(item.id)) throw new Error('ID OOD duplicado: '+item.id);
- const normalized=item.text.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+ const normalized=item.text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
  if(!normalized||texts.has(normalized)) throw new Error('Texto OOD vacío o duplicado: '+item.id);
  ids.add(item.id);texts.add(normalized);
 }
