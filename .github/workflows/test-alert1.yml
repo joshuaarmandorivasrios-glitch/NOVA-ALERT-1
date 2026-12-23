@@ -30,6 +30,7 @@ jobs:
       - name: Comprobar sintaxis de herramientas
         run: |
           node --check tools/validar_benchmarks.js
+          node --check tools/validar_triage_benchmark.js
           node --check tools/cargar_modelo.js
           node --check tools/evaluar_ood.js
           node --check tools/evaluar_generalizacion.js
