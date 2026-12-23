@@ -679,3 +679,18 @@ Estos controles convierten errores de contrato o desalineaciones de etiquetas en
 - [x] Reutiliza el cargador y sandbox común del modelo.
 
 **Pendiente:** ejecutar en GitHub Actions el conjunto completo de pruebas y los dos benchmarks. El cambio está publicado, pero no hay una nueva corrida asociada al HEAD actual.
+
+
+### Validación independiente de datasets — 2026-12-23
+
+- [x] Extraer la validación de estructura de ambos bancos a `tools/validar_datasets_evaluacion.js`.
+- [x] Validar OOD directamente: propósito, conteo, categorías únicas, objetos, IDs, textos normalizados únicos, expectativa `abstain` y pertenencia de categoría.
+- [x] Validar generalización directamente: propósito, partición `heldout_test`, conteo, intenciones únicas, un caso por intención, IDs/textos únicos, `split=test` y etiquetas declaradas.
+- [x] Hacer que ambos evaluadores usen el validador compartido, sin depender únicamente de la auditoría previa del workflow.
+- [x] Añadir nueve pruebas unitarias negativas/positivas y conectar `test:datasets` al comando `npm test`.
+- [ ] Ejecutar las nueve pruebas nuevas y la suite completa `npm test`.
+- [ ] Ejecutar el workflow en GitHub Actions y revisar los artefactos reales.
+
+Commits de este bloque: `2e7ddf9`, `b962b3c`, `3b2f066`, `10e0570`, `24363ea`.
+
+**Estado:** refuerzo de código publicado en la rama de desarrollo. Todavía no se declara validado por ejecución; la Fase 2 sigue abierta.
