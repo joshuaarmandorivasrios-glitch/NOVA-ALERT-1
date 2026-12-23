@@ -165,7 +165,7 @@ La base original queda conservada, el proceso limpio está preparado y existe un
 
 ## FASE 2 — Robustez, evaluación independiente y abstención
 
-**Estado:** [~] En progreso.
+**Estado:** [~] En progreso. El primer barrido OOD del baseline ya está ejecutado; la política de abstención y la evaluación del candidato siguen pendientes.
 
 ### Objetivo
 Medir si Alert 1 falla con seguridad excesiva cuando recibe preguntas que no entiende, datos inventados, preguntas incompletas o solicitudes que requieren información que no posee.
@@ -178,12 +178,12 @@ Medir si Alert 1 falla con seguridad excesiva cuando recibe preguntas que no ent
 - [x] Confirmar que la confianza alta no es un mecanismo suficiente para reconocer una pregunta inventada.
 
 ### Tareas pendientes
-- [ ] Ejecutar el evaluador completo sobre las 49 preguntas en un entorno compatible.
-- [ ] Revisar las intenciones y confianzas de mayor riesgo.
-- [ ] Verificar que el evaluador lee correctamente las etiquetas de intención y las versiones del modelo.
+- [x] Ejecutar el evaluador completo sobre las 49 preguntas en Node.js 22.16.0 con el baseline publicado.
+- [x] Revisar las intenciones y confianzas de mayor riesgo: OOD-002 (ciencia, 0.8516) y OOD-024 (ciencia, 0.8243).
+- [x] Verificar carga del HTML publicado, predicción, confianza y etiquetas de intención en una ejecución real.
 - [ ] Añadir casos OOD más difíciles: paráfrasis largas, negación, mezcla de idiomas, errores ortográficos, referencias ambiguas y mensajes de varios turnos.
 - [ ] Crear un conjunto separado de preguntas válidas nuevas para medir generalización; no mezclarlo con OOD.
-- [ ] Medir exactitud, macro-F1, matriz de confusión y resultados por categoría.
+- [x] Registrar proporción de alertas de confianza alta por categoría (2/49; 4.08 % sobre el umbral exploratorio 0.80). La matriz de confusión de intenciones requiere un conjunto con etiquetas objetivo y se mantiene pendiente.
 - [ ] Medir calibración (por ejemplo, ECE/Brier si el tamaño de muestra lo permite) y no depender solo de softmax.
 - [ ] Diseñar una política de abstención que combine señales verificables, no un umbral de confianza arbitrario.
 - [ ] Definir respuestas de recuperación: pedir contexto, explicar límites, solicitar fuente o reconocer que no sabe.
@@ -194,6 +194,11 @@ Medir si Alert 1 falla con seguridad excesiva cuando recibe preguntas que no ent
 
 ### Acción externa pendiente
 [!] Abrir GitHub Actions → **Entrenar Alert 1 (candidato limpio)** → **Run workflow**. El workflow es manual y aún no hay ejecución confirmada.
+
+### Evidencia registrada
+- Informe: [alert1_ood_baseline_2026-12-22.md](../reports/alert1_ood_baseline_2026-12-22.md).
+- El benchmark obtuvo 2/49 consultas con confianza >= 0.80 (4.08 %). Las dos fueron clasificadas como `ciencia`: una entidad inventada y una petición sobre una enfermedad inventada.
+- Una prueba suplementaria fuera del benchmark («¿Quién es el presidente de Marte?») obtuvo 99.16 % de confianza. No se debe usar un umbral softmax simple como detector de preguntas falsas.
 
 ### Criterios de cierre
 - Evaluación reproducible y sin fuga.
@@ -454,13 +459,12 @@ Añadir una entrada al finalizar cada bloque significativo:
 # 8. Próximo bloque de trabajo — orden exacto
 
 1. Revisar el estado de la rama y leer este plan.
-2. Revisar y corregir el evaluador OOD con una ejecución real; confirmar que el script carga el HTML y obtiene las etiquetas correctas.
-3. Ejecutar las 49 consultas y guardar un informe JSON/Markdown reproducible.
-4. Analizar errores y definir una primera política de abstención basada en evidencia y señales múltiples.
-5. Ejecutar el workflow manual de 500 épocas en GitHub Actions.
-6. Descargar el artefacto, comparar con baseline y decidir si se conserva o descarta.
-7. Actualizar el plan y el registro con métricas y decisión.
-8. Solo entonces iniciar la evaluación semántica de la Fase 3.
+2. Ampliar el benchmark OOD y crear un conjunto independiente de frases válidas no vistas.
+3. Analizar los dos errores de mayor riesgo y diseñar una política de abstención con varias señales, no solo softmax.
+4. Ejecutar el workflow manual de 500 épocas en GitHub Actions.
+5. Descargar el artefacto, comparar con baseline y repetir las pruebas OOD.
+6. Actualizar el plan y el registro con métricas y decisión.
+7. Solo entonces iniciar la evaluación semántica de la Fase 3.
 
 **Dependencia del usuario:** el workflow de GitHub Actions requiere que alguien pulse manualmente **Run workflow**; no se debe marcar como ejecutado hasta que exista un run y su artefacto.
 
@@ -487,7 +491,7 @@ No pedir al usuario que repita información que ya esté documentada. No asumir 
 
 - **Fase 0:** [~] Documentación central creada; mantenimiento continuo.
 - **Fase 1:** [x] Base y auditoría completadas.
-- **Fase 2:** [~] Evaluación OOD creada; ejecución completa y entrenamiento 500 épocas pendientes.
+- **Fase 2:** [~] Benchmark OOD ejecutado (49 casos; 2 alertas >=0.80); abstención y entrenamiento 500 épocas pendientes.
 - **Fase 3:** [ ] Comprensión semántica pendiente.
 - **Fase 4:** [ ] Recuperación de conocimiento pendiente.
 - **Fase 5:** [ ] Generación autónoma pendiente.
