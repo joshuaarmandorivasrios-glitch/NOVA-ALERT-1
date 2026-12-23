@@ -549,3 +549,14 @@ No pedir al usuario que repita información que ya esté documentada. No asumir 
 **Commit del workflow:** `52506d1`. **Commit del protocolo:** `312dbbf`.
 
 La ejecución de Actions sigue pendiente. El arreglo reduce un riesgo de ruta detectado por inspección; no se afirma que el workflow ya haya pasado.
+
+### Auditoría de integridad de benchmarks — 2026-12-23
+
+Se añadió `tools/validar_benchmarks.js`, una comprobación estática previa a la evaluación que verifica:
+- conteos declarados y reales del catálogo, generalización y OOD;
+- IDs y textos únicos dentro de los bancos;
+- etiquetas e intenciones declaradas;
+- separación exacta normalizada entre entrenamiento, generalización y OOD;
+- que generalización siga marcada como `heldout_test` y OOD como evaluación exclusiva.
+
+El workflow `.github/workflows/evaluate-alert1.yml` ejecuta ahora esta auditoría antes de cargar el modelo. Esto detecta colisiones exactas normalizadas, pero no similitudes semánticas ni errores de etiquetado; los bancos siguen requiriendo revisión humana. El nuevo script está publicado, pero todavía no se ha ejecutado en GitHub Actions.
