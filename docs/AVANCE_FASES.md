@@ -474,3 +474,19 @@ Run CI verificado: [51365962466](https://github.com/joshuaarmandorivasrios-glitc
 - [x] Proponer un benchmark de enrutamiento separado, sujeto a revisión humana, en `reports/alert1_benchmark_semantic_preaudit_2026-12-23.md`.
 
 **No se cambian** los bancos originales ni se entrena con ellos. La preauditoría asistida no sustituye la revisión humana. Fase 2 continúa abierta.
+
+
+### Diseño de continuidad — puente web y adquisición lingüística (2026-12-23)
+
+- [x] Definir por separado consulta web (recuperación con citas) y adquisición de datos para entrenamiento.
+- [x] Establecer modos offline y online bajo petición.
+- [x] Definir contratos de Search Provider, Source Fetcher, Policy Gate, extractor, evidencias y revisión de corpus.
+- [x] Registrar controles de permisos, licencias, privacidad, robots.txt, límites y prompt injection.
+- [x] Crear `docs/ARQUITECTURA_PUENTE_WEB_Y_APRENDIZAJE_PUBLICO.md`.
+- [ ] Elegir proveedor de búsqueda compatible y gratuito/de bajo costo para el prototipo.
+- [ ] Implementar el primer adaptador web sin entrenamiento ni almacenamiento permanente.
+- [ ] Crear pruebas de citas, fuentes contradictorias, prompt injection y modo offline.
+- [ ] Diseñar el benchmark ANSWER/CLARIFY/ABSTAIN y revisar los 119 casos humanos.
+- [ ] Completar el entrenamiento limpio de 500 épocas mediante ejecución manual en Actions y comparar sin promover automáticamente.
+
+**Estado:** diseño documentado; no existe aún código funcional del puente web. La Fase 2 de robustez continúa abierta.
