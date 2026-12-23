@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Evalúa generalización en preguntas válidas reservadas. No entrena ni modifica pesos.
 const fs=require('fs'),vm=require('vm');
+const {summarizeClassification}=require('./metricas_evaluacion');
 const page=process.argv[2]||'publicado.html';
 const data=process.argv[3]||'datasets/alert1_generalization_benchmark_v1.json';
 const html=fs.readFileSync(page,'utf8');
@@ -41,28 +42,15 @@ const result=vm.runInContext(`(function(tests){
   return {id:t.id,text:t.text,expected_intent:t.expected_intent,predicted_intent:__names[intent]||'desconocida',confidence:Number(confidence.toFixed(6))};
  });
 })(__tests)`,sandbox,{timeout:30000});
-const labels=[...new Set(dataset.cases.map(x=>x.expected_intent))].sort();
-const matrix=Object.fromEntries(labels.map(label=>[label,Object.fromEntries(labels.map(other=>[other,0]))]));
-for(const row of result) if(matrix[row.expected_intent]&&matrix[row.expected_intent][row.predicted_intent]!==undefined) matrix[row.expected_intent][row.predicted_intent]++;
-const stats=labels.map(label=>{
- const tp=result.filter(x=>x.expected_intent===label&&x.predicted_intent===label).length;
- const fp=result.filter(x=>x.expected_intent!==label&&x.predicted_intent===label).length;
- const fn=result.filter(x=>x.expected_intent===label&&x.predicted_intent!==label).length;
- const precision=tp+fp?tp/(tp+fp):0,recall=tp+fn?tp/(tp+fn):0;
- return {intent:label,support:tp+fn,correct:tp,precision:Number(precision.toFixed(4)),recall:Number(recall.toFixed(4)),f1:Number((precision+recall?2*precision*recall/(precision+recall):0).toFixed(4))};
-});
-const accuracy=result.filter(x=>x.expected_intent===x.predicted_intent).length/result.length;
-const macroF1=stats.reduce((sum,x)=>sum+x.f1,0)/stats.length;
-const bins=Array.from({length:10},(_,i)=>({range:`${(i/10).toFixed(1)}-${((i+1)/10).toFixed(1)}`,count:0,mean_confidence:0,accuracy:0}));
-for(const row of result){const index=Math.min(9,Math.floor(row.confidence*10));bins[index].count++;bins[index].mean_confidence+=row.confidence;bins[index].accuracy+=row.expected_intent===row.predicted_intent?1:0;}
-for(const bin of bins)if(bin.count){bin.mean_confidence=Number((bin.mean_confidence/bin.count).toFixed(4));bin.accuracy=Number((bin.accuracy/bin.count).toFixed(4));}
-const ece=bins.reduce((sum,bin)=>sum+bin.count/result.length*Math.abs(bin.accuracy-bin.mean_confidence),0);
+const metrics=summarizeClassification(result,dataset.intents);
 console.log(JSON.stringify({
- model:page,dataset:data,total:result.length,correct:result.filter(x=>x.expected_intent===x.predicted_intent).length,
- accuracy:Number(accuracy.toFixed(4)),macro_f1:Number(macroF1.toFixed(4)),
- top_label_ece_exploratory:Number(ece.toFixed(4)),
+ model:page,dataset:data,total:metrics.total,correct:metrics.correct,
+ accuracy:metrics.accuracy,macro_f1:metrics.macro_f1,
+ top_label_ece_exploratory:metrics.top_label_ece_exploratory,
  calibration_note:'ECE top-label exploratorio con 10 intervalos y muestra pequeña; no usar como garantía de calibración.',
- per_intent:stats,confusion_matrix:matrix,errors:result.filter(x=>x.expected_intent!==x.predicted_intent),
+ per_intent:metrics.per_intent,confusion_matrix:metrics.confusion_matrix,
+ calibration_bins:metrics.calibration_bins,
+ errors:result.filter(x=>x.expected_intent!==x.predicted_intent),
  all_results:result,
  warning:'Este banco piloto sintético debe revisarse por una persona. No incorporarlo al entrenamiento ni usarlo para ajustar hiperparámetros.'
 },null,2));
