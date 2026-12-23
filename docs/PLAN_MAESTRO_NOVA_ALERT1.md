@@ -518,3 +518,23 @@ No pedir al usuario que repita información que ya esté documentada. No asumir 
 - **Fase 10:** [ ] Validación y publicación pendientes.
 
 > **Principio final:** avanzar rápido no significa marcar tareas sin probar. Cada fase debe dejar código, evidencia, resultados y una ruta clara para continuar. Nova se construye con mejoras verificables, no con porcentajes inventados.
+
+
+---
+
+## Registro de continuidad — 2026-12-23
+
+### Bloque de endurecimiento de evaluación
+
+- [x] Revalidar en GitHub la rama activa y el commit de partida antes de editar.
+- [x] Endurecer `tools/evaluar_ood.js`: exige propósito OOD correcto, cantidad declarada coherente, categorías válidas, expectativa de abstención, IDs únicos y textos no vacíos/no duplicados tras normalización.
+- [x] Endurecer `tools/evaluar_generalizacion.js`: exige propósito y partición reservada correctos, cantidad coherente, lista de intenciones única y exactamente un caso por intención, además de IDs/textos únicos.
+- [x] Comprobar los dos bancos actuales: 69 casos OOD y 50 casos válidos; no se detectaron duplicados normalizados en esta comprobación.
+- [x] Corregir el patrón de normalización Unicode de los validadores para eliminar diacríticos de forma real.
+- [x] Mantener los cambios exclusivamente en `feat/nova-professional-experience`; no se modificó `main`.
+
+**Commits del bloque:** `7168135`, `e21687b`, `034e668`, `9c7e26a`.
+
+**Estado de ejecución:** los validadores quedaron modificados en GitHub, pero todavía no se ha ejecutado el workflow actualizado en Actions. No se atribuyen resultados de modelo ni se marca la evaluación como superada. La ejecución manual de baseline sigue pendiente.
+
+**Siguiente paso técnico:** ejecutar la validación real de ambos evaluadores en GitHub Actions; después revisar falsos positivos/negativos y convertir el protocolo multi-señal en una implementación gradual, empezando por reglas duras de capacidad y contexto, sin usar softmax como detector único.
