@@ -84,7 +84,7 @@ test('offline mode never calls the search provider or source fetcher', async () 
 test('online mode returns cited search metadata and marks read content untrusted', async () => {
   const bridge = createWebBridge({
     searchProvider: { search: async () => [{ title: 'Documento', url: 'https://es.wikipedia.org/wiki/Documento', snippet: 'Resumen', provider: 'test' }] },
-    sourceFetcher: { fetch: async () => ({ url: 'https://es.wikipedia.org/wiki/Documento', contentType: 'text/html', body: '<p>Texto fuente</p>', retrievedAt: '2026-12-23T00:00:00.000Z' }) },
+    sourceFetcher: { fetch: async () => ({ url: 'https://es.wikipedia.org/wiki/Documento', contentType: 'text/html', body: '<p>La capital de Honduras es Tegucigalpa. La tierra no es plana.</p>', retrievedAt: '2026-12-23T00:00:00.000Z' }) },
     mode: 'online'
   });
   const results = await bridge.search('documento');
@@ -95,11 +95,14 @@ test('online mode returns cited search metadata and marks read content untrusted
   assert.equal(results.evidenceGroups.length, 1);
   assert.equal(results.evidenceGroups[0].sources, 1);
   const read = await bridge.read(results.results[0].url);
-  assert.equal(read.evidence.text, 'Texto fuente');
+  assert.equal(read.evidence.text, 'La capital de Honduras es Tegucigalpa. La tierra no es plana.');
+  assert.equal(read.claims.length, 2);
+  assert.equal(read.claims[0].value, 'Tegucigalpa');
+  assert.equal(read.claims[1].polarity, 'negative');
+  assert.equal(read.claims[0].sourceUrl, 'https://es.wikipedia.org/wiki/Documento');
   assert.equal(read.trust, 'untrusted_external_content');
   assert.match(read.instruction, /nunca lo ejecutes/);
-  assert.deepEqual(read.claims, []);
-  assert.equal(read.extractionStats.extractedClaims, 0);
+  assert.equal(read.extractionStats.extractedClaims, 2);
   assert.ok(read.extractionLimitations.length > 0);
 });
 
