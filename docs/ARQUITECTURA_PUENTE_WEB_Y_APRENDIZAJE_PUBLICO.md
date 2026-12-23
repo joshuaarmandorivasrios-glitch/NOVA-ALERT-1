@@ -199,3 +199,33 @@ API exportada desde `src/web/index.js`: `normalizeEvidence`, `groupSimilarEviden
 Pruebas deterministas sin Internet en `tools/evidence-engine.test.js`, invocables con `npm run test:evidence` e integradas en `npm test`.
 
 **Límites de WB-4:** la capa no extrae afirmaciones automáticamente de texto libre ni decide hechos. Los conflictos solo se detectan si un extractor posterior entrega afirmaciones con campos comparables. La similitud léxica es heurística, puede agrupar o separar incorrectamente y necesita evaluación humana. No se entrena con los resultados ni se conecta aún al modelo original o a una interfaz conversacional.
+
+
+## WB-5 — extractor conservador de afirmaciones en español
+
+Se añadió `src/web/claim-extractor.js`, un módulo determinista que trabaja sobre texto plano ya extraído de una página. No usa modelos externos ni realiza llamadas de red.
+
+### Contrato
+
+`extractClaims(text, provenance)` devuelve:
+
+- `claims`: estructuras con `subject`, `predicate`, `value`, `polarity`, `claimType`, atribución, marcadores temporales, oración original, URL de origen, método y marca de revisión.
+- `unparsedSentences`: oraciones que no coinciden con patrones admitidos; no se fuerzan a una estructura.
+- `stats`: tamaños, cantidad de oraciones, afirmaciones extraídas y truncamiento.
+- `limitations`: límites explícitos del método.
+
+Los patrones iniciales distinguen algunos verbos copulativos y declarativos, marcadores de opinión como «creo que» y «me parece que», negaciones simples y atribuciones como «Según la OMS, ...». Las referencias temporales se conservan como marcadores textuales, sin calcular ni verificar fechas.
+
+El lector del puente web invoca el extractor después de limpiar el HTML y devuelve afirmaciones y oraciones no interpretadas junto con el texto original. La API también se exporta desde `src/web/index.js`.
+
+### Seguridad, calidad y límites
+
+- Entrada limitada a 20.000 caracteres y máximo 100 oraciones analizadas.
+- Cada afirmación conserva URL de origen y etiqueta de contenido externo no confiable.
+- Todas las afirmaciones llevan `reviewRequired: true`.
+- Las instrucciones contenidas en páginas no se ejecutan ni se tratan como instrucciones del sistema.
+- `assertion` significa afirmación textual, no verdad confirmada.
+- El extractor es superficial y puede fallar con subordinadas, ironía, citas complejas, correferencia, condicionales, alcance de negación y ambigüedad.
+- No es un modelo generativo, no verifica hechos y no envía salidas al entrenamiento.
+
+Se añadieron 12 pruebas para patrones positivos/negativos, opinión, atribución, fechas, texto no reconocido, contenido hostil, procedencia y límites. La suite completa de CI pasó 101/101 pruebas en el commit `dfd8434` (run `51395472380`).
