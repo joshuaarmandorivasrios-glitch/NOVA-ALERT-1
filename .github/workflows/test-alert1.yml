@@ -34,6 +34,14 @@ jobs:
           node --check tools/evaluar_ood.js
           node --check tools/evaluar_generalizacion.js
           node --check tools/exportar_revision_benchmarks.js
+      - name: Preparar HTML original para prueba de integración
+        run: |
+          test -f Proyecto_Nova_v3.zip
+          mkdir -p model-source
+          unzip -q Proyecto_Nova_v3.zip -d model-source
+          MODEL_HTML="$(find model-source -type f -name 'publicado.html' -print -quit)"
+          test -n "$MODEL_HTML"
+          echo "MODEL_HTML=$GITHUB_WORKSPACE/$MODEL_HTML" >> "$GITHUB_ENV"
       - name: Ejecutar suite completa
         run: npm test
       - name: Validar bancos oficiales
