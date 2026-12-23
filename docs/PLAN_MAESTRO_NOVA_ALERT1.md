@@ -796,3 +796,10 @@ La evaluación de 50 casos es sintética y contiene un caso por intención, por 
 El workflow de pruebas ahora extrae `Proyecto_Nova_v3.zip`, define `MODEL_HTML` y ejecuta la integración real del HTML original dentro de `npm test`. Verificado en [run 51365962466](https://github.com/joshuaarmandorivasrios-glitch/NOVA-ALERT-1/actions/runs/51365962466): **49/49 tests pass, 0 fail, 0 skipped**. La integración confirmó 57 intenciones, 40 abreviaturas y la inferencia smoke.
 
 Se añadió `reports/alert1_error_analysis_2026-12-23.md` con los 20 errores del benchmark held-out y sus límites. Esto es análisis del baseline, no entrenamiento ni ajuste. La revisión humana de los 119 casos sigue pendiente; el candidato de 500 épocas no se ha ejecutado y el baseline permanece intacto.
+
+
+### Preauditoría semántica y decisión de benchmark — 2026-12-23
+
+Se añadió `reports/alert1_benchmark_semantic_preaudit_2026-12-23.md`. La revisión detecta seis frases held-out potencialmente ambiguas y una diferencia conceptual importante: OOD v2 etiqueta los 69 casos como abstención, pero el protocolo de producto contempla también aclaración y corrección de premisas falsas. Por ello OOD v2 se conserva como stress test OOD histórico, no como benchmark completo de enrutamiento.
+
+Siguiente diseño propuesto: benchmark independiente de decisiones ANSWER/CLARIFY/ABSTAIN, con capacidades asumidas explícitas y revisión humana. No modificar etiquetas ni entrenar con held-out/OOD hasta aprobar esa revisión.
