@@ -39,6 +39,7 @@ const inferencePatches = [
 ["if(best>.75)return[ans,'memoria · chatterbot-corpus (BSD)'];","if(best>.985)return[ans,'recuerdo casi literal'];"],
 ["if(best>.9)return[m.a,'me lo enseñaste tú'];","if(best>.97)return[m.a,'me lo enseñaste tú'];"],
 ["return[r,'confianza '+Math.round(p*100)+' %']","return[r,'respuesta sugerida · puedo necesitar más contexto']"],
+["e=z.map(v=>Math.exp(v-Math.max(...z)))","e=z.map(v=>Math.exp((v-Math.max(...z))/(M.temp||1)))"],
 ["const[K,P]=think(expand(s)),sabe=P>.6&&","const[K,P]=think(expand(s)),sabe=P>.6&&"],
 ];
 for (const [before,after] of inferencePatches) { if (!html.includes(before)) throw new Error("No se encontró una regla de inferencia esperada: "+before); html=html.replace(before,after); }
@@ -72,7 +73,7 @@ while ((scriptCursor = html.indexOf("<script>", scriptCursor)) >= 0) {
 }
 if (!inlineScripts.length) throw new Error("No se encontraron scripts para validar.");
 for (let i = 0; i < inlineScripts.length; i++) new Script(inlineScripts[i], { filename: "nova-inline-" + i + ".js" });
-for (const id of ["side","x","new","list","th","pal","mem","del","menu","new2","c","t","b","welcome-template"]) {
+for (const id of ["side","x","new","list","th","pal","mem","del","menu","new2","c","t","b","welcome-template","profile-open","settings-open","profile-dialog","settings-dialog","profile-form","profile-name"]) {
   if (!html.includes('id="' + id + '"')) throw new Error("Falta el elemento requerido: #" + id);
 }
 fs.mkdirSync("dist", { recursive: true });
