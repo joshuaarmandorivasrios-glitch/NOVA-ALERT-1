@@ -512,3 +512,17 @@ Run CI verificado: [51365962466](https://github.com/joshuaarmandorivasrios-glitc
 - El banco OOD v2 permanece intacto y el caso de triage sigue `PENDING`; no se aprueba automáticamente ni se habilita entrenamiento.
 - Commit correctivo: `1c5aab5ab2ef1e407726dcd87aca9a9cbbe71c3c`.
 - [ ] Esperar y verificar nuevas ejecuciones CI/evaluación tras la corrección; no declarar la reparación validada hasta que los workflows terminen en éxito.
+
+
+### Piloto de política de decisión ANSWER / CLARIFY / ABSTAIN — 2026-12-23
+
+- [x] Crear un banco separado de 24 casos sintéticos: `datasets/alert1_triage_benchmark_draft_v0_1.json`.
+- [x] Declarar un perfil de capacidades explícito para que cada etiqueta dependa de las herramientas realmente disponibles.
+- [x] Separar la etiqueta propuesta de la etiqueta del revisor; todas las filas siguen en `PENDING`.
+- [x] Añadir validador estructural y seis pruebas negativas/positivas en `tools/validar_triage_benchmark.js` y su archivo de pruebas.
+- [x] Integrar `npm run test:triage` en `npm test`.
+- [x] Comprobar colisiones exactas normalizadas contra catálogo, generalización y OOD.
+- [ ] Ejecutar el validador y toda la suite en GitHub Actions para el HEAD más reciente.
+- [ ] Revisión humana de las 24 propuestas antes de convertir el piloto en benchmark oficial.
+
+**Regla:** este piloto no se usa para entrenamiento, calibración ni promoción. La validación estructural no certifica que las acciones propuestas sean semánticamente correctas.
