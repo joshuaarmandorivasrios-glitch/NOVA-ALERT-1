@@ -1,16 +1,17 @@
-"""Modelo decoder-only Transformer G0, forward NumPy y pesos aleatorios propios.
+"""Transformer decoder-only G0 con forward cacheable y backward NumPy."""
 
-Esta versión es solo inferencia/forward para validar dimensiones y causalidad.
-Todavía no implementa pérdida, gradientes, optimizador ni entrenamiento.
-"""
 from __future__ import annotations
 
 from dataclasses import dataclass
 
 import numpy as np
 
-from .attention import causal_attention
-from .byte_tokenizer import ByteTokenizer
+from .attention import causal_attention, causal_attention_backward
+from .ops import (
+    gelu_backward, gelu_forward,
+    layer_norm_backward, layer_norm_forward,
+    linear_backward, linear_forward,
+)
 
 
 @dataclass(frozen=True)
@@ -33,22 +34,8 @@ class TransformerConfig:
             raise ValueError("d_model debe ser divisible entre num_heads")
 
 
-def _layer_norm(x: np.ndarray, gamma: np.ndarray, beta: np.ndarray) -> np.ndarray:
-    mean = np.mean(x, axis=-1, keepdims=True)
-    variance = np.mean((x - mean) ** 2, axis=-1, keepdims=True)
-    normalized = (x - mean) / np.sqrt(variance + np.float32(1e-5))
-    return normalized * gamma + beta
-
-
-def _gelu(x: np.ndarray) -> np.ndarray:
-    coefficient = np.sqrt(np.float32(2.0 / np.pi))
-    return np.float32(0.5) * x * (
-        np.float32(1.0) + np.tanh(coefficient * (x + np.float32(0.044715) * x**3))
-    )
-
-
 class TransformerG0:
-    """Transformer causal pequeño; acepta una secuencia de IDs [T]."""
+    """Transformer causal pequeño; sus pesos se inicializan aleatoriamente."""
 
     def __init__(self, config: TransformerConfig | None = None, *, seed: int = 7):
         self.config = config or TransformerConfig()
@@ -91,7 +78,7 @@ class TransformerG0:
             arrays.extend(layer.values())
         return sum(array.size for array in arrays)
 
-    def forward(self, token_ids: list[int] | tuple[int, ...] | np.ndarray) -> np.ndarray:
+    def _validate_ids(self, token_ids: list[int] | tuple[int, ...] | np.ndarray) -> np.ndarray:
         ids = np.asarray(token_ids)
         if ids.ndim != 1:
             raise ValueError("token_ids debe tener forma [sequence]")
@@ -103,34 +90,173 @@ class TransformerG0:
             raise TypeError("token_ids debe contener enteros")
         if np.any(ids < 0) or np.any(ids >= self.config.vocab_size):
             raise ValueError("token_id fuera del vocabulario")
+        return ids.astype(np.int64, copy=False)
 
-        ids = ids.astype(np.int64, copy=False)
+    def forward_with_cache(
+        self, token_ids: list[int] | tuple[int, ...] | np.ndarray
+    ) -> tuple[np.ndarray, dict]:
+        """Ejecuta forward y conserva cachés necesarias para backward."""
+        ids = self._validate_ids(token_ids)
         positions = np.arange(ids.size)
         x = self.token_embedding[ids] + self.position_embedding[positions]
         heads = self.config.num_heads
         head_dim = self.config.d_model // heads
+        layer_caches = []
 
         for layer in self.layers:
-            normalized = _layer_norm(x, layer["ln1_gamma"], layer["ln1_beta"])
-            q = (normalized @ layer["wq"] + layer["bq"]).reshape(ids.size, heads, head_dim).transpose(1, 0, 2)
-            k = (normalized @ layer["wk"] + layer["bk"]).reshape(ids.size, heads, head_dim).transpose(1, 0, 2)
-            v = (normalized @ layer["wv"] + layer["bv"]).reshape(ids.size, heads, head_dim).transpose(1, 0, 2)
-            attended, _ = causal_attention(q, k, v)
-            attended = attended.transpose(1, 0, 2).reshape(ids.size, self.config.d_model)
-            x = x + attended @ layer["wo"] + layer["bo"]
+            normalized1, ln1_cache = layer_norm_forward(
+                x, layer["ln1_gamma"], layer["ln1_beta"]
+            )
+            q_flat, q_cache = linear_forward(normalized1, layer["wq"], layer["bq"])
+            k_flat, k_cache = linear_forward(normalized1, layer["wk"], layer["bk"])
+            v_flat, v_cache = linear_forward(normalized1, layer["wv"], layer["bv"])
+            q = q_flat.reshape(ids.size, heads, head_dim).transpose(1, 0, 2)
+            k = k_flat.reshape(ids.size, heads, head_dim).transpose(1, 0, 2)
+            v = v_flat.reshape(ids.size, heads, head_dim).transpose(1, 0, 2)
+            attended, weights = causal_attention(q, k, v)
+            attended_flat = attended.transpose(1, 0, 2).reshape(ids.size, self.config.d_model)
+            projected, wo_cache = linear_forward(attended_flat, layer["wo"], layer["bo"])
+            residual1 = x + projected
 
-            normalized = _layer_norm(x, layer["ln2_gamma"], layer["ln2_beta"])
-            feed_forward = _gelu(normalized @ layer["w1"] + layer["b1"])
-            x = x + feed_forward @ layer["w2"] + layer["b2"]
+            normalized2, ln2_cache = layer_norm_forward(
+                residual1, layer["ln2_gamma"], layer["ln2_beta"]
+            )
+            ff1, w1_cache = linear_forward(normalized2, layer["w1"], layer["b1"])
+            activated, gelu_cache = gelu_forward(ff1)
+            ff2, w2_cache = linear_forward(activated, layer["w2"], layer["b2"])
+            x_next = residual1 + ff2
 
-        hidden = _layer_norm(x, self.final_gamma, self.final_beta)
-        logits = hidden @ self.lm_head + self.lm_bias
+            layer_caches.append({
+                "ln1": ln1_cache, "q": q_cache, "k": k_cache, "v": v_cache,
+                "q_shape": q.shape, "k_shape": k.shape, "v_shape": v.shape,
+                "q_value": q, "k_value": k, "v_value": v, "weights": weights,
+                "wo": wo_cache, "ln2": ln2_cache, "w1": w1_cache,
+                "gelu": gelu_cache, "w2": w2_cache,
+            })
+            x = x_next
+
+        final_hidden, final_ln_cache = layer_norm_forward(
+            x, self.final_gamma, self.final_beta
+        )
+        logits, lm_cache = linear_forward(final_hidden, self.lm_head, self.lm_bias)
         if not np.all(np.isfinite(logits)):
             raise FloatingPointError("el forward produjo logits no finitos")
-        return logits.astype(np.float32, copy=False)
+        cache = {
+            "ids": ids, "positions": positions, "layers": layer_caches,
+            "final_ln": final_ln_cache, "lm": lm_cache,
+        }
+        return logits.astype(np.float32, copy=False), cache
+
+    def forward(self, token_ids: list[int] | tuple[int, ...] | np.ndarray) -> np.ndarray:
+        """Devuelve logits [sequence, vocab]."""
+        return self.forward_with_cache(token_ids)[0]
+
+    def backward(self, logits_gradient: np.ndarray, cache: dict) -> dict[str, np.ndarray]:
+        """Propaga gradientes desde logits hasta todos los parámetros entrenables."""
+        grad_logits = np.asarray(logits_gradient, dtype=np.float32)
+        ids = cache["ids"]
+        expected = (ids.size, self.config.vocab_size)
+        if grad_logits.shape != expected:
+            raise ValueError(f"logits_gradient debe tener forma {expected}")
+        if not np.all(np.isfinite(grad_logits)):
+            raise ValueError("logits_gradient debe contener valores finitos")
+
+        gradients: dict[str, np.ndarray] = {}
+        grad_hidden, grad_lm_head, grad_lm_bias = linear_backward(grad_logits, cache["lm"])
+        gradients["lm_head"] = grad_lm_head
+        gradients["lm_bias"] = grad_lm_bias
+        grad_hidden, grad_final_gamma, grad_final_beta = layer_norm_backward(
+            grad_hidden, cache["final_ln"]
+        )
+        gradients["final_gamma"] = grad_final_gamma
+        gradients["final_beta"] = grad_final_beta
+
+        heads = self.config.num_heads
+        head_dim = self.config.d_model // heads
+        for index in reversed(range(self.config.num_layers)):
+            layer = self.layers[index]
+            saved = cache["layers"][index]
+
+            # Residual de la MLP: x_next = residual1 + ff2.
+            grad_residual = grad_hidden.copy()
+            grad_ff2, grad_w2, grad_b2 = linear_backward(grad_hidden, saved["w2"])
+            grad_activated = gelu_backward(grad_ff2, saved["gelu"])
+            grad_normalized2, grad_w1, grad_b1 = linear_backward(
+                grad_activated, saved["w1"]
+            )
+            grad_residual_ln, grad_ln2_gamma, grad_ln2_beta = layer_norm_backward(
+                grad_normalized2, saved["ln2"]
+            )
+            grad_residual += grad_residual_ln
+
+            # Residual de atención: residual1 = x + attention_projection.
+            grad_x = grad_residual.copy()
+            grad_attended_flat, grad_wo, grad_bo = linear_backward(
+                grad_residual, saved["wo"]
+            )
+            grad_attended = grad_attended_flat.reshape(
+                ids.size, heads, head_dim
+            ).transpose(1, 0, 2)
+            grad_q, grad_k, grad_v = causal_attention_backward(
+                grad_attended, saved["q_value"], saved["k_value"],
+                saved["v_value"], saved["weights"]
+            )
+            grad_q_flat = grad_q.transpose(1, 0, 2).reshape(ids.size, self.config.d_model)
+            grad_k_flat = grad_k.transpose(1, 0, 2).reshape(ids.size, self.config.d_model)
+            grad_v_flat = grad_v.transpose(1, 0, 2).reshape(ids.size, self.config.d_model)
+            grad_norm_q, grad_wq, grad_bq = linear_backward(grad_q_flat, saved["q"])
+            grad_norm_k, grad_wk, grad_bk = linear_backward(grad_k_flat, saved["k"])
+            grad_norm_v, grad_wv, grad_bv = linear_backward(grad_v_flat, saved["v"])
+            grad_normalized1 = grad_norm_q + grad_norm_k + grad_norm_v
+            grad_x_ln, grad_ln1_gamma, grad_ln1_beta = layer_norm_backward(
+                grad_normalized1, saved["ln1"]
+            )
+            grad_hidden = grad_x + grad_x_ln
+
+            prefix = f"layers.{index}."
+            gradients.update({
+                prefix + "ln1_gamma": grad_ln1_gamma,
+                prefix + "ln1_beta": grad_ln1_beta,
+                prefix + "wq": grad_wq, prefix + "bq": grad_bq,
+                prefix + "wk": grad_wk, prefix + "bk": grad_bk,
+                prefix + "wv": grad_wv, prefix + "bv": grad_bv,
+                prefix + "wo": grad_wo, prefix + "bo": grad_bo,
+                prefix + "ln2_gamma": grad_ln2_gamma,
+                prefix + "ln2_beta": grad_ln2_beta,
+                prefix + "w1": grad_w1, prefix + "b1": grad_b1,
+                prefix + "w2": grad_w2, prefix + "b2": grad_b2,
+            })
+
+        token_gradient = np.zeros_like(self.token_embedding)
+        position_gradient = np.zeros_like(self.position_embedding)
+        np.add.at(token_gradient, ids, grad_hidden)
+        np.add.at(position_gradient, cache["positions"], grad_hidden)
+        gradients["token_embedding"] = token_gradient
+        gradients["position_embedding"] = position_gradient
+
+        if len(gradients) != len(self.parameter_arrays()):
+            raise RuntimeError("el backward no produjo un gradiente para cada parámetro")
+        for name, gradient in gradients.items():
+            if not np.all(np.isfinite(gradient)):
+                raise FloatingPointError(f"gradiente no finito: {name}")
+        return gradients
+
+    def parameter_arrays(self) -> dict[str, np.ndarray]:
+        """Devuelve una vista nombrada de todos los parámetros entrenables."""
+        arrays = {
+            "token_embedding": self.token_embedding,
+            "position_embedding": self.position_embedding,
+            "final_gamma": self.final_gamma,
+            "final_beta": self.final_beta,
+            "lm_head": self.lm_head,
+            "lm_bias": self.lm_bias,
+        }
+        for index, layer in enumerate(self.layers):
+            arrays.update({f"layers.{index}.{name}": value for name, value in layer.items()})
+        return arrays
 
     def next_token_logits(self, token_ids: list[int] | tuple[int, ...] | np.ndarray) -> np.ndarray:
-        """Logits del siguiente token, usando la última posición de la secuencia."""
+        """Logits del siguiente token, usando la última posición."""
         return self.forward(token_ids)[-1]
 
 
