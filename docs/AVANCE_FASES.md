@@ -145,3 +145,14 @@ Commits: pruebas `0554501`; script npm `fd95d4c`; workflow `398a3e0`.
 **Pendiente de ejecución:** aunque las pruebas están escritas y el workflow las invoca, aún no se dispone de una salida de Node/GitHub Actions que permita marcarlas como superadas. El workflow baseline tampoco tiene una nueva ejecución confirmada. No se han generado métricas nuevas del modelo en este bloque.
 
 - [x] Ajustar macro-F1 y ECE para acumular con valores sin redondear y redondear solo la salida visible (commit `2d8eb99`).
+
+
+### Resultado local de regresiones de métricas — 2026-12-23
+
+- [x] Ejecutar `node --test tools/metricas_evaluacion.test.js` en Node.js: **9 tests, 9 pass, 0 fail**.
+- [x] Corregir expectativa de macro-F1: el promedio se calcula con valores internos sin redondear; resultado esperado 0.3333, no 0.3334.
+- [~] Ejecutar la suite integral `npm test` en el repositorio y en Actions.
+- [ ] Confirmar carga del HTML original en el sandbox VM.
+- [ ] Generar y revisar artefactos de generalización (50) y OOD (69).
+
+La aprobación 9/9 solo cubre el módulo de métricas. No se marca la Fase 2 como terminada.
