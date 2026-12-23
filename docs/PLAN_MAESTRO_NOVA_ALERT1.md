@@ -669,3 +669,13 @@ Estos controles convierten errores de contrato o desalineaciones de etiquetas en
 - [x] Crear informe reproducible en `reports/alert1_benchmark_integrity_2026-12-23.md`.
 
 **Pendiente:** ejecutar las nuevas pruebas automatizadas; los conteos y colisiones se comprobaron directamente sobre los JSON recuperados, pero la suite completa no se ha ejecutado.
+
+
+### Validación final de cada inferencia OOD — 2026-12-23
+
+- [x] El evaluador OOD valida el índice de intención en cada uno de los 69 casos.
+- [x] Valida confianza numérica, finita y dentro de [0, 1] antes de calcular métricas.
+- [x] Elimina el fallback silencioso a la etiqueta `desconocida`; un resultado corrupto detiene la evaluación.
+- [x] Reutiliza el cargador y sandbox común del modelo.
+
+**Pendiente:** ejecutar en GitHub Actions el conjunto completo de pruebas y los dos benchmarks. El cambio está publicado, pero no hay una nueva corrida asociada al HEAD actual.
