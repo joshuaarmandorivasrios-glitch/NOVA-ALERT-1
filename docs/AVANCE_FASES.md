@@ -556,3 +556,19 @@ Run CI verificado: [51365962466](https://github.com/joshuaarmandorivasrios-glitc
 - [ ] No recopilar ni entrenar textos reales hasta revisar términos, licencias, permisos y calidad.
 
 **Límite:** el curador es una puerta inicial, no una certificación legal ni un sistema de anonimización. El detector de correos/teléfonos es heurístico y puede producir falsos positivos o falsos negativos. No se ha recopilado contenido de redes sociales ni se ha entrenado Alert 1 con estos registros.
+
+### WB-3 — búsqueda federada + Crossref (2026-12-23)
+
+- [x] Añadir proveedor Crossref limitado al endpoint oficial HTTPS `api.crossref.org/works`.
+- [x] Normalizar metadatos bibliográficos: título, DOI, editorial, tipo, fecha y hasta cinco autores.
+- [x] No descargar abstracts ni artículos desde Crossref; el proveedor devuelve metadatos bibliográficos, no texto completo.
+- [x] Añadir proveedor federado con deduplicación, límite de resultados y tolerancia a fallos parciales.
+- [x] Rechazar URLs de resultados que no sean HTTPS o que contengan credenciales.
+- [x] Preservar `sourceType` y DOI en la respuesta del puente.
+- [x] Configurar `createDefaultSearchProvider()` con Wikipedia + Crossref; el puente sigue en modo offline por defecto.
+- [x] Añadir siete pruebas para Crossref y búsqueda federada, más una prueba de errores parciales en el puente.
+- [x] CI integral aprobado: **80/80 pruebas, 0 fallos, 0 omitidas** (run `51388741908`, commit `33b6155`).
+- [ ] Hacer una prueba de integración de red real y limitada contra las APIs oficiales, separada de CI unitario.
+- [ ] Incorporar otros proveedores solo tras revisar sus APIs, términos, licencias y límites.
+
+**Límite:** Crossref aporta metadatos de publicaciones, no garantiza acceso abierto al texto completo. Un DOI no autoriza copiar, almacenar o entrenar con el artículo. No se ha hecho ninguna solicitud real a Internet en estas pruebas; los tests usan respuestas simuladas.
