@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Mide el riesgo de confianza alta en consultas OOD; no entrena ni cambia pesos.
-const fs=require('fs');
+const fs=require('fs'),vm=require('vm');
 const {summarizeOod}=require('./metricas_evaluacion');
 const {loadModel}=require('./cargar_modelo');
 const page=process.argv[2]||'publicado.html', data=process.argv[3]||'datasets/alert1_ood_benchmark_v1.json';
