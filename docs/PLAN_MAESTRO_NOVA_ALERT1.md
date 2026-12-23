@@ -743,3 +743,12 @@ La plantilla esperada reúne 50 casos de generalización y 69 OOD. El paso usa e
 La exportación de benchmarks se endureció contra CSV/formula injection: `safeSpreadsheetText` antepone un apóstrofo a valores que comienzan (incluyendo espacios iniciales) con caracteres interpretables como fórmulas de hoja de cálculo. `csvCell` aplica esta protección antes del escape de comillas CSV. El cambio afecta solo la representación de la plantilla; no modifica los bancos JSON originales ni las etiquetas fuente.
 
 Se añadieron pruebas para prefijos `=`, `+`, `-` y `@`, así como una celda tipo `HYPERLINK`. Estas pruebas están publicadas, pero **todavía no se han ejecutado** en el repositorio. Pendiente correr `npm run test:review-export`, `npm test` y el workflow baseline en GitHub Actions. La Fase 2 sigue abierta.
+
+
+## Continuidad — CI automático y corrección del exportador CSV (2026-12-23)
+
+La revisión del código detectó que la función de neutralización de celdas se había añadido al exportador, pero no figuraba en module.exports, aunque las pruebas la importaban. Se corrigió la exportación y se endureció la expresión para tratar también tabulaciones y retornos de carro al inicio de una celda. Se añadieron regresiones para esos prefijos y para espacios antes de una fórmula.
+
+Se incorporó .github/workflows/test-alert1.yml, que se dispara en pushes y pull requests dirigidos a feat/nova-professional-experience, además de permitir ejecución manual. Comprueba sintaxis, ejecuta npm test y valida los bancos oficiales con Node.js 22.
+
+**Pendiente:** comprobar la primera ejecución real del workflow y resolver los errores que revele. Este CI no sustituye al workflow baseline, que debe ejecutar los benchmarks de 50 casos válidos y 69 OOD. No se declara ninguna prueba nueva como aprobada hasta observar sus resultados.
