@@ -73,7 +73,10 @@ test('offline mode never calls the search provider or source fetcher', async () 
     sourceFetcher: { fetch: async () => { calls++; return { body: '' }; } },
     mode: 'offline'
   });
-  assert.equal((await bridge.search('test')).status, 'offline');
+  const offline = await bridge.search('test');
+  assert.equal(offline.status, 'offline');
+  assert.deepEqual(offline.evidence, []);
+  assert.deepEqual(offline.evidenceGroups, []);
   assert.equal((await bridge.read('https://es.wikipedia.org')).status, 'offline');
   assert.equal(calls, 0);
 });
@@ -87,6 +90,10 @@ test('online mode returns cited search metadata and marks read content untrusted
   const results = await bridge.search('documento');
   assert.equal(results.status, 'ok');
   assert.equal(results.results[0].url, 'https://es.wikipedia.org/wiki/Documento');
+  assert.equal(results.evidence.length, 1);
+  assert.equal(results.evidence[0].trust, 'untrusted_external_content');
+  assert.equal(results.evidenceGroups.length, 1);
+  assert.equal(results.evidenceGroups[0].sources, 1);
   const read = await bridge.read(results.results[0].url);
   assert.equal(read.evidence.text, 'Texto fuente');
   assert.equal(read.trust, 'untrusted_external_content');
@@ -95,7 +102,9 @@ test('online mode returns cited search metadata and marks read content untrusted
 
 test('online mode without a provider fails closed', async () => {
   const bridge = createWebBridge({ mode: 'online' });
-  assert.equal((await bridge.search('hola')).status, 'unavailable');
+  const unavailable = await bridge.search('hola');
+  assert.equal(unavailable.status, 'unavailable');
+  assert.deepEqual(unavailable.evidence, []);
   assert.equal((await bridge.read('https://es.wikipedia.org')).status, 'unavailable');
 });
 
@@ -112,5 +121,7 @@ test('online bridge exposes partial provider failures without losing successful 
   const result = await bridge.search('one');
   assert.equal(result.status, 'ok');
   assert.equal(result.results.length, 1);
+  assert.equal(result.evidence.length, 1);
+  assert.equal(result.evidenceGroups.length, 1);
   assert.equal(result.errors[0].provider, 'crossref');
 });
