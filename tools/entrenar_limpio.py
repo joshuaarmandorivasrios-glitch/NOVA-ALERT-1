@@ -38,8 +38,12 @@ def main():
     ap.add_argument("zip",nargs="?",default="Proyecto_Nova_v3.zip")
     ap.add_argument("--epochs",type=int,default=500,help="Épocas de entrenamiento (predeterminado: 500)")
     ap.add_argument("--out",default="alert1-clean-output")
+    ap.add_argument("--dataset",default=str(Path(__file__).resolve().parent.parent/"datasets/alert1_intent_catalog_v1.json"))
     args=ap.parse_args()
     archive=Path(args.zip).resolve()
+    dataset=Path(args.dataset).resolve()
+    if not dataset.is_file():
+        raise SystemExit("No encuentro el catálogo de 1000 ejemplos: "+str(dataset))
     if not archive.is_file():
         raise SystemExit("No encuentro el ZIP: "+str(archive))
     if args.epochs<1 or args.epochs>2000:
@@ -56,10 +60,17 @@ def main():
             raise SystemExit("No coincide la línea de entrenamiento esperada; no se modificó nada.")
         if PRINT_OLD not in source:
             raise SystemExit("No coincide la línea de métricas esperada; no se modificó nada.")
+        catalog_marker="names=list(D)"
+        catalog_code = "catalog = json.load(open('alert1_intent_catalog_v1.json',encoding='utf-8'))\nassert catalog.get('count') == 1000 and len(catalog.get('rows',[])) == 1000, 'Catálogo incompleto'\nassert all(row.get('split') == 'train' and row.get('intent') in D for row in catalog['rows']), 'Etiqueta o partición inválida'\nfor row in catalog['rows']:\n    MORE.setdefault(row['intent'], []).append(row['text'])\n"
+        if catalog_marker not in source:
+            raise SystemExit("No se encontró el punto de integración del catálogo.")
+        source=source.replace(catalog_marker,catalog_code+catalog_marker,1)
         source=source.replace(LEAKY,CLEAN,1)
         source=source.replace("for t in range(1,501):","for t in range(1,int(__import__('os').environ.get('ALERT1_EPOCHS','500'))+1):",1)
         source=source.replace(PRINT_OLD,PRINT_NEW,1)
+        source=source.replace("i=int(r.integers(len(a))); out.append((a[:i]+a[i+1:],b))","# Se omite borrar letras al azar: generaba ruido ortográfico no controlado.")
         trainer.write_text(source,encoding="utf-8")
+        shutil.copy2(dataset,work/"alert1_intent_catalog_v1.json")
         env=os.environ.copy()
         env.setdefault("OPENBLAS_NUM_THREADS","1")
         env.setdefault("OMP_NUM_THREADS","1")
@@ -76,6 +87,7 @@ def main():
             (trainer,"astro_train_clean.py"),
             (work/"astro.html","astro_alert1_clean.html"),
             (work/"pruebas_reservadas.json","pruebas_reservadas.json"),
+            (dataset,"alert1_intent_catalog_v1.json"),
         ]:
             if not src.is_file():
                 raise SystemExit("Falta el artefacto esperado: "+str(src.name))
