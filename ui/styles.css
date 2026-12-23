@@ -46,3 +46,22 @@ aside hr{width:100%;border:0;border-top:1px solid color-mix(in srgb,var(--ink) 1
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
 #welcome p.sub{border:0;background:transparent;box-shadow:none;padding:0;margin:0 0 28px;max-width:480px;border-radius:0}
+
+.brand-row{display:flex;align-items:center;gap:12px;padding:9px 9px 16px}
+.brandmark{width:39px;height:39px;min-width:39px;display:grid;place-items:center;padding:5px;border:1px solid color-mix(in srgb,var(--a) 28%,transparent);border-radius:13px;background:linear-gradient(145deg,color-mix(in srgb,var(--a) 22%,var(--side)),var(--side));color:var(--a);box-shadow:0 5px 22px color-mix(in srgb,var(--a) 12%,transparent)}
+.brandmark svg{width:100%;height:100%;overflow:visible}
+.star-main{fill:currentColor;stroke:color-mix(in srgb,var(--ink) 25%,transparent);stroke-width:1.2}
+.star-cut{fill:var(--side);opacity:.96}
+.star-glint{stroke:#fff;stroke-width:2.2;stroke-linecap:round;filter:drop-shadow(0 0 4px var(--a))}
+.brandmark.spin{animation:star-spin .72s cubic-bezier(.2,.8,.2,1)}
+@keyframes star-spin{0%{transform:rotate(0) scale(1)}45%{transform:rotate(220deg) scale(1.16)}100%{transform:rotate(360deg) scale(1)}}
+.header-mark{width:35px;height:35px;min-width:35px;padding:4px}
+.nova-orb{width:76px;height:76px;border-radius:25px}
+.nova-orb svg{width:48px;height:48px;stroke:none;fill:#211a36}
+.nova-dialog{width:min(440px,calc(100% - 28px));max-width:440px;padding:23px;border:1px solid color-mix(in srgb,var(--ink) 13%,transparent);border-radius:22px;background:var(--side);color:var(--ink);box-shadow:0 25px 90px #0008}
+.nova-dialog::backdrop{background:#07070bcc;backdrop-filter:blur(7px)}
+.nova-dialog h2{font-size:22px;letter-spacing:-.035em;margin:3px 0 12px}
+.nova-dialog p{font-size:13px;color:color-mix(in srgb,var(--ink) 66%,transparent);margin:10px 0 16px}
+.nova-dialog label{display:block;font-size:12px;margin:12px 0 5px}
+.nova-dialog input{width:100%;border:1px solid color-mix(in srgb,var(--ink) 16%,transparent);border-radius:11px;padding:12px;background:color-mix(in srgb,var(--bg) 65%,var(--side))}
+.nova-dialog button{padding:10px 15px;border-radius:11px;background:var(--a);color:white;font-size:13px;font-weight:650}
