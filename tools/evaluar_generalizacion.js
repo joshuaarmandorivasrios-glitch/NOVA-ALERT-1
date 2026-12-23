@@ -24,7 +24,7 @@ for(const item of dataset.cases){
  if(!item.id||!item.text||!item.expected_intent) throw new Error('Caso incompleto: '+JSON.stringify(item));
  if(item.split!=='test') throw new Error('El caso '+item.id+' no está marcado como test.');
  if(ids.has(item.id)) throw new Error('ID duplicado: '+item.id);
- const normalized=item.text.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+ const normalized=item.text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
  if(texts.has(normalized)) throw new Error('Texto duplicado: '+item.id);
  if(!nameToIndex.has(item.expected_intent)) throw new Error('Intención desconocida: '+item.expected_intent);
  if(!intentCounts.has(item.expected_intent)) throw new Error('Intención no declarada en el benchmark: '+item.expected_intent);
