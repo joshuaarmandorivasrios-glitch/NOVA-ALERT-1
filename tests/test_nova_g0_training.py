@@ -4,7 +4,7 @@ import numpy as np
 
 from nova_g0.model import TransformerConfig, TransformerG0
 from nova_g0.optimizer import Adam
-from nova_g0.training import train_step
+from nova_g0.training import train_sequence_steps, train_step
 
 
 class TrainStepTests(unittest.TestCase):
