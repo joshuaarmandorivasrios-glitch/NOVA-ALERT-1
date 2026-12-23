@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Evalúa generalización en preguntas válidas reservadas. No entrena ni modifica pesos.
-const fs=require('fs');
+const fs=require('fs'),vm=require('vm');
 const {summarizeClassification}=require('./metricas_evaluacion');
 const {loadModel}=require('./cargar_modelo');
 const page=process.argv[2]||'publicado.html';
