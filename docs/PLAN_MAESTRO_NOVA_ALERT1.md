@@ -886,3 +886,14 @@ Byte-level se adopta solo para validar el pipeline sin fingir que existe un BPE 
 El primer smoke training podrá usar un microconjunto sintético redactado para la prueba, claramente separado de cualquier benchmark. Su éxito solo probará que el modelo puede aprender/memorizar un ejemplo pequeño. No demostrará capacidad conversacional. El framework se elegirá después de medir compatibilidad ARM64, instalación, memoria y tiempo en Termux.
 
 **Siguiente paso:** medir el entorno Android, elegir framework y comenzar por pruebas de tokenización. No se ha creado ni entrenado código generativo en este bloque.
+
+
+## Addendum — G0: primer forward del Transformer propio (2026-12-23)
+
+Se implementó `nova_g0/model.py` con un decoder-only Transformer NumPy de dos capas, cuatro cabezas, `d_model=64`, `d_ff=128`, contexto máximo 128 y vocabulario byte-level de 256 IDs. Todos los pesos se inicializan aleatoriamente con semilla reproducible. El forward incluye embeddings de token y posición, LayerNorm, proyecciones Q/K/V, atención causal, conexiones residuales, GELU, red feed-forward y cabeza de logits.
+
+El conteo calculado desde los arrays implementados es **108.288 parámetros** para la configuración por defecto; sustituye la estimación documental anterior de ~120K. La implementación es todavía **forward-only**: no contiene pérdida, backward, gradientes, optimizador, checkpoint ni entrenamiento. Por tanto, aún no aprende ni debe describirse como generador entrenado.
+
+Se añadieron pruebas para dimensiones, finitud, semilla reproducible, causalidad extremo a extremo, validación de entradas y extracción de logits de la última posición. La validación pendiente es ejecutar la suite ampliada en Termux y revisar GitHub Actions. Alert 1 y sus pesos no se modificaron.
+
+**Siguiente paso:** ejecutar pruebas locales; corregir cualquier fallo; después diseñar y probar pérdida next-token, backward/gradientes y un optimizador diminuto antes de afirmar que G0 puede entrenarse.
