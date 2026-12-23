@@ -1,5 +1,7 @@
 # Registro de avance — Nova / Alert 1
 
+> **Documento maestro:** [PLAN_MAESTRO_NOVA_ALERT1.md](./PLAN_MAESTRO_NOVA_ALERT1.md). Leerlo antes de continuar el proyecto. Este registro resume el estado corto; el plan maestro contiene objetivos, fases, criterios de cierre, decisiones y protocolo de continuidad.
+
 Rama de trabajo: `feat/nova-professional-experience`
 Repositorio: `joshuaarmandorivasrios-glitch/NOVA-ALERT-1`
 
