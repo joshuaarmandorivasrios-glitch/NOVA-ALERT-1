@@ -652,7 +652,7 @@ Run CI verificado: [51365962466](https://github.com/joshuaarmandorivasrios-glitc
 - [x] Aplicar límites de fuentes/preguntas/afirmaciones y reportar truncamiento.
 - [x] Excluir cuerpos completos de páginas; el paquete compacto conserva metadatos y afirmaciones.
 - [x] Exponer el constructor en `src/web/index.js` y `bridge.buildAnswerContext()`.
-- [x] CI integral exitoso en el HEAD WB-7: **135/135 pruebas, 0 fallos, 0 omitidas** (run `51398044454`, commit `a8bc846`).
+- [x] CI integral exitoso en el HEAD WB-7: **137/137 pruebas, 0 fallos, 0 omitidas** (run `51398263089`, commit `ad879bd`).
 - [x] Añadir contabilidad explícita para afirmaciones sin estructura comparable y para truncamiento de la pregunta.
 - [ ] Evaluar el paquete con preguntas reales revisadas por humanos y medir cobertura/calidad de citas.
 - [ ] Conectar el paquete al futuro generador de lenguaje; Alert 1 y la UI aún no lo consumen.
