@@ -17,24 +17,39 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Extraer el modelo publicado original
+      - name: Comprobar y extraer el paquete original
+        shell: bash
         run: |
+          set -euo pipefail
+          test -s Proyecto_Nova_v3.zip || { echo "::error::No se encontró Proyecto_Nova_v3.zip en la raíz del repositorio."; exit 1; }
           mkdir -p model-source evaluation-output
           unzip -q Proyecto_Nova_v3.zip -d model-source
-          test -s model-source/publicado.html
-          test -s model-source/variaciones.txt
-      - name: Validar sintaxis de evaluadores
+          MODEL_HTML="$(find model-source -type f -name publicado.html -print -quit)"
+          VARIATIONS="$(find model-source -type f -name variaciones.txt -print -quit)"
+          test -n "$MODEL_HTML" && test -s "$MODEL_HTML" || { echo "::error::No se encontró publicado.html dentro del ZIP."; exit 1; }
+          test -n "$VARIATIONS" && test -s "$VARIATIONS" || { echo "::error::No se encontró variaciones.txt dentro del ZIP."; exit 1; }
+          echo "MODEL_HTML=$MODEL_HTML" >> "$GITHUB_ENV"
+          echo "MODEL_DIR=$(dirname "$MODEL_HTML")" >> "$GITHUB_ENV"
+          echo "VARIATIONS=$VARIATIONS" >> "$GITHUB_ENV"
+          echo "Modelo encontrado: $MODEL_HTML"
+          echo "Etiquetas encontradas: $VARIATIONS"
+      - name: Validar sintaxis y bancos de evaluación
         run: |
           node --check tools/evaluar_ood.js
           node --check tools/evaluar_generalizacion.js
+          node -e "for (const f of ['datasets/alert1_generalization_benchmark_v1.json','datasets/alert1_ood_benchmark_v2.json']) { const d=require('./'+f); if (!Array.isArray(d.cases) || !d.cases.length) throw new Error('Banco vacío: '+f); console.log(f+': '+d.cases.length+' casos'); }"
       - name: Evaluar generalización válida (50 casos)
+        shell: bash
         run: |
-          cd model-source
-          node ../tools/evaluar_generalizacion.js publicado.html ../datasets/alert1_generalization_benchmark_v1.json > ../evaluation-output/generalizacion_baseline.json
+          set -euo pipefail
+          cd "$MODEL_DIR"
+          node "$GITHUB_WORKSPACE/tools/evaluar_generalizacion.js" "$MODEL_HTML" "$GITHUB_WORKSPACE/datasets/alert1_generalization_benchmark_v1.json" > "$GITHUB_WORKSPACE/evaluation-output/generalizacion_baseline.json"
       - name: Evaluar entradas OOD (69 casos)
+        shell: bash
         run: |
-          cd model-source
-          node ../tools/evaluar_ood.js publicado.html ../datasets/alert1_ood_benchmark_v2.json > ../evaluation-output/ood_baseline.json
+          set -euo pipefail
+          cd "$MODEL_DIR"
+          node "$GITHUB_WORKSPACE/tools/evaluar_ood.js" "$MODEL_HTML" "$GITHUB_WORKSPACE/datasets/alert1_ood_benchmark_v2.json" > "$GITHUB_WORKSPACE/evaluation-output/ood_baseline.json"
       - name: Guardar resultados
         uses: actions/upload-artifact@v4
         with:
