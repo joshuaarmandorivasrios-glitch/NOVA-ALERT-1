@@ -789,3 +789,10 @@ La evaluación de 50 casos es sintética y contiene un caso por intención, por 
 - Informe completo: `reports/alert1_baseline_evaluation_2026-12-23.md`.
 
 **Decisión técnica:** el baseline se conserva sin promoción ni modificación. La Fase 2 continúa abierta hasta completar revisión humana, análisis de errores y diseño/validación de abstención. El entrenamiento limpio de 500 épocas no se ha ejecutado. Los benchmarks son sintéticos y pequeños; 60 % en este piloto no equivale a rendimiento general en usuarios reales, y 2/69 no es una tasa general de alucinación. Alert 1 sigue siendo un clasificador de intenciones, no un modelo generativo autónomo.
+
+
+### Actualización de CI e integración — 2026-12-23
+
+El workflow de pruebas ahora extrae `Proyecto_Nova_v3.zip`, define `MODEL_HTML` y ejecuta la integración real del HTML original dentro de `npm test`. Verificado en [run 51365962466](https://github.com/joshuaarmandorivasrios-glitch/NOVA-ALERT-1/actions/runs/51365962466): **49/49 tests pass, 0 fail, 0 skipped**. La integración confirmó 57 intenciones, 40 abreviaturas y la inferencia smoke.
+
+Se añadió `reports/alert1_error_analysis_2026-12-23.md` con los 20 errores del benchmark held-out y sus límites. Esto es análisis del baseline, no entrenamiento ni ajuste. La revisión humana de los 119 casos sigue pendiente; el candidato de 500 épocas no se ha ejecutado y el baseline permanece intacto.
