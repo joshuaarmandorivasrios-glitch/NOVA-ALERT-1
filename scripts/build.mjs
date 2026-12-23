@@ -76,8 +76,8 @@ for (let i = 0; i < inlineScripts.length; i++) new Script(inlineScripts[i], { fi
 for (const id of ["side","x","new","list","th","pal","mem","del","menu","new2","c","t","b","welcome-template","profile-open","settings-open","profile-dialog","settings-dialog","profile-form","profile-name"]) {
   if (!html.includes('id="' + id + '"')) throw new Error("Falta el elemento requerido: #" + id);
 }
-if (!html.includes('class="nova-frame"') || !html.includes('class="nova-letter"')) throw new Error("Falta el identificador geométrico de Nova.");
-if (html.includes("star-main") || html.includes("star-cut") || html.includes("star-glint")) throw new Error("Quedaron restos del símbolo de estrella anterior.");
+if (!html.includes('class="nova-orbit"') || !html.includes('class="nova-core"') || !html.includes('class="nova-flare"')) throw new Error("Falta el símbolo de nova estelar.");
+if (html.includes("nova-frame") || html.includes("nova-letter") || html.includes("nova-node")) throw new Error("Quedaron restos del monograma anterior.");
 fs.mkdirSync("dist", { recursive: true });
 fs.writeFileSync(path.join("dist", "index.html"), html);
 const emojis = (html.match(/[\u{1F300}-\u{1FAFF}]/gu) || []).length;
