@@ -15,7 +15,25 @@ CLEAN = """reservadas = {clave(a) for a,_ in val+prueba+test}
 candidatos = aug(entrena)
 train_pairs = list({(clave(a),b):(a,b) for a,b in candidatos if clave(a) not in reservadas}.values())
 assert not ({clave(a) for a,_ in train_pairs} & reservadas), 'FUGA: augment volvió a generar una frase reservada'
-W=train(train_pairs)"""
+W=train(train_pairs)
+def fit_temperature(S):
+    logits=np.array([np.tanh(feats(a)@W[0]+W[1])@W[2]+W[3] for a,y in S])
+    labels=np.array([y for a,y in S])
+    candidates=np.exp(np.linspace(-2.0,2.0,81))
+    best_loss=float('inf')
+    best_temp=1.0
+    for temp in candidates:
+        z=logits/temp
+        z=z-z.max(axis=1,keepdims=True)
+        p=np.exp(z)
+        p=p/p.sum(axis=1,keepdims=True)
+        loss=-np.log(np.clip(p[np.arange(len(labels)),labels],1e-12,1)).mean()
+        if loss<best_loss:
+            best_loss=float(loss)
+            best_temp=float(temp)
+    return best_temp
+CAL_TEMP=fit_temperature(val)
+print('TEMPERATURE_CALIBRADA_VALIDACION',round(CAL_TEMP,4))"""
 PRINT_OLD = "print('VAL',ev(val),'PRUEBA',ev(prueba),'EXAMEN58',ev(test),'n',len(entrena),len(base)-len(entrena),len(val),len(prueba),len(test))"
 PRINT_NEW = PRINT_OLD + """
 def macro_f1(S):
@@ -66,6 +84,7 @@ def main():
             raise SystemExit("No se encontró el punto de integración del catálogo.")
         source=source.replace(catalog_marker,catalog_code+catalog_marker,1)
         source=source.replace(LEAKY,CLEAN,1)
+        source=source.replace('"n":N,"ans":','"n":N,"temp":CAL_TEMP,"ans":',1)
         source=source.replace("for t in range(1,501):","for t in range(1,int(__import__('os').environ.get('ALERT1_EPOCHS','500'))+1):",1)
         source=source.replace(PRINT_OLD,PRINT_NEW,1)
         source=source.replace("i=int(r.integers(len(a))); out.append((a[:i]+a[i+1:],b))","# Se omite borrar letras al azar: generaba ruido ortográfico no controlado.")
