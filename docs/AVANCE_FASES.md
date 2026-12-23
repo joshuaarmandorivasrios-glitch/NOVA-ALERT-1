@@ -321,3 +321,14 @@ Commits de corrección CSV: d440dbd, 3543386. Workflow CI añadido en este bloqu
 - En ambas consultas de trabajo, GitHub devolvió cero pasos y no asignó runner (runner_id 0); la descarga de logs devolvió 404 BlobNotFound.
 - Por tanto, todavía no hay evidencia de que npm test haya comenzado ni de que exista un fallo de código. Tampoco se puede declarar verde el CI.
 - Próximo paso: revisar el detalle visible del run en GitHub Actions para obtener el mensaje de inicialización/runner. No realizar reintentos adicionales a ciegas.
+
+
+### Cambio de visibilidad y reactivación de CI — 2026-12-23
+
+- [x] Confirmar mediante la API de GitHub que el repositorio ahora tiene visibilidad `public`.
+- [x] Mantener el desarrollo en `feat/nova-professional-experience`; `main` no se fusionó ni modificó en este cambio.
+- [x] Actualizar el README para reflejar que el repositorio es público.
+- [ ] Confirmar una ejecución de CI iniciada después del cambio de visibilidad y revisar los pasos/logs.
+- [ ] Si Actions sigue bloqueado, revisar el estado de facturación de la cuenta; no habilitar gasto adicional sin decisión explícita.
+
+**Nota:** hacer público el repositorio no garantiza por sí solo que la cuenta quede habilitada si existe un bloqueo general de facturación. La próxima ejecución automática debe confirmar si el runner estándar de Linux inicia correctamente. Los resultados anteriores se produjeron antes del cambio de visibilidad y no cuentan como prueba posterior.
