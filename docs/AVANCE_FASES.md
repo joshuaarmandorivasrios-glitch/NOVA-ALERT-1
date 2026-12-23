@@ -526,3 +526,19 @@ Run CI verificado: [51365962466](https://github.com/joshuaarmandorivasrios-glitc
 - [ ] Revisión humana de las 24 propuestas antes de convertir el piloto en benchmark oficial.
 
 **Regla:** este piloto no se usa para entrenamiento, calibración ni promoción. La validación estructural no certifica que las acciones propuestas sean semánticamente correctas.
+
+### WB-1 — núcleo inicial del puente web (2026-12-23)
+
+- [x] Crear proveedor inicial de búsqueda usando la API pública MediaWiki de Wikipedia en español.
+- [x] Crear lector de fuentes HTTPS con lista explícita de hosts autorizados, rechazo de redirecciones, tipos MIME restringidos, límite de bytes y timeout.
+- [x] Crear extractor HTML mínimo que elimina scripts, estilos y elementos activos; nunca ejecuta contenido.
+- [x] Crear fachada `createWebBridge` con modo offline por defecto y estados `offline/unavailable/empty/ok`.
+- [x] Añadir metadatos de procedencia (URL, proveedor, fecha de publicación si existe y fecha de recuperación).
+- [x] Marcar el contenido recuperado como `untrusted_external_content`.
+- [x] Añadir pruebas unitarias con fetch simulado; la suite se ejecuta en GitHub Actions.
+- [ ] Verificar el resultado de CI del commit `c7bf850` y reparar cualquier fallo.
+- [ ] Hacer una prueba de integración de red controlada contra la API pública desde un entorno de ejecución autorizado.
+- [ ] Añadir otros proveedores mediante adaptadores independientes después de revisar sus términos.
+- [ ] Conectar el puente al router y al generador conversacional futuro; todavía no está conectado al modelo HTML original.
+
+**Límites de este prototipo:** el proveedor de búsqueda solo consulta Wikipedia; el lector de páginas solo permite hosts configurados explícitamente (por defecto Wikipedia). No es todavía un buscador universal ni una integración con redes sociales. El modo offline no llama a los proveedores. No hay entrenamiento ni almacenamiento automático del contenido consultado.
