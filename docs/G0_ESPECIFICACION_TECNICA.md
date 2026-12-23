@@ -78,8 +78,13 @@ GitHub Actions ejecutará pruebas unitarias y smoke tests pequeños, no entrenam
 5. Ejecutar microentrenamiento sintético acotado.
 6. Auditar resultados antes de abrir G1.
 
-**Estado actual:** existe código forward-only de un Transformer G0 con pesos aleatorios propios. Todavía no hay backward, optimizador, pérdida entrenable, checkpoint, generación validada ni entrenamiento lingüístico. No es un chatbot.
+**Estado actual:** existe un Transformer G0 forward-only con pesos aleatorios propios y una función independiente de entropía cruzada next-token. Todavía no hay backward, gradientes, optimizador, checkpoint, generación validada ni entrenamiento lingüístico. No es un chatbot.
 
 ## 9. Implementación forward actual
 
 `nova_g0/model.py` implementa el recorrido de una secuencia `[T]` y devuelve logits `[T, 256]`. Incluye embeddings aprendidos de token/posición, LayerNorm, proyecciones Q/K/V, atención causal, residuales, GELU, FFN y cabeza de salida. La configuración por defecto contiene 108.288 parámetros. Se trata de una pasada hacia delante únicamente; no hay gradientes ni actualización de pesos.
+
+
+## 10. Función de pérdida implementada
+
+nova_g0/loss.py implementa entropía cruzada media numéricamente estable para logits [T, vocab] y objetivos [T]. El llamador debe desplazar los IDs objetivo una posición para representar next-token prediction. Se admite ignore_index para excluir posiciones de padding. La función valida formas, tipos, rangos y finitud. La pérdida no calcula gradientes ni modifica pesos. Sus pruebas locales están pendientes de ejecución.
