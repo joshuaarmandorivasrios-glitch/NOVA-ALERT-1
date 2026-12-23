@@ -629,3 +629,19 @@ Se añadió `npm run test:benchmarks` y el workflow de evaluación ejecutará la
 - [x] Ejecutar localmente las cuatro pruebas del cargador: **4/4 aprobadas**.
 
 **Límite de validación:** se probaron cuatro fixtures HTML sintéticos. No se ha ejecutado aún el HTML real extraído del ZIP ni la suite completa del repositorio.
+
+
+### Bootstrap e integración del HTML original — 2026-12-23
+
+- [x] Extraer el HTML real desde `Proyecto_Nova_v3.zip` y confirmar que contiene un único bloque inline con `function think()`.
+- [x] Ejecutar el HTML original en Node.js con el mismo sandbox mínimo utilizado por los evaluadores.
+- [x] Confirmar contrato real: `M.ans` contiene 57 etiquetas; `M.lang.abr` contiene 40 abreviaturas; `think('hola')` devuelve índice 0 y confianza aproximada 0.99858.
+- [x] Centralizar extracción, sandbox y validación del contrato en `tools/cargar_modelo.js`.
+- [x] Ambos evaluadores usan el bootstrap compartido y añaden diagnósticos del modelo a sus informes.
+- [x] Añadir prueba de integración `tools/cargar_modelo.integration.test.js`, activada con `MODEL_HTML` después de extraer el ZIP.
+- [x] Ejecutar localmente la suite equivalente del cargador con el HTML original: **9/9 pruebas aprobadas**.
+- [x] Integrar prueba de integración en `npm test` y validar sintaxis del cargador en workflow.
+
+**Hallazgo de riesgo confirmado:** la consulta ficticia sobre el presidente de Marte se clasifica como intención `creador` con confianza aproximada 0.99156. Es evidencia de sobreconfianza en este ejemplo, no una tasa general de error.
+
+**Pendiente:** ejecutar `npm test` completo en el workflow y generar los informes de los 50 casos de generalización y 69 casos OOD. La prueba de integración no sustituye esos benchmarks.
