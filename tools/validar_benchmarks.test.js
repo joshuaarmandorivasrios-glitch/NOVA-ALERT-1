@@ -115,3 +115,67 @@ test('rechaza IDs repetidos entre generalización y OOD', () => {
     fs.rmSync(f.dir, { recursive: true, force: true });
   }
 });
+
+
+test('rechaza textos duplicados dentro del catálogo tras normalización', () => {
+  const f = fixture((name, data) => {
+    if (name === 'catalog') data.rows[1].text = data.rows[0].text.toUpperCase();
+    return data;
+  });
+  try {
+    const result = run(f.paths);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /duplicado dentro del catálogo/);
+  } finally {
+    fs.rmSync(f.dir, { recursive: true, force: true });
+  }
+});
+
+test('rechaza un catálogo con distribución desigual por intención', () => {
+  const f = fixture((name, data) => {
+    if (name === 'catalog') data.rows[0].intent = data.intents[1];
+    return data;
+  });
+  try {
+    const result = run(f.paths);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /Distribución del catálogo desbalanceada/);
+  } finally {
+    fs.rmSync(f.dir, { recursive: true, force: true });
+  }
+});
+
+test('rechaza un banco válido que omite una intención del catálogo', () => {
+  const f = fixture((name, data) => {
+    if (name === 'generalization') {
+      data.intents.pop();
+      data.cases.pop();
+      data.count--;
+    }
+    return data;
+  });
+  try {
+    const result = run(f.paths);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /cubrir exactamente todas las intenciones/);
+  } finally {
+    fs.rmSync(f.dir, { recursive: true, force: true });
+  }
+});
+
+test('rechaza categorías OOD vacías o no textuales', () => {
+  const f = fixture((name, data) => {
+    if (name === 'ood') {
+      data.categories[0] = '';
+      data.cases[0].category = '';
+    }
+    return data;
+  });
+  try {
+    const result = run(f.paths);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /Categorías OOD inválidas/);
+  } finally {
+    fs.rmSync(f.dir, { recursive: true, force: true });
+  }
+});
