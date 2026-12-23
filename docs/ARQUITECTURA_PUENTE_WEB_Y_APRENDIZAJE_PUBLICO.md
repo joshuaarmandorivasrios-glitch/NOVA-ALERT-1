@@ -175,3 +175,10 @@ El proveedor `crossref-provider.js` consulta exclusivamente el endpoint oficial 
 El puente conserva `sourceType` y DOI para distinguir metadatos bibliográficos de páginas web. El DOI es un identificador/enlace, no prueba de acceso abierto ni permiso de entrenamiento.
 
 La suite incluye pruebas simuladas; no se han realizado llamadas reales a Internet. La integración de red se hará en un paso separado, con límites y términos revisados.
+
+
+## WB-3.1 — smoke test real opcional
+
+`tools/web-live-smoke.js` realiza una consulta pequeña y no persistente a la API de búsqueda de Wikipedia y a Crossref. Usa un timeout, limita la cantidad de resultados y solo imprime título, URL y tipo de fuente. No descarga artículos, no guarda corpus y no entrena el modelo.
+
+El workflow `.github/workflows/web-live-smoke.yml` es exclusivamente manual (`workflow_dispatch`) para evitar tráfico de red en cada commit. La suite CI ordinaria solo verifica sintaxis y pruebas simuladas. La conectividad real queda pendiente hasta que se ejecute manualmente desde GitHub Actions.
