@@ -25,3 +25,11 @@ El módulo `nova_g0.ops` contiene backward analítico para:
 - GELU aproximada con `tanh`: gradiente respecto a la entrada.
 
 Las pruebas de estas operaciones comparan gradientes analíticos con diferencias finitas. Estas primitivas todavía no están conectadas al backward de las capas completas del Transformer ni actualizan sus parámetros.
+
+## Atención causal
+
+Se implementa `causal_attention_backward`, que calcula gradientes respecto a query, key y value, respetando la máscara causal. La prueba numérica compara los tres gradientes con diferencias finitas.
+
+## Estado pendiente
+
+Las operaciones lineales, LayerNorm, GELU y atención causal tienen backward por separado. Aún falta conectarlas en una caché de activaciones y recorrer en orden inverso los bloques Transformer completos. Todavía no hay actualización de parámetros ni entrenamiento integral validado.
