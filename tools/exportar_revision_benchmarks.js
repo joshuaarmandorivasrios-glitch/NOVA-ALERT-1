@@ -9,7 +9,7 @@ const COLUMNS = ['dataset', 'id', 'text', 'expected', 'category', 'review_status
 function safeSpreadsheetText(value) {
   const text = value === null || value === undefined ? '' : String(value);
   // Prevent spreadsheet applications from interpreting untrusted cells as formulas.
-  return /^[\s]*[=+\-@\t\r]/.test(text) ? "'" + text : text;
+  return /^(?:[\s]*[=+\-@]|[\t\r])/.test(text) ? "'" + text : text;
 }
 
 function csvCell(value) {
@@ -65,4 +65,4 @@ function main(args = process.argv.slice(2)) {
 
 if (require.main === module) main();
 
-module.exports = { COLUMNS, csvCell, buildReviewRows, renderCsv, main };
+module.exports = { COLUMNS, csvCell, buildReviewRows, renderCsv, main, safeSpreadsheetText };
