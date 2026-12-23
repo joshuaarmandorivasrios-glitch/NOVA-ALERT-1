@@ -96,3 +96,19 @@ test('online mode without a provider fails closed', async () => {
   assert.equal((await bridge.search('hola')).status, 'unavailable');
   assert.equal((await bridge.read('https://es.wikipedia.org')).status, 'unavailable');
 });
+
+
+test('online bridge exposes partial provider failures without losing successful results', async () => {
+  const provider = {
+    search: async () => [{ title: 'One', url: 'https://es.wikipedia.org/wiki/One' }],
+    searchDetailed: async () => ({
+      results: [{ title: 'One', url: 'https://es.wikipedia.org/wiki/One', provider: 'wiki' }],
+      errors: [{ provider: 'crossref', message: 'HTTP 503' }]
+    })
+  };
+  const bridge = createWebBridge({ searchProvider: provider, mode: 'online' });
+  const result = await bridge.search('one');
+  assert.equal(result.status, 'ok');
+  assert.equal(result.results.length, 1);
+  assert.equal(result.errors[0].provider, 'crossref');
+});
