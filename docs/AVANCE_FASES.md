@@ -595,7 +595,7 @@ Run CI verificado: [51365962466](https://github.com/joshuaarmandorivasrios-glitc
 - [x] Mantener el contenido externo como no confiable y desactivar cualquier entrenamiento o decisión automática de verdad.
 - [x] Exportar el módulo desde `src/web/index.js` e integrar `npm run test:evidence` en `npm test`.
 - [x] Añadir nueve pruebas unitarias y chequeos de sintaxis en CI.
-- [ ] Confirmar CI integral exitoso en el HEAD final de WB-4.
+- [x] CI integral exitoso en el HEAD de WB-4: **89/89 pruebas, 0 fallos, 0 omitidas** (run `51393407037`, commit `003022b`).
 - [ ] Diseñar y revisar manualmente un conjunto de afirmaciones extraídas de evidencia antes de automatizar extracción.
 - [ ] Conectar evidencia/citas al futuro compositor generativo; aún no está conectado a Alert 1 ni a la interfaz.
 
