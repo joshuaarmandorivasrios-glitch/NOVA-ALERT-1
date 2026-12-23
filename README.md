@@ -64,3 +64,19 @@ Pruebas: `npm run test:web-providers`. La suite completa se ejecuta con `npm tes
 ### Prueba real de conectividad (opcional)
 
 En GitHub Actions se puede ejecutar manualmente **Prueba real controlada del puente web**. Consulta Wikipedia y Crossref con un límite pequeño, no descarga artículos ni guarda datos. La CI normal no hace llamadas externas.
+
+
+## WB-4 — normalización de evidencias y análisis de discrepancias
+
+El módulo `src/web/evidence-engine.js` organiza metadatos recuperados sin presentarlos como verdad verificada:
+
+- Normaliza título, URL HTTPS, proveedor, tipo de fuente, DOI y fechas; conserva fechas desconocidas como `null`.
+- Canonicaliza URLs eliminando fragmentos y parámetros de seguimiento.
+- Agrupa URLs idénticas y posibles duplicados cercanos solo cuando coinciden tanto el título como el fragmento con umbrales conservadores; mantiene todas las fuentes del grupo.
+- Compara afirmaciones estructuradas explícitas por sujeto y predicado. Si sus valores difieren, marca `conflicting_evidence` sin decidir cuál es correcta.
+- Distingue afirmación única y repetición; repetir una afirmación no cuenta como corroboración independiente.
+- Conserva la etiqueta de contenido externo no confiable y declara que no hay decisión automática de verdad ni entrenamiento automático.
+
+Pruebas: `npm run test:evidence`; integradas en `npm test`.
+
+**Límites WB-4:** todavía no extrae afirmaciones automáticamente de páginas ni está conectado al generador de respuestas o a Alert 1. La comparación solo funciona con afirmaciones explícitas que otro módulo le entregue. Los grupos similares son heurísticos y deben revisarse; no representan verificación factual.
