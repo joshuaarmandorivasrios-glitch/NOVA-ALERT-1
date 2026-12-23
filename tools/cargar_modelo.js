@@ -7,11 +7,11 @@ function extractModelScript(html, source = 'modelo HTML') {
   if (typeof html !== 'string' || !html.trim()) {
     throw new TypeError('El contenido de ' + source + ' está vacío o no es texto.');
   }
-  const blocks = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script\\s*>/gi)];
+  const blocks = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)];
   const candidates = blocks
-    .filter(match => !/\\bsrc\\s*=/i.test(match[1]))
+    .filter(match => !/\bsrc\s*=/i.test(match[1]))
     .map(match => match[2])
-    .filter(code => /\\bfunction\\s+think\\s*\\(/.test(code));
+    .filter(code => /\bfunction\s+think\s*\(/.test(code));
   if (candidates.length === 0) {
     throw new Error('No se encontró un bloque script inline que declare function think() en ' + source + '.');
   }
