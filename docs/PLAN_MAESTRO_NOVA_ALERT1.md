@@ -604,3 +604,15 @@ Se añadió `npm run test:benchmarks` y el workflow de evaluación ejecutará la
 - [x] Corregir la expectativa y repetir la suite: **9/9 pruebas aprobadas**.
 
 **Alcance:** esta ejecución valida el módulo de métricas y sus nueve casos unitarios. No equivale a ejecutar `npm test` completo, porque la suite de integridad necesita los bancos del repositorio, ni demuestra que el entorno VM cargue correctamente el HTML original. El workflow de GitHub Actions y la evaluación real de 50 + 69 casos siguen pendientes.
+
+
+### Auditoría adicional de entradas de métricas — 2026-12-23
+
+- [x] Validar que las etiquetas esperadas sean textos no vacíos, únicos y declarados antes de construir la matriz.
+- [x] Validar etiquetas predichas antes de indexar la matriz.
+- [x] Rechazar filas de entrada que sean arreglos en lugar de objetos de resultado.
+- [x] Validar que cada categoría OOD observada sea un texto no vacío.
+- [x] Validar que las categorías declaradas sean textos únicos y no vacíos.
+- [x] Añadir tres grupos de pruebas de regresión para entradas inválidas.
+
+**Pendiente de ejecución:** los nuevos casos están escritos, pero aún no se ha ejecutado la suite ampliada ni el workflow completo. No se declara aprobada esta ampliación hasta obtener salida real de Node/GitHub Actions.
