@@ -639,3 +639,21 @@ Run CI verificado: [51365962466](https://github.com/joshuaarmandorivasrios-glitc
 - [ ] Conectar el informe de reconciliación al futuro compositor generativo; Alert 1 y la UI aún no lo consumen.
 
 **Límites:** la coincidencia de sujeto y predicado es exacta tras normalización superficial; no resuelve sinónimos, correferencia ni entidades equivalentes. El número de URLs distintas no prueba independencia editorial. Las categorías de antigüedad describen edad de publicación, no validez. No hay veredicto automático ni entrenamiento.
+
+
+### WB-7 — paquete de contexto para respuestas fundamentadas (2026-12-23)
+
+- [x] Añadir `src/web/answer-context.js` con contrato `buildAnswerContext({question, searchResult, readResults, referenceTime, maxSources, maxClaims})`.
+- [x] Unificar resultados de búsqueda y lecturas por URL HTTPS canónica, sin duplicar una misma página.
+- [x] Asignar referencias de fuente estables dentro del paquete (`S1`, `S2`, ...).
+- [x] Adjuntar afirmaciones extraídas y reconciliadas con referencia a su fuente.
+- [x] Separar opiniones, contradicciones, posibles duplicados y datos desconocidos.
+- [x] Preservar errores parciales, lecturas fallidas, fechas ausentes y contenido no interpretado.
+- [x] Aplicar límites de fuentes/preguntas/afirmaciones y reportar truncamiento.
+- [x] Excluir cuerpos completos de páginas; el paquete compacto conserva metadatos y afirmaciones.
+- [x] Exponer el constructor en `src/web/index.js` y `bridge.buildAnswerContext()`.
+- [ ] Confirmar CI integral exitoso en el HEAD final de WB-7.
+- [ ] Evaluar el paquete con preguntas reales revisadas por humanos y medir cobertura/calidad de citas.
+- [ ] Conectar el paquete al futuro generador de lenguaje; Alert 1 y la UI aún no lo consumen.
+
+**Límites:** el paquete organiza datos recuperados; no redacta respuestas, no verifica la verdad ni sustituye el juicio semántico. Los IDs S1/S2 solo identifican fuentes dentro de un paquete, no son citas verificadas hasta que un futuro generador las use correctamente. El contenido externo sigue marcado como no confiable y no activa entrenamiento.

@@ -41,10 +41,12 @@ jobs:
           node --check src/web/evidence-engine.js
           node --check src/web/claim-extractor.js
           node --check src/web/claim-reconciler.js
+          node --check src/web/answer-context.js
           node --check src/web/corpus-curator.js
           node --check tools/evidence-engine.test.js
           node --check tools/claim-extractor.test.js
           node --check tools/claim-reconciler.test.js
+          node --check tools/answer-context.test.js
           node --check tools/cargar_modelo.js
           node --check tools/web-live-smoke.js
           node --check tools/evaluar_ood.js

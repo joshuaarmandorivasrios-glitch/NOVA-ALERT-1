@@ -4,6 +4,7 @@ const { extractReadableText } = require('./extract-html');
 const { normalizeEvidence, groupSimilarEvidence } = require('./evidence-engine');
 const { extractClaims } = require('./claim-extractor');
 const { reconcileClaims } = require('./claim-reconciler');
+const { buildAnswerContext } = require('./answer-context');
 
 function createWebBridge({ searchProvider, sourceFetcher, mode = 'offline' } = {}) {
   if (!['offline', 'online'].includes(mode)) throw new TypeError('Modo no reconocido.');
@@ -13,6 +14,9 @@ function createWebBridge({ searchProvider, sourceFetcher, mode = 'offline' } = {
       if (!['offline', 'online'].includes(next)) throw new TypeError('Modo no reconocido.');
       mode = next;
       return mode;
+    },
+    buildAnswerContext(input) {
+      return buildAnswerContext(input);
     },
     reconcile(claims, sources, options) {
       return reconcileClaims(claims, sources, options);

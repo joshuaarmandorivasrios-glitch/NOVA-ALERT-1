@@ -149,3 +149,21 @@ test('bridge reconciles claims from separately read pages without choosing truth
   assert.equal(result.policy.automaticTruthDecision, false);
   assert.equal(result.policy.automaticTraining, false);
 });
+
+
+test('bridge builds a cited answer context without enabling network access', () => {
+  const bridge = createWebBridge({ mode: 'offline' });
+  const context = bridge.buildAnswerContext({
+    question: '¿Cuál es la capital?',
+    searchResult: { results: [{ title: 'Capital', url: 'https://example.org/capital' }] },
+    readResults: [{
+      status: 'ok',
+      sourceEvidence: { url: 'https://example.org/capital', title: 'Capital' },
+      claims: [{ subject: 'La capital', predicate: 'es', value: 'Tegucigalpa', sourceUrl: 'https://example.org/capital', claimType: 'assertion' }]
+    }],
+    referenceTime: '2026-12-23T00:00:00Z'
+  });
+  assert.equal(context.readiness, 'claims_available_for_review');
+  assert.equal(context.claimGroups[0].claims[0].sourceId, 'S1');
+  assert.equal(bridge.mode, 'offline');
+});

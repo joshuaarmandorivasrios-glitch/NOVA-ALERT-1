@@ -258,3 +258,34 @@ La API se exporta desde `src/web/index.js` y se ofrece como método puro `bridge
 - La integración con el generador de respuestas y la interfaz de Alert 1 está pendiente.
 
 Pruebas: `tools/claim-reconciler.test.js` y prueba de integración en `tools/web-bridge.test.js`, dentro de `npm test`.
+
+
+## WB-7 — paquete compacto de contexto para respuestas
+
+Se añadió `src/web/answer-context.js`, que prepara una estructura versionada para un futuro compositor generativo:
+
+`buildAnswerContext({ question, searchResult, readResults, referenceTime, maxSources, maxClaims })`
+
+### Datos incluidos
+
+- Pregunta normalizada y fecha de referencia reproducible.
+- Fuentes HTTPS únicas, con identificadores locales `S1`, `S2`, título, URL, proveedor, tipo, fragmento de búsqueda y fechas conocidas.
+- Estado de lectura de cada fuente.
+- Afirmaciones estructuradas y grupos reconciliados, cada afirmación enlazada a su fuente local.
+- Contradicciones, opiniones, posibles duplicados y datos desconocidos.
+- Errores parciales de búsqueda, fallos de lectura, oraciones no interpretadas y límites de resultados.
+- Guía explícita para citar, reconocer incertidumbre y no inventar ni entrenar con el paquete.
+
+El paquete no incluye cuerpos completos de páginas. Los fragmentos de búsqueda se conservan como fragmentos, no como prueba suficiente. Los posibles duplicados se marcan como relación heurística, no como corroboración.
+
+### Seguridad y límites
+
+- Solo se aceptan URLs HTTPS canónicas sin credenciales mediante el canonicalizador existente.
+- Límites configurables y acotados: máximo 20 fuentes y 200 afirmaciones; valores predeterminados 12 y 100.
+- Las afirmaciones sin una fuente seleccionada no reciben una cita inventada; se contabilizan como no enlazadas.
+- Si no se extraen afirmaciones, el paquete no concluye que la fuente carezca de información.
+- `readiness` describe el estado estructural del paquete, no decide si una pregunta está respondida.
+- No redacta respuestas, no verifica hechos, no modifica Alert 1 y no entrena el modelo.
+- El puente conserva modo offline; construir el paquete es una operación local y determinista.
+
+Pruebas: `tools/answer-context.test.js` y prueba de integración del método `bridge.buildAnswerContext()` en `tools/web-bridge.test.js`.

@@ -8,6 +8,7 @@ const { createWebBridge } = require('./web-bridge');
 const { extractReadableText } = require('./extract-html');
 const { extractClaims, splitSentences, parseProposition } = require('./claim-extractor');
 const { reconcileClaims, classifyRecency, normalizeTemporalContext } = require('./claim-reconciler');
+const { buildAnswerContext } = require('./answer-context');
 const {
   canonicalUrl,
   normalizeEvidence,
@@ -49,5 +50,6 @@ module.exports = {
   parseProposition,
   reconcileClaims,
   classifyRecency,
-  normalizeTemporalContext
+  normalizeTemporalContext,
+  buildAnswerContext
 };
