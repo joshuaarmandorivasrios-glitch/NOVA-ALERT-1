@@ -463,3 +463,14 @@ Estos dos casos muestran que el clasificador puede asignar alta confianza a entr
 Run CI verificado: [51365962466](https://github.com/joshuaarmandorivasrios-glitch/NOVA-ALERT-1/actions/runs/51365962466). Informe principal actualizado en `reports/alert1_baseline_evaluation_2026-12-23.md`.
 
 **Siguiente:** analizar semánticamente los casos, completar revisión humana de los 119 registros y diseñar/validar abstención. El entrenamiento limpio de 500 épocas sigue pendiente. No promover cambios de pesos.
+
+
+### Preauditoría semántica — 2026-12-23
+
+- [x] Revisar el significado de los 20 errores del benchmark held-out y registrar el análisis en `reports/alert1_error_analysis_2026-12-23.md`.
+- [x] Identificar seis casos de generalización que merecen revisión de etiqueta por posible ambigüedad.
+- [x] Detectar que OOD v2 sirve como stress test de confianza, pero no como benchmark completo de política ANSWER/CLARIFY/ABSTAIN.
+- [x] Registrar casos que probablemente requieren CLARIFY en lugar de ABSTAIN sin alterar las etiquetas oficiales.
+- [x] Proponer un benchmark de enrutamiento separado, sujeto a revisión humana, en `reports/alert1_benchmark_semantic_preaudit_2026-12-23.md`.
+
+**No se cambian** los bancos originales ni se entrena con ellos. La preauditoría asistida no sustituye la revisión humana. Fase 2 continúa abierta.
