@@ -17,7 +17,7 @@ El porcentaje mostrado anteriormente era la probabilidad softmax de la clase gan
 - La interfaz deja de mostrar el porcentaje softmax sin calibrar.
 - La recuperación de memoria heredada se vuelve mucho más estricta para reducir coincidencias engañosas.
 - Se añade un flujo manual de GitHub Actions para entrenar un candidato sin reemplazar el modelo publicado.
-- La identidad visual usa un símbolo vectorial de estrella que gira al tocarlo.
+- La identidad visual usa una nova estelar vectorial: núcleo brillante, llamaradas asimétricas, órbita y partículas; se evita el monograma N y la estrella de cuatro puntas.
 - Se agregan perfil local y ajustes; se indica claramente que aún no existe una cuenta en línea.
 
 ## Límites importantes
