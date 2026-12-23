@@ -560,3 +560,18 @@ Se añadió `tools/validar_benchmarks.js`, una comprobación estática previa a 
 - que generalización siga marcada como `heldout_test` y OOD como evaluación exclusiva.
 
 El workflow `.github/workflows/evaluate-alert1.yml` ejecuta ahora esta auditoría antes de cargar el modelo. Esto detecta colisiones exactas normalizadas, pero no similitudes semánticas ni errores de etiquetado; los bancos siguen requiriendo revisión humana. El nuevo script está publicado, pero todavía no se ha ejecutado en GitHub Actions.
+
+### Pruebas de regresión del auditor — 2026-12-23
+
+Se añadió `tools/validar_benchmarks.test.js` usando el test runner nativo de Node.js, sin dependencias externas. La suite contiene seis escenarios:
+1. aceptar los bancos oficiales y comprobar los conteos 1.000/50/69;
+2. rechazar un conteo declarado incorrecto;
+3. rechazar una colisión normalizada entre catálogo y generalización;
+4. rechazar una intención no declarada;
+5. rechazar una expectativa OOD que no sea `abstain`;
+6. rechazar IDs repetidos entre generalización y OOD.
+
+Se añadió `npm run test:benchmarks` y el workflow de evaluación ejecutará la suite antes de ejecutar el modelo. Los casos negativos usan copias temporales y no modifican los bancos versionados.
+
+**Estado:** pruebas escritas e integradas; todavía no ejecutadas en un entorno Node ni en GitHub Actions en esta sesión. No marcar como superadas hasta ver la salida real.
+
