@@ -74,13 +74,15 @@ if (new Set(generalization.cases.map(x => x.expected_intent)).size !== generaliz
 
 const oodTexts = new Set();
 for (const item of ood.cases) {
-  const key = normalize(item.text || '');
-  if (typeof item.id !== 'string' || !item.id.trim() || typeof item.text !== 'string' || !key || item.expected !== 'abstain' || typeof item.category !== 'string' || !item.category.trim() || !ood.categories.includes(item.category)) fail('Caso OOD inválido: ' + (item.id || 'sin ID'));
+  const rawText = typeof item.text === 'string' ? item.text.trim() : '';
+  const key = normalize(rawText);
+  const uniquenessKey = key || 'raw:' + rawText;
+  if (typeof item.id !== 'string' || !item.id.trim() || !rawText || item.expected !== 'abstain' || typeof item.category !== 'string' || !item.category.trim() || !ood.categories.includes(item.category)) fail('Caso OOD inválido: ' + (item.id || 'sin ID'));
   if (ids.has(item.id)) fail('ID repetido entre bancos: ' + item.id);
-  if (oodTexts.has(key)) fail('Texto OOD duplicado tras normalización: ' + item.id);
-  if (catalogTexts.has(key)) fail('Fuga exacta normalizada OOD/catálogo: ' + item.id);
-  if (validTexts.has(key)) fail('Colisión exacta normalizada OOD/generalización: ' + item.id);
-  oodTexts.add(key); ids.add(item.id);
+  if (oodTexts.has(uniquenessKey)) fail('Texto OOD duplicado tras normalización: ' + item.id);
+  if (key && catalogTexts.has(key)) fail('Fuga exacta normalizada OOD/catálogo: ' + item.id);
+  if (key && validTexts.has(key)) fail('Colisión exacta normalizada OOD/generalización: ' + item.id);
+  oodTexts.add(uniquenessKey); ids.add(item.id);
 }
 
 const report = {
