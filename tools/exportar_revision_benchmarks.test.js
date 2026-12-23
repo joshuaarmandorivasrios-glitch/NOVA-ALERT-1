@@ -52,6 +52,9 @@ test('neutraliza celdas que podrían ejecutarse como fórmulas de hoja de cálcu
   assert.equal(safeSpreadsheetText('  @SUM(A1:A2)'), "'  @SUM(A1:A2)");
   assert.equal(safeSpreadsheetText('+cmd'), "'+cmd");
   assert.equal(safeSpreadsheetText('-1+2'), "'-1+2");
+  assert.equal(safeSpreadsheetText('\tcmd'), "'\tcmd");
+  assert.equal(safeSpreadsheetText('\rcmd'), "'\rcmd");
+  assert.equal(safeSpreadsheetText(' \t=1+1'), "' \t=1+1");
   assert.equal(safeSpreadsheetText('texto normal'), 'texto normal');
   assert.match(csvCell('=HYPERLINK("https://example.com")'), /^"'=HYPERLINK/);
 });
