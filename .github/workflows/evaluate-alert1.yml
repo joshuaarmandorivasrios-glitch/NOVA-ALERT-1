@@ -28,11 +28,16 @@ jobs:
           VARIATIONS="$(find model-source -type f -name variaciones.txt -print -quit)"
           test -n "$MODEL_HTML" && test -s "$MODEL_HTML" || { echo "::error::No se encontró publicado.html dentro del ZIP."; exit 1; }
           test -n "$VARIATIONS" && test -s "$VARIATIONS" || { echo "::error::No se encontró variaciones.txt dentro del ZIP."; exit 1; }
+          MODEL_DIR="$(dirname "$MODEL_HTML")"
+          if [ "$(dirname "$VARIATIONS")" != "$MODEL_DIR" ]; then
+            cp "$VARIATIONS" "$MODEL_DIR/variaciones.txt"
+          fi
+          test -s "$MODEL_DIR/variaciones.txt" || { echo "::error::No se pudo colocar variaciones.txt junto al modelo."; exit 1; }
           echo "MODEL_HTML=$GITHUB_WORKSPACE/$MODEL_HTML" >> "$GITHUB_ENV"
-          echo "MODEL_DIR=$(dirname "$MODEL_HTML")" >> "$GITHUB_ENV"
-          echo "VARIATIONS=$VARIATIONS" >> "$GITHUB_ENV"
+          echo "MODEL_DIR=$GITHUB_WORKSPACE/$MODEL_DIR" >> "$GITHUB_ENV"
+          echo "VARIATIONS=$GITHUB_WORKSPACE/$MODEL_DIR/variaciones.txt" >> "$GITHUB_ENV"
           echo "Modelo encontrado: $MODEL_HTML"
-          echo "Etiquetas encontradas: $VARIATIONS"
+          echo "Etiquetas disponibles junto al modelo: $MODEL_DIR/variaciones.txt"
       - name: Validar sintaxis y bancos de evaluación
         run: |
           node --check tools/evaluar_ood.js
