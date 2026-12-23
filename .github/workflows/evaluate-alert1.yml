@@ -38,10 +38,10 @@ jobs:
           echo "VARIATIONS=$GITHUB_WORKSPACE/$MODEL_DIR/variaciones.txt" >> "$GITHUB_ENV"
           echo "Modelo encontrado: $MODEL_HTML"
           echo "Etiquetas disponibles junto al modelo: $MODEL_DIR/variaciones.txt"
-      - name: Validar sintaxis y bancos de evaluación
+      - name: Validar sintaxis, bancos y métricas
         run: |
           node --check tools/validar_benchmarks.js
-          npm run test:benchmarks
+          npm test
           node --check tools/evaluar_ood.js
           node --check tools/evaluar_generalizacion.js
           node tools/validar_benchmarks.js
