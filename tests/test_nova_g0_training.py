@@ -74,5 +74,33 @@ class TrainStepTests(unittest.TestCase):
             train_step(object(), self.optimizer, self.tokens)
 
 
+    def test_sequence_runner_executes_exact_bounded_steps_cyclically(self):
+        history = train_sequence_steps(
+            self.model, self.optimizer,
+            [[1, 2, 3], [4, 5, 6, 7]],
+            steps=5,
+        )
+        self.assertEqual(len(history), 5)
+        self.assertEqual(self.optimizer.step_count, 5)
+        self.assertEqual([item["optimizer_step"] for item in history], [1, 2, 3, 4, 5])
+        self.assertTrue(all(np.isfinite(item["loss"]) for item in history))
+
+    def test_sequence_runner_rejects_empty_dataset(self):
+        with self.assertRaises(ValueError):
+            train_sequence_steps(self.model, self.optimizer, [], steps=1)
+
+    def test_sequence_runner_rejects_invalid_step_count(self):
+        with self.assertRaises(ValueError):
+            train_sequence_steps(self.model, self.optimizer, [self.tokens], steps=0)
+
+    def test_sequence_runner_rejects_non_integer_step_count(self):
+        with self.assertRaises(TypeError):
+            train_sequence_steps(self.model, self.optimizer, [self.tokens], steps=1.5)
+
+    def test_sequence_runner_rejects_non_sequence_dataset(self):
+        with self.assertRaises(TypeError):
+            train_sequence_steps(self.model, self.optimizer, iter([self.tokens]), steps=1)
+
+
 if __name__ == "__main__":
     unittest.main()
