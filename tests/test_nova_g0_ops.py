@@ -3,6 +3,8 @@ import unittest
 import numpy as np
 
 from nova_g0.ops import (
+    gelu_backward,
+    gelu_forward,
     layer_norm_backward,
     layer_norm_forward,
     linear_backward,
@@ -50,9 +52,9 @@ class LinearOperationTests(unittest.TestCase):
         def objective():
             return float(np.sum(linear_forward(x, weight, bias)[0] * upstream))
 
-        np.testing.assert_allclose(dx, numerical_gradient(lambda: objective(), x), rtol=2e-3, atol=2e-3)
-        np.testing.assert_allclose(dw, numerical_gradient(lambda: objective(), weight), rtol=2e-3, atol=2e-3)
-        np.testing.assert_allclose(db, numerical_gradient(lambda: objective(), bias), rtol=2e-3, atol=2e-3)
+        np.testing.assert_allclose(dx, numerical_gradient(objective, x), rtol=2e-3, atol=2e-3)
+        np.testing.assert_allclose(dw, numerical_gradient(objective, weight), rtol=2e-3, atol=2e-3)
+        np.testing.assert_allclose(db, numerical_gradient(objective, bias), rtol=2e-3, atol=2e-3)
 
     def test_rejects_incompatible_shapes(self):
         with self.assertRaises(ValueError):
@@ -90,6 +92,37 @@ class LayerNormOperationTests(unittest.TestCase):
     def test_rejects_invalid_scale_shape(self):
         with self.assertRaises(ValueError):
             layer_norm_forward(np.ones((2, 3)), np.ones(2), np.zeros(2))
+
+
+class GELUOperationTests(unittest.TestCase):
+    def test_forward_backward_shapes_and_finite_outputs(self):
+        x = np.linspace(-4.0, 4.0, 17, dtype=np.float32).reshape(1, 17)
+        output, cache = gelu_forward(x)
+        gradient = gelu_backward(np.ones_like(output), cache)
+        self.assertEqual(output.shape, x.shape)
+        self.assertEqual(gradient.shape, x.shape)
+        self.assertTrue(np.all(np.isfinite(output)))
+        self.assertTrue(np.all(np.isfinite(gradient)))
+
+    def test_backward_matches_finite_differences(self):
+        rng = np.random.default_rng(303)
+        x = rng.uniform(-2.0, 2.0, size=(2, 4)).astype(np.float32)
+        upstream = rng.normal(size=x.shape).astype(np.float32)
+        output, cache = gelu_forward(x)
+        gradient = gelu_backward(upstream, cache)
+
+        def objective():
+            return float(np.sum(gelu_forward(x)[0] * upstream))
+
+        np.testing.assert_allclose(
+            gradient, numerical_gradient(objective, x),
+            rtol=4e-3, atol=4e-3,
+        )
+
+    def test_rejects_gradient_shape_mismatch(self):
+        output, cache = gelu_forward(np.ones((2, 3), dtype=np.float32))
+        with self.assertRaises(ValueError):
+            gelu_backward(np.ones((2, 2), dtype=np.float32), cache)
 
 
 if __name__ == "__main__":
