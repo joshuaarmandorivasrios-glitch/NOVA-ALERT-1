@@ -707,3 +707,17 @@ Límites: valida estructura, IDs, URLs y coincidencias léxicas; no demuestra re
 - [ ] No descargar ni incorporar corpus hasta superar las revisiones de procedencia y licencia.
 
 **Resultado:** investigación documental; no se descargó ni entrenó ningún dataset. La compatibilidad jurídica y técnica sigue pendiente de verificación.
+
+
+### Hallazgo de corpus hondureño — Ameresco-Tegucigalpa (2026-12-23)
+
+- [x] Localizar el subcorpus oficial de conversaciones espontáneas de Tegucigalpa.
+- [x] Confirmar 10 conversaciones, 36.114 palabras listadas y transcripciones descargables por intervención.
+- [x] Identificar licencia general CC BY-NC-SA 4.0.
+- [x] Comparar la licencia con la allowlist actual del curador y marcar incompatibilidad provisional.
+- [x] Registrar el hallazgo en `docs/G1_INVENTARIO_CORPUS_ES.md`.
+- [ ] Revisar condiciones de uso, atribución, privacidad y ShareAlike con el uso futuro de Nova.
+- [ ] Definir si Nova podrá tener uso comercial; no entrenar con material NC hasta resolverlo.
+- [ ] Buscar corpus hondureños/centroamericanos con CC0, CC-BY compatible o autorización directa.
+
+**Resultado:** encontramos una referencia auténtica de conversación hondureña, pero no se descarga ni se usa para entrenamiento por ahora.
