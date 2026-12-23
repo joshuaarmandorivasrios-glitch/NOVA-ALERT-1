@@ -9,7 +9,7 @@ function uniqueStrings(values, label) {
     throw new TypeError(label + ' debe contener textos no vacíos y únicos.');
   }
 }
-function validateCases(cases, count, label) {
+function validateCases(cases, count, label, { allowPunctuationOnly = false } = {}) {
   if (!Array.isArray(cases) || !cases.length || count !== cases.length) {
     throw new Error('Cantidad de casos ' + label + ' inválida.');
   }
@@ -17,10 +17,12 @@ function validateCases(cases, count, label) {
   for (const item of cases) {
     if (!item || typeof item !== 'object' || Array.isArray(item) ||
         typeof item.id !== 'string' || !item.id.trim() ||
-        typeof item.text !== 'string' || !normalizeText(item.text)) {
+        typeof item.text !== 'string' || !item.text.trim() ||
+        (!allowPunctuationOnly && !normalizeText(item.text))) {
       throw new Error('Caso ' + label + ' incompleto o inválido.');
     }
-    const key = normalizeText(item.text);
+    const normalized = normalizeText(item.text);
+    const key = normalized || (allowPunctuationOnly ? 'raw:' + item.text.trim() : '');
     if (ids.has(item.id)) throw new Error('ID ' + label + ' duplicado: ' + item.id);
     if (texts.has(key)) throw new Error('Texto ' + label + ' vacío o duplicado: ' + item.id);
     ids.add(item.id); texts.add(key);
@@ -31,7 +33,8 @@ function validateOODDataset(dataset) {
       dataset.purpose !== 'ood_evaluation_only') {
     throw new Error('El archivo no está marcado como evaluación OOD.');
   }
-  validateCases(dataset.cases, dataset.count, 'OOD');
+  // OOD incluye ruido real como entradas compuestas solo por símbolos; deben poder evaluarse.
+  validateCases(dataset.cases, dataset.count, 'OOD', { allowPunctuationOnly: true });
   uniqueStrings(dataset.categories, 'Las categorías OOD');
   const categories = new Set(dataset.categories);
   for (const item of dataset.cases) {
