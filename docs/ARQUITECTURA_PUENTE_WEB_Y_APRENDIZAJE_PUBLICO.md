@@ -182,3 +182,20 @@ La suite incluye pruebas simuladas; no se han realizado llamadas reales a Intern
 `tools/web-live-smoke.js` realiza una consulta pequeña y no persistente a la API de búsqueda de Wikipedia y a Crossref. Usa un timeout, limita la cantidad de resultados y solo imprime título, URL y tipo de fuente. No descarga artículos, no guarda corpus y no entrena el modelo.
 
 El workflow `.github/workflows/web-live-smoke.yml` es exclusivamente manual (`workflow_dispatch`) para evitar tráfico de red en cada commit. La suite CI ordinaria solo verifica sintaxis y pruebas simuladas. La conectividad real queda pendiente hasta que se ejecute manualmente desde GitHub Actions.
+
+
+## WB-4 — normalización de evidencia y discrepancias
+
+Se implementó `src/web/evidence-engine.js` como capa determinista posterior a los proveedores:
+
+1. **Normalización:** acepta únicamente URLs HTTPS sin credenciales, limpia metadatos, normaliza fechas y mantiene `null` cuando una fecha no se conoce. Conserva proveedor, URL, tipo de fuente y DOI.
+2. **Canonicalización:** elimina fragmentos y parámetros de seguimiento comunes para reconocer URLs equivalentes.
+3. **Agrupamiento:** agrupa URLs idénticas o posibles duplicados con similitud alta tanto en título como en fragmento. Mantiene las fuentes originales y los proveedores; el grupo no se interpreta como corroboración.
+4. **Comparación de afirmaciones:** recibe afirmaciones estructuradas con sujeto, predicado y valor. Solo compara afirmaciones con el mismo sujeto y predicado normalizados. Valores distintos producen `conflicting_evidence`; no hay voto, ranking de verdad ni resolución automática.
+5. **Incertidumbre:** una afirmación única queda como `single_claim`; varias con el mismo valor quedan como `repeated_claim`, con advertencia de que repetición no significa independencia.
+
+API exportada desde `src/web/index.js`: `normalizeEvidence`, `groupSimilarEvidence`, `compareClaims`, `buildEvidenceReport` y `canonicalUrl`.
+
+Pruebas deterministas sin Internet en `tools/evidence-engine.test.js`, invocables con `npm run test:evidence` e integradas en `npm test`.
+
+**Límites de WB-4:** la capa no extrae afirmaciones automáticamente de texto libre ni decide hechos. Los conflictos solo se detectan si un extractor posterior entrega afirmaciones con campos comparables. La similitud léxica es heurística, puede agrupar o separar incorrectamente y necesita evaluación humana. No se entrena con los resultados ni se conecta aún al modelo original o a una interfaz conversacional.
