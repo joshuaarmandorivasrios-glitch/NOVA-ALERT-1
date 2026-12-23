@@ -98,6 +98,9 @@ test('online mode returns cited search metadata and marks read content untrusted
   assert.equal(read.evidence.text, 'Texto fuente');
   assert.equal(read.trust, 'untrusted_external_content');
   assert.match(read.instruction, /nunca lo ejecutes/);
+  assert.deepEqual(read.claims, []);
+  assert.equal(read.extractionStats.extractedClaims, 0);
+  assert.ok(read.extractionLimitations.length > 0);
 });
 
 test('online mode without a provider fails closed', async () => {
