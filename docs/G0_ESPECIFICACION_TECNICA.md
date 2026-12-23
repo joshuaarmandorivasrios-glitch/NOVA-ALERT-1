@@ -1,6 +1,6 @@
 # Nova — G0: especificación del primer experimento generativo
 
-**Estado:** tokenizer, atención causal, forward, pérdida, backward completo, Adam y primer paso de entrenamiento causal implementados. Termux confirmó 60/60 pruebas antes del ciclo de entrenamiento; las pruebas del nuevo bloque de entrenamiento están pendientes.
+**Estado:** tokenizer, atención causal, forward, pérdida, backward completo, Adam, paso causal y ejecutor secuencial de microentrenamiento implementados. Termux confirmó 70/70 pruebas del paso causal; el ejecutor secuencial está pendiente de validación local.
 **Rama:** feat/nova-professional-experience
 **Principio:** todos los pesos se inicializarán aleatoriamente. No se importarán pesos ni embeddings de modelos preentrenados.
 
@@ -72,7 +72,7 @@ GitHub Actions ejecutará pruebas unitarias y smoke tests pequeños, no entrenam
 ## 8. Siguiente bloque
 
 1. Validar en Termux el primer paso de entrenamiento causal.
-2. Añadir un ejecutor de microentrenamiento sintético con límites de pasos y memoria.
+2. Validar el ejecutor secuencial de microentrenamiento sintético con límite explícito de pasos.
 3. Medir pérdida inicial/final sin confundir memorización con comprensión.
 4. Diseñar checkpoints reanudables y pruebas de guardar/cargar.
 5. Auditar resultados antes de abrir G1.
@@ -107,6 +107,6 @@ La actualización valida el conjunto completo antes de mutar parámetros. Rechaz
 
 Pruebas nuevas en `tests/test_nova_g0_optimizer.py` verifican la fórmula del primer paso, descenso de una función cuadrática sintética, múltiples tensores, errores sin mutación parcial e integración con forward + pérdida + backward de un Transformer pequeño.
 
-**Paso de entrenamiento:** `nova_g0/training.py` implementa `train_step`: desplaza la secuencia para next-token prediction, ejecuta forward, calcula cross-entropy, retropropaga, aplica clipping global opcional y actualiza los parámetros con Adam. Devuelve pérdida, norma del gradiente, cantidad de tokens y número de paso.
+**Paso de entrenamiento:** `nova_g0/training.py` implementa `train_step`: desplaza la secuencia para next-token prediction, ejecuta forward, calcula cross-entropy, retropropaga, aplica clipping global opcional y actualiza los parámetros con Adam. Devuelve pérdida, norma del gradiente, cantidad de tokens y número de paso. `train_sequence_steps` permite repetir un número explícito y limitado de pasos sobre secuencias pequeñas, recorriéndolas en orden cíclico y determinista. Cada secuencia actualiza los pesos antes de procesar la siguiente; no es entrenamiento batch paralelo.
 
 **Límites:** aún no hay entrenamiento por batches ni corpus, scheduler, weight decay, checkpoint reanudable ni generación autoregresiva validada. El ejemplo cuadrático y el smoke test del Transformer son pruebas de ingeniería, no evidencia de comprensión o diálogo competente.
