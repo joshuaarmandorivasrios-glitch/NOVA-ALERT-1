@@ -669,7 +669,7 @@ Run CI verificado: [51365962466](https://github.com/joshuaarmandorivasrios-glitc
 - [x] Marcar valores no coincidentes y registros incompletos para revisión.
 - [x] Advertir cuando una cita apunta solo a fragmentos o metadatos y no a una página leída.
 - [x] Exponer validateGroundedResponse() y bridge.validateResponse().
-- [ ] Confirmar CI integral exitoso en el HEAD final de WB-8.
+- [x] CI integral exitoso en WB-8: **153/153 pruebas, 0 fallos, 0 omitidas** (run `51399063603`, commit `99347a7`).
 - [ ] Evaluar con respuestas humanas anotadas y conectar a un generador real cuando exista.
 
 Límites: valida estructura, IDs, URLs y coincidencias léxicas; no demuestra respaldo semántico ni verdad. No detecta afirmaciones omitidas del registro estructurado, no modifica Alert 1 y no inicia entrenamiento.
