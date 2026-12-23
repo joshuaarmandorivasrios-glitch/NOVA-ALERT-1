@@ -1,4 +1,4 @@
-"""Funciones de pérdida para el entrenamiento causal G0."""
+"""Funciones de pérdida y gradientes para el entrenamiento causal G0."""
 from __future__ import annotations
 
 import numpy as np
@@ -12,8 +12,8 @@ def next_token_cross_entropy(
 ) -> float:
     """Cross-entropy media estable para logits [T, vocab] y objetivos [T].
 
-    Cada fila de logits predice el objetivo de la misma posición. El llamador
-    debe desplazar la secuencia para que logits[t] se compare con token[t+1].
+    Cada fila predice el objetivo de la misma posición. El llamador debe
+    desplazar la secuencia para que logits[t] se compare con token[t+1].
     """
     scores = np.asarray(logits)
     target_ids = np.asarray(targets)
@@ -54,4 +54,37 @@ def next_token_cross_entropy(
     return float(loss)
 
 
-__all__ = ["next_token_cross_entropy"]
+def next_token_cross_entropy_with_gradient(
+    logits: np.ndarray,
+    targets: list[int] | tuple[int, ...] | np.ndarray,
+    *,
+    ignore_index: int | None = None,
+) -> tuple[float, np.ndarray]:
+    """Devuelve la pérdida media y d(loss)/d(logits), sin modificar entradas.
+
+    Las posiciones ignoradas reciben gradiente cero. El gradiente se devuelve
+    en float64 para conservar estabilidad numérica; aún no retropropaga al
+    interior del Transformer ni actualiza sus pesos.
+    """
+    loss = next_token_cross_entropy(logits, targets, ignore_index=ignore_index)
+    scores = np.asarray(logits).astype(np.float64, copy=False)
+    target_ids = np.asarray(targets)
+    valid = np.ones(target_ids.shape, dtype=bool)
+    if ignore_index is not None:
+        valid = target_ids != ignore_index
+
+    selected = scores[valid]
+    selected_targets = target_ids[valid].astype(np.int64, copy=False)
+    shifted = selected - np.max(selected, axis=1, keepdims=True)
+    probabilities = np.exp(shifted)
+    probabilities /= np.sum(probabilities, axis=1, keepdims=True)
+
+    gradient = np.zeros(scores.shape, dtype=np.float64)
+    valid_rows = np.flatnonzero(valid)
+    gradient[valid] = probabilities
+    gradient[valid_rows, selected_targets] -= 1.0
+    gradient /= valid_rows.size
+    return loss, gradient
+
+
+__all__ = ["next_token_cross_entropy", "next_token_cross_entropy_with_gradient"]
