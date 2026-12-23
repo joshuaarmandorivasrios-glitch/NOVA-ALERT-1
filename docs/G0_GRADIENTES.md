@@ -51,3 +51,23 @@ Las operaciones lineales, LayerNorm, GELU y atención causal tienen backward por
 ### Estado
 
 La implementación y las pruebas están publicadas, pero aún requieren ejecución en CI y en Termux antes de considerarse verificadas. No se ha añadido optimizador ni actualización de pesos. El siguiente hito, después de validar este backward, será un optimizador pequeño con pruebas de actualización, estabilidad y descenso de pérdida en un corpus sintético de prueba.
+
+
+## Optimizador Adam inicial
+
+Se incorpora `nova_g0.optimizer.Adam`, un optimizador NumPy con momentos de primer y segundo orden, corrección de sesgo y estado independiente por nombre de parámetro.
+
+### Contrato de seguridad
+
+- Exige que las claves de parámetros y gradientes coincidan exactamente.
+- Comprueba tipo, forma, finitud y capacidad de escritura antes de actualizar.
+- Rechaza cambios en el conjunto de parámetros después de inicializar el estado.
+- Calcula todos los candidatos antes de modificar cualquier parámetro, evitando actualizaciones parciales por errores de validación o desbordamiento.
+- Actualiza los arrays in-place y mantiene estados FP32/FP64 del mismo tipo que cada parámetro.
+- No incluye weight decay, clipping, scheduler ni persistencia del estado; se evaluarán por separado.
+
+### Pruebas
+
+`tests/test_nova_g0_optimizer.py` cubre el primer paso con corrección de sesgo, descenso de una función cuadrática sintética, varios tensores, validaciones y atomicidad ante gradientes inválidos. También conecta pérdida → backward completo → Adam → actualización real de parámetros de un Transformer pequeño.
+
+Este smoke test sintético valida el mecanismo de optimización, no demuestra capacidad lingüística ni autoriza entrenamiento con corpus reales.
