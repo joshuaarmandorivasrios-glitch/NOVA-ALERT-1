@@ -9,9 +9,9 @@ const data=process.argv[3]||'datasets/alert1_generalization_benchmark_v1.json';
 const html=fs.readFileSync(page,'utf8');
 const {sandbox,diagnostics:modelDiagnostics}=loadModel(html,page);
 const dataset=JSON.parse(fs.readFileSync(data,'utf8'));
-validateGeneralizationDataset(dataset);
 const names=fs.readFileSync('variaciones.txt','utf8').trim().split(String.fromCharCode(10)).map(line=>line.split(':')[0]);
 if(names.length!==modelDiagnostics.intent_count||names.some(name=>!name.trim())||new Set(names).size!==names.length) throw new Error('variaciones.txt no coincide con el catálogo de intenciones del modelo.');
+validateGeneralizationDataset(dataset,names);
 sandbox.__tests=dataset.cases;
 sandbox.__names=names;
 const result=vm.runInContext(`(function(tests){
