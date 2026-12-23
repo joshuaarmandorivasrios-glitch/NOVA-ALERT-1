@@ -5,7 +5,7 @@ from .byte_tokenizer import ByteTokenizer
 from .loss import next_token_cross_entropy, next_token_cross_entropy_with_gradient
 from .model import TransformerConfig, TransformerG0
 from .optimizer import Adam
-from .training import train_step
+from .training import train_sequence_steps, train_step
 from .ops import gelu_backward, gelu_forward
 from .ops import layer_norm_backward, layer_norm_forward, linear_backward, linear_forward
 
@@ -27,4 +27,5 @@ __all__ = [
     "linear_forward",
     "stable_softmax",
     "train_step",
+    "train_sequence_steps",
 ]
