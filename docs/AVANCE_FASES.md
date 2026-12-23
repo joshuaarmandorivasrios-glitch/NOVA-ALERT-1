@@ -778,3 +778,16 @@ Límites: valida estructura, IDs, URLs y coincidencias léxicas; no demuestra re
 - [ ] Implementar y probar operaciones matemáticas y máscara causal del Transformer G0.
 
 **Límite:** el tokenizador está implementado en GitHub, pero sus pruebas locales aún no están confirmadas. No existe todavía un Transformer entrenado ni capacidad conversacional generativa demostrada.
+
+
+### G0 — tokenizador y atención causal (bloque en validación)
+
+- [x] Instalar y comprobar NumPy 2.5.5 en Termux ARM64 con Python 3.14.11; multiplicación matricial mínima correcta (confirmada por el usuario el 2026-12-23).
+- [x] Implementar `nova_g0/byte_tokenizer.py` y seis pruebas unitarias. **Resultado local confirmado:** 6/6 aprobadas en Termux.
+- [x] Implementar `nova_g0/attention.py`: máscara causal, softmax estable y atención causal multi-cabeza sobre tensores `[heads, sequence, features]`.
+- [x] Añadir siete pruebas para máscara, estabilidad numérica, formas, pesos futuros nulos e invariancia de salidas anteriores ante cambios futuros.
+- [ ] Ejecutar las siete pruebas de atención en Termux antes de considerarlas aprobadas.
+- [ ] Medir parámetros, memoria y tiempo de operaciones del bloque G0 en el dispositivo.
+- [ ] Implementar proyecciones entrenables, bloque Transformer completo, retropropagación y checkpoint.
+
+**Límite:** la atención causal es una primitiva NumPy, no un Transformer completo. No hay aún entrenamiento generativo ni evidencia de capacidad conversacional. Alert 1 permanece separado y sin modificaciones.
