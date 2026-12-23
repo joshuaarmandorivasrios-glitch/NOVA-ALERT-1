@@ -44,3 +44,5 @@ aside hr{width:100%;border:0;border-top:1px solid color-mix(in srgb,var(--ink) 1
 @keyframes nova-in{from{opacity:0;transform:translateY(11px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:640px){header{height:58px;min-height:58px;padding:0 13px}main#c{padding:22px 15px}main#c p{max-width:90%}footer{width:calc(100% - 22px);margin-bottom:12px;padding:7px 8px 7px 13px}#welcome{padding:12px 0 22px}.prompt-grid{grid-template-columns:1fr;gap:8px}.prompt-card{min-height:62px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+#welcome p.sub{border:0;background:transparent;box-shadow:none;padding:0;margin:0 0 28px;max-width:480px;border-radius:0}
