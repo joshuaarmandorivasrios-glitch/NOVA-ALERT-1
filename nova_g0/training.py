@@ -76,4 +76,43 @@ def train_step(
     }
 
 
-__all__ = ["train_step"]
+
+
+def train_sequence_steps(
+    model: TransformerG0,
+    optimizer: Adam,
+    sequences: Sequence[Sequence[int] | np.ndarray],
+    *,
+    steps: int,
+    max_grad_norm: float | None = 1.0,
+) -> list[dict[str, float | int]]:
+    """Ejecuta pasos SGD secuenciales sobre un conjunto pequeño y fijo.
+
+    Las secuencias se recorren en orden determinista y cíclico. Cada llamada
+    a train_step actualiza los pesos antes de procesar la siguiente secuencia;
+    esto NO es un batch paralelo ni mezcla ejemplos. Está pensado para
+    microexperimentos reproducibles y limitados.
+    """
+    if isinstance(steps, bool) or not isinstance(steps, int):
+        raise TypeError("steps debe ser un entero")
+    if steps <= 0:
+        raise ValueError("steps debe ser > 0")
+    if not isinstance(sequences, Sequence) or isinstance(sequences, (str, bytes)):
+        raise TypeError("sequences debe ser una secuencia no vacía de secuencias de tokens")
+    if len(sequences) == 0:
+        raise ValueError("sequences no puede estar vacío")
+
+    history: list[dict[str, float | int]] = []
+    for index in range(steps):
+        metrics = train_step(
+            model,
+            optimizer,
+            sequences[index % len(sequences)],
+            max_grad_norm=max_grad_norm,
+        )
+        history.append(metrics)
+    return history
+
+
+__all__ = ["train_step", "train_sequence_steps"]
+
