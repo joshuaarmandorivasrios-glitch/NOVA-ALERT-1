@@ -450,3 +450,16 @@ Estos dos casos muestran que el clasificador puede asignar alta confianza a entr
 **Revisión humana:** el CSV tiene 119 filas, pero todos siguen `PENDING`. Los bancos son sintéticos; la generalización contiene un solo ejemplo por intención. No se declara revisión semántica completada.
 
 **Decisión:** conservar el baseline; Fase 2 sigue abierta. Prioridad siguiente: analizar los 20 errores de generalización, revisar manualmente los 119 casos y diseñar/validar abstención multi-señal. El candidato limpio de 500 épocas sigue pendiente. La suite tuvo un test de integración omitido por no definir `MODEL_HTML`; el workflow de evaluación independiente sí cargó y ejecutó el HTML original.
+
+
+### Corrección posterior — integración del HTML original en CI (2026-12-23)
+
+- [x] Modificar `.github/workflows/test-alert1.yml` para extraer `Proyecto_Nova_v3.zip` y exportar `MODEL_HTML` antes de `npm test`.
+- [x] Ejecutar la integración real del HTML original en GitHub Actions: **9/9** tests del cargador/integración.
+- [x] Suite completa: **49/49 pass, 0 fail, 0 skipped**.
+- [x] Confirmar diagnóstico de integración: 57 intenciones, 40 abreviaturas y smoke confidence 0.9985805595.
+- [x] Añadir el análisis de los 20 errores de generalización en `reports/alert1_error_analysis_2026-12-23.md`.
+
+Run CI verificado: [51365962466](https://github.com/joshuaarmandorivasrios-glitch/NOVA-ALERT-1/actions/runs/51365962466). Informe principal actualizado en `reports/alert1_baseline_evaluation_2026-12-23.md`.
+
+**Siguiente:** analizar semánticamente los casos, completar revisión humana de los 119 registros y diseñar/validar abstención. El entrenamiento limpio de 500 épocas sigue pendiente. No promover cambios de pesos.
