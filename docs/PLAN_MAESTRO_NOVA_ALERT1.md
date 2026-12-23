@@ -165,7 +165,7 @@ La base original queda conservada, el proceso limpio está preparado y existe un
 
 ## FASE 2 — Robustez, evaluación independiente y abstención
 
-**Estado:** [~] En progreso. Ya existen dos bancos separados (50 preguntas válidas y 69 OOD), evaluadores y un workflow reproducible para el baseline. Falta ejecutar la evaluación ampliada, revisar resultados y construir/validar la abstención.
+**Estado:** [~] En progreso. Ya existen dos bancos separados (50 preguntas válidas y 69 OOD), evaluadores y un workflow reproducible para el baseline. El workflow se publicó también en `main` para habilitar `workflow_dispatch`; falta que el usuario inicie la ejecución, revisar resultados y construir/validar la abstención.
 
 ### Objetivo
 Medir si Alert 1 falla con seguridad excesiva cuando recibe preguntas que no entiende, datos inventados, preguntas incompletas o solicitudes que requieren información que no posee.
@@ -181,6 +181,7 @@ Medir si Alert 1 falla con seguridad excesiva cuando recibe preguntas que no ent
 - [x] Crear `tools/evaluar_generalizacion.js` con exactitud, macro-F1, matriz de confusión, métricas por intención y ECE top-label exploratorio.
 - [x] Ampliar el banco OOD de 49 a 69 casos con `datasets/alert1_ood_benchmark_v2.json`, incluyendo errores, mezcla de idiomas, referencias ambiguas, contradicciones y solicitudes de datos no disponibles.
 - [x] Crear `.github/workflows/evaluate-alert1.yml` para evaluar baseline en ambos bancos y guardar artefactos JSON.
+- [x] Publicar una copia idéntica del workflow en `main` para habilitar el disparador manual `workflow_dispatch`, sin fusionar la rama de desarrollo.
 
 ### Tareas pendientes
 - [x] Ejecutar el evaluador completo sobre las 49 preguntas en Node.js 22.16.0 con el baseline publicado.
@@ -193,7 +194,7 @@ Medir si Alert 1 falla con seguridad excesiva cuando recibe preguntas que no ent
 - [x] Redactar el diseño multi-señal preliminar en `docs/PROTOCOLO_ABSTENCION_ALERT1.md` (diseño; aún no implementado ni validado).
 - [ ] Diseñar una política de abstención que combine señales verificables, no un umbral de confianza arbitrario.
 - [ ] Definir respuestas de recuperación: pedir contexto, explicar límites, solicitar fuente o reconocer que no sabe.
-- [!] Ejecutar el workflow de evaluación del baseline: GitHub Actions → **Evaluar Alert 1 (baseline independiente)** → **Run workflow**. El workflow es manual y aún no hay resultados de los bancos v1/v2.
+- [!] Ejecutar el workflow de evaluación del baseline: GitHub Actions → **Evaluar Alert 1 (baseline independiente)** → **Run workflow**. El archivo ya está en `main` (commit `87fda1d1b79c013f34cbbbc9dbdc5987343ff643`); falta iniciar la ejecución. Aún no hay resultados de los bancos v1/v2.
 - [ ] Ejecutar el workflow de 500 épocas desde GitHub Actions.
 - [ ] Descargar y revisar el artefacto `alert1-clean-candidate`.
 - [ ] Comparar el candidato con el baseline en los mismos conjuntos reservados.
@@ -478,7 +479,7 @@ Añadir una entrada al finalizar cada bloque significativo:
 6. Actualizar el plan y el registro con métricas y decisión.
 7. Solo entonces iniciar la evaluación semántica de la Fase 3.
 
-**Dependencia del usuario:** el workflow de GitHub Actions requiere que alguien pulse manualmente **Run workflow**; no se debe marcar como ejecutado hasta que exista un run y su artefacto.
+**Dependencia del usuario:** el workflow ya está habilitado desde `main`, pero requiere que alguien pulse manualmente **Run workflow**; no se debe marcar como ejecutado hasta que exista un run y su artefacto.
 
 ---
 
