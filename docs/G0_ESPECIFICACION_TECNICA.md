@@ -1,6 +1,6 @@
 # Nova — G0: especificación del primer experimento generativo
 
-**Estado:** tokenizer, atención causal y forward del Transformer implementados; pruebas locales del forward pendientes. Backward/entrenamiento todavía no implementados.
+**Estado:** tokenizer, atención causal, forward, pérdida y gradiente de logits implementados. Operaciones lineal y LayerNorm ya tienen backward independiente y pruebas de diferencias finitas; el backward integral del Transformer aún no está implementado.
 **Rama:** feat/nova-professional-experience
 **Principio:** todos los pesos se inicializarán aleatoriamente. No se importarán pesos ni embeddings de modelos preentrenados.
 
@@ -78,7 +78,7 @@ GitHub Actions ejecutará pruebas unitarias y smoke tests pequeños, no entrenam
 5. Ejecutar microentrenamiento sintético acotado.
 6. Auditar resultados antes de abrir G1.
 
-**Estado actual:** existe un Transformer G0 forward-only con pesos aleatorios propios y una función independiente de entropía cruzada next-token. Todavía no hay backward, gradientes, optimizador, checkpoint, generación validada ni entrenamiento lingüístico. No es un chatbot.
+**Estado actual:** existe un Transformer G0 forward-only con pesos aleatorios propios. La pérdida next-token y su gradiente respecto a logits están implementados. También existen operaciones lineal y LayerNorm con backward probado numéricamente, pero aún no están conectadas al Transformer. No hay optimizador, checkpoint, generación validada ni entrenamiento lingüístico. No es un chatbot.
 
 ## 9. Implementación forward actual
 
@@ -88,3 +88,13 @@ GitHub Actions ejecutará pruebas unitarias y smoke tests pequeños, no entrenam
 ## 10. Función de pérdida implementada
 
 nova_g0/loss.py implementa entropía cruzada media numéricamente estable para logits [T, vocab] y objetivos [T]. El llamador debe desplazar los IDs objetivo una posición para representar next-token prediction. Se admite ignore_index para excluir posiciones de padding. La función valida formas, tipos, rangos y finitud. La pérdida no calcula gradientes ni modifica pesos. Sus pruebas locales están pendientes de ejecución.
+
+
+## 11. Primeras operaciones de retropropagación
+
+`nova_g0/ops.py` incorpora:
+- Operación lineal `x @ W + b`, con backward para entradas, pesos y sesgo.
+- LayerNorm sobre el último eje, con backward para entradas, gamma y beta.
+- Cachés explícitas para reutilizar valores del forward sin recalcularlos.
+
+Las pruebas de `tests/test_nova_g0_ops.py` comparan los gradientes analíticos con diferencias finitas para las entradas y parámetros de ambas operaciones. Estas primitivas todavía no se han integrado en `TransformerG0`; por tanto, no se debe afirmar que el modelo ya entrena.
