@@ -54,3 +54,8 @@ Las columnas `review_status`, `corrected_label` y `review_notes` son para el rev
 ## Criterio de aceptación
 
 No declarar los benchmarks revisados hasta que todos los casos tengan un estado explícito, los cambios estén justificados y una segunda comprobación automática confirme que no hay IDs repetidos ni colisiones normalizadas entre particiones.
+
+
+## Seguridad al abrir la plantilla
+
+El exportador neutraliza valores que comienzan con caracteres que hojas de cálculo suelen interpretar como fórmulas (=, +, -, @, tabulador o retorno de carro). Esto reduce el riesgo de que un texto de benchmark o una nota se ejecute como fórmula al abrir el CSV. El contenido original de los bancos no se modifica.
