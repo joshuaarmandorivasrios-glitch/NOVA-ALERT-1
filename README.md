@@ -1,6 +1,6 @@
 # NOVA — Alert 1
 
-Repositorio privado del proyecto Nova y su modelo neuronal Alert 1.
+Repositorio público del proyecto Nova y su modelo neuronal Alert 1. El código y los archivos versionados son visibles públicamente.
 
 ## Estado de recepción
 
