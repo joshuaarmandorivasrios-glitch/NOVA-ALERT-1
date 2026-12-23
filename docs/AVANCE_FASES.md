@@ -751,3 +751,19 @@ Límites: valida estructura, IDs, URLs y coincidencias léxicas; no demuestra re
 - [ ] No entrenar el modelo de mayor tamaño hasta que G0/G1 demuestren pipeline correcto y existan recursos medidos.
 
 **Estado:** decisión de dirección y documentación actualizadas; no se ha implementado ni entrenado aún el generador.
+
+
+### G0 — especificación del primer experimento generativo (2026-12-23)
+
+- [x] Revisar rama, HEAD y workflows de GitHub antes de continuar.
+- [x] Confirmar CI automático y evaluación baseline en success sobre el HEAD previo `867b43c`.
+- [x] Proponer un decoder-only Transformer de laboratorio: 2 capas, 4 cabezas, d_model 64, FFN 128, contexto 128, vocabulario byte-level UTF-8 de 256 IDs; alrededor de 120K parámetros estimados.
+- [x] Documentar que byte-level es provisional para probar el pipeline, no el tokenizer lingüístico definitivo.
+- [x] Definir pruebas de causalidad, forward/backward, gradientes, checkpoint, carga, generación y pérdida.
+- [ ] Medir compatibilidad y memoria de frameworks en Termux antes de elegir uno.
+- [ ] Implementar tokenizer byte-level y pruebas de ida/vuelta.
+- [ ] Implementar Transformer G0 desde inicialización aleatoria.
+- [ ] Ejecutar smoke training sintético acotado; no usar benchmarks reservados ni corpus con licencia pendiente.
+- [ ] Revisar resultados antes de escalar.
+
+**Estado:** especificación documental; no se ha implementado ni entrenado G0.

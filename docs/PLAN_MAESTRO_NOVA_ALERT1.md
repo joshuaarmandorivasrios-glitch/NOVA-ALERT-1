@@ -875,3 +875,14 @@ El escalado se organizará como experimentos progresivos: G0 de 100K–1M parám
 El teléfono se utilizará para preparar corpus, desarrollar, probar y ejecutar entrenamientos diminutos. GitHub Actions servirá para CI y pruebas de humo, no como supuesto servicio gratuito de preentrenamiento LLM. La computadora futura puede ampliar el margen, pero no garantiza entrenamiento rápido ni calidad conversacional avanzada.
 
 **Próximo paso:** auditar corpus autorizado, medir recursos del Android y diseñar G0. No se ha creado ni entrenado todavía el generador. Alert 1 sigue siendo el clasificador heredado y el baseline se conserva.
+
+
+## Addendum — especificación del primer experimento G0 (2026-12-23)
+
+Se documenta un primer experimento de ingeniería, G0, con decoder-only Transformer desde inicialización aleatoria: 2 capas, 4 cabezas, dimensión 64, feed-forward 128, contexto 128 y tokenización byte-level UTF-8 de 256 IDs. La cifra inicial de parámetros es una estimación cercana a 120K y deberá calcularse desde la implementación real.
+
+Byte-level se adopta solo para validar el pipeline sin fingir que existe un BPE entrenado sobre un corpus adecuado. Su longitud de secuencia y contexto efectivo son limitaciones conocidas; G1 evaluará un tokenizer subword entrenado desde cero con datos autorizados.
+
+El primer smoke training podrá usar un microconjunto sintético redactado para la prueba, claramente separado de cualquier benchmark. Su éxito solo probará que el modelo puede aprender/memorizar un ejemplo pequeño. No demostrará capacidad conversacional. El framework se elegirá después de medir compatibilidad ARM64, instalación, memoria y tiempo en Termux.
+
+**Siguiente paso:** medir el entorno Android, elegir framework y comenzar por pruebas de tokenización. No se ha creado ni entrenado código generativo en este bloque.
