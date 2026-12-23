@@ -1,6 +1,6 @@
 # Nova — G0: especificación del primer experimento generativo
 
-**Estado:** tokenizer, atención causal, forward, pérdida, backward completo del Transformer y optimizador Adam inicial implementados. Las pruebas locales de Termux confirmaron 50/50 pruebas del modelo y primitivas; el nuevo bloque Adam tiene pruebas añadidas y está pendiente de ejecución local/CI.
+**Estado:** tokenizer, atención causal, forward, pérdida, backward completo, Adam y primer paso de entrenamiento causal implementados. Termux confirmó 60/60 pruebas antes del ciclo de entrenamiento; las pruebas del nuevo bloque de entrenamiento están pendientes.
 **Rama:** feat/nova-professional-experience
 **Principio:** todos los pesos se inicializarán aleatoriamente. No se importarán pesos ni embeddings de modelos preentrenados.
 
@@ -45,9 +45,9 @@ Antes de cualquier entrenamiento lingüístico: aprobar licencia y privacidad; d
 - [x] Codificación/decodificación conserva español, tildes, ñ, signos y emojis en secuencias completas (6 pruebas locales aprobadas).
 - [x] Dimensiones de entrada y salida del forward correctas (prueba añadida; ejecución local pendiente).
 - [x] La máscara causal y la invariancia de logits anteriores están probadas (7 pruebas de atención local aprobadas; prueba extremo a extremo añadida).
-- [ ] La pérdida se calcula solo sobre objetivos válidos.
-- [ ] Forward y backward producen valores finitos.
-- [ ] Los gradientes son finitos y al menos una matriz de pesos cambia tras un paso.
+- [x] La pérdida se calcula sobre los objetivos next-token desplazados.
+- [x] Forward y backward producen valores finitos.
+- [x] Los gradientes son finitos y los pesos cambian tras un paso Adam.
 - [ ] En un microconjunto sintético, la pérdida de entrenamiento baja de forma reproducible.
 - [ ] El checkpoint guarda pesos, configuración, convención de tokens, semilla y estado necesario.
 - [ ] Guardar y volver a cargar reproduce logits dentro de tolerancia numérica.
@@ -71,18 +71,17 @@ GitHub Actions ejecutará pruebas unitarias y smoke tests pequeños, no entrenam
 
 ## 8. Siguiente bloque
 
-1. Medir el entorno Android actual sin instalar dependencias pesadas.
-2. Elegir framework tras un smoke test de compatibilidad.
-3. Implementar tokenizer byte-level y pruebas de ida/vuelta.
-4. Implementar Transformer G0 y pruebas matemáticas.
-5. Ejecutar microentrenamiento sintético acotado.
-6. Auditar resultados antes de abrir G1.
+1. Validar en Termux el primer paso de entrenamiento causal.
+2. Añadir un ejecutor de microentrenamiento sintético con límites de pasos y memoria.
+3. Medir pérdida inicial/final sin confundir memorización con comprensión.
+4. Diseñar checkpoints reanudables y pruebas de guardar/cargar.
+5. Auditar resultados antes de abrir G1.
 
-**Estado actual:** existe un Transformer G0 forward-only con pesos aleatorios propios. La pérdida next-token y su gradiente respecto a logits están implementados. También existen operaciones lineal y LayerNorm con backward probado numéricamente, pero aún no están conectadas al Transformer. No hay optimizador, checkpoint, generación validada ni entrenamiento lingüístico. No es un chatbot.
+**Estado actual:** existe un Transformer G0 con pesos aleatorios propios, forward y backward completos, pérdida next-token y Adam. `train_step` conecta estas piezas en una actualización causal sobre una secuencia. Aún no hay microentrenamiento de varias secuencias, checkpoint, generación validada ni entrenamiento lingüístico. No es un chatbot.
 
 ## 9. Implementación forward actual
 
-`nova_g0/model.py` implementa el recorrido de una secuencia `[T]` y devuelve logits `[T, 256]`. Incluye embeddings aprendidos de token/posición, LayerNorm, proyecciones Q/K/V, atención causal, residuales, GELU, FFN y cabeza de salida. La configuración por defecto contiene 108.288 parámetros. Se trata de una pasada hacia delante únicamente; no hay gradientes ni actualización de pesos.
+`nova_g0/model.py` implementa el recorrido de una secuencia `[T]` y devuelve logits `[T, 256]`. Incluye embeddings aprendidos de token/posición, LayerNorm, proyecciones Q/K/V, atención causal, residuales, GELU, FFN y cabeza de salida. La configuración por defecto contiene 108.288 parámetros. El modelo incluye forward y backward; la actualización de pesos se realiza mediante Adam desde `nova_g0/training.py`.
 
 
 ## 10. Función de pérdida implementada
@@ -97,7 +96,7 @@ nova_g0/loss.py implementa entropía cruzada media numéricamente estable para l
 - LayerNorm sobre el último eje, con backward para entradas, gamma y beta.
 - Cachés explícitas para reutilizar valores del forward sin recalcularlos.
 
-Las pruebas de `tests/test_nova_g0_ops.py` comparan los gradientes analíticos con diferencias finitas para las entradas y parámetros de ambas operaciones. Estas primitivas todavía no se han integrado en `TransformerG0`; por tanto, no se debe afirmar que el modelo ya entrena.
+Las pruebas de `tests/test_nova_g0_ops.py` comparan los gradientes analíticos con diferencias finitas para las entradas y parámetros de ambas operaciones. Estas primitivas están integradas en `TransformerG0.backward`, y `train_step` conecta el gradiente con Adam para actualizar sus parámetros.
 
 
 ## 12. Optimizador Adam y estado de entrenamiento
@@ -108,4 +107,6 @@ La actualización valida el conjunto completo antes de mutar parámetros. Rechaz
 
 Pruebas nuevas en `tests/test_nova_g0_optimizer.py` verifican la fórmula del primer paso, descenso de una función cuadrática sintética, múltiples tensores, errores sin mutación parcial e integración con forward + pérdida + backward de un Transformer pequeño.
 
-**Límites:** aún no hay bucle de entrenamiento por batches, clipping, scheduler, weight decay, checkpoint reanudable ni generación autoregresiva validada. El ejemplo cuadrático y el smoke test del Transformer son pruebas de ingeniería, no evidencia de comprensión o diálogo competente.
+**Paso de entrenamiento:** `nova_g0/training.py` implementa `train_step`: desplaza la secuencia para next-token prediction, ejecuta forward, calcula cross-entropy, retropropaga, aplica clipping global opcional y actualiza los parámetros con Adam. Devuelve pérdida, norma del gradiente, cantidad de tokens y número de paso.
+
+**Límites:** aún no hay entrenamiento por batches ni corpus, scheduler, weight decay, checkpoint reanudable ni generación autoregresiva validada. El ejemplo cuadrático y el smoke test del Transformer son pruebas de ingeniería, no evidencia de comprensión o diálogo competente.
