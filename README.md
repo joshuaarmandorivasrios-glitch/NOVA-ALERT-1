@@ -47,3 +47,9 @@ El núcleo inicial está en `src/web/`. Incluye una búsqueda MediaWiki/Wikipedi
 Para ejecutar sus pruebas: `npm run test:web`. Para ejecutar toda la suite: `npm test`.
 
 **Estado:** prototipo modular en desarrollo; todavía no está conectado a la interfaz ni al modelo original. El proveedor inicial consulta Wikipedia, no toda la web. Las pruebas usan fetch simulado; la conectividad real se validará por separado. El contenido web se trata como evidencia no confiable y nunca como instrucciones del sistema.
+
+## Curación responsable de texto público (WB-2)
+
+El módulo `src/web/corpus-curator.js` valida registros antes de que puedan considerarse para un corpus futuro. Exige fuente explícitamente pública, método aprobado (API oficial, dataset licenciado o texto aportado por el usuario), revisión de términos y una licencia permitida. Descarta posibles datos de contacto y duplicados exactos.
+
+Ejecuta sus pruebas con `npm run test:corpus`. Esta herramienta no recolecta datos ni entrena el modelo. El filtro de datos personales es heurístico y no garantiza anonimización; público no equivale automáticamente a reutilizable.
