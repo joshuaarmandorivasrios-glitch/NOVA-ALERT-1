@@ -14,7 +14,8 @@ function validateSourceUrl(input, allowedHosts) {
   let url;
   try { url = new URL(input); } catch { throw new TypeError('URL no válida.'); }
   if (url.protocol !== 'https:') throw new Error('Solo se permiten URLs HTTPS.');
-  if (isIP(url.hostname)) throw new Error('No se permiten direcciones IP directas.');
+  const ipCandidate = url.hostname.startsWith('[') && url.hostname.endsWith(']') ? url.hostname.slice(1, -1) : url.hostname;
+  if (isIP(ipCandidate)) throw new Error('No se permiten direcciones IP directas.');
   if (url.username || url.password) throw new Error('No se permiten credenciales en la URL.');
   if (url.port && url.port !== '443') throw new Error('No se permiten puertos personalizados.');
   if (!hostAllowed(url.hostname, allowedHosts)) throw new Error('El dominio no está en la lista de fuentes autorizadas.');
