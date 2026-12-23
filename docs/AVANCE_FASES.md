@@ -156,3 +156,16 @@ Commits: pruebas `0554501`; script npm `fd95d4c`; workflow `398a3e0`.
 - [ ] Generar y revisar artefactos de generalización (50) y OOD (69).
 
 La aprobación 9/9 solo cubre el módulo de métricas. No se marca la Fase 2 como terminada.
+
+
+### Robustez de entradas de métricas — 2026-12-23
+
+- [x] Añadida validación de etiquetas esperadas y predichas antes de crear la matriz.
+- [x] Añadida validación de forma de las filas.
+- [x] Añadida validación de categorías OOD observadas y declaradas.
+- [x] Añadidos tres tests de regresión.
+- [ ] Ejecutar los 12 tests de métricas ampliados y la suite integral `npm test`.
+- [ ] Confirmar que ambos evaluadores cargan y ejecutan el HTML original.
+- [ ] Obtener los artefactos de 50 casos válidos y 69 OOD.
+
+**Importante:** el cambio es código preparado; no se marca como validado hasta ejecutar las pruebas.
