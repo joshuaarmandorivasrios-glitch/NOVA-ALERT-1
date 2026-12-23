@@ -53,9 +53,17 @@ if (!html.includes(oldMemoryHandler)) throw new Error("No se encontró el contro
 html = html.replace(oldMemoryHandler,newMemoryHandler);
 html = html.replace("</script>", "</script><script>document.addEventListener('click',e=>{const b=e.target.closest('[data-prompt]');if(b){document.getElementById('t').value=b.dataset.prompt;document.getElementById('b').click()}});</script>");
 html = "<!doctype html><html lang=\"es\"><head><meta charset=\"utf-8\">" + html + "</html>";
-const inlineScripts = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];
+const inlineScripts = [];
+let scriptCursor = 0;
+while ((scriptCursor = html.indexOf("<script>", scriptCursor)) >= 0) {
+  const scriptStart = scriptCursor + 8;
+  const scriptEnd = html.indexOf("</script>", scriptStart);
+  if (scriptEnd < 0) throw new Error("Etiqueta script sin cierre.");
+  inlineScripts.push(html.slice(scriptStart, scriptEnd));
+  scriptCursor = scriptEnd + 9;
+}
 if (!inlineScripts.length) throw new Error("No se encontraron scripts para validar.");
-for (let i = 0; i < inlineScripts.length; i++) new Script(inlineScripts[i][1], { filename: "nova-inline-" + i + ".js" });
+for (let i = 0; i < inlineScripts.length; i++) new Script(inlineScripts[i], { filename: "nova-inline-" + i + ".js" });
 for (const id of ["side","x","new","list","th","pal","mem","del","menu","new2","c","t","b","welcome-template"]) {
   if (!html.includes('id="' + id + '"')) throw new Error("Falta el elemento requerido: #" + id);
 }
