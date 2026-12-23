@@ -129,3 +129,17 @@ Commit de auditoría: `60af668`; integración al workflow: `3d09fac`.
 
 Commits: pruebas `0554501`; script npm `fd95d4c`; workflow `398a3e0`.
 
+
+
+### Auditoría de métricas y regresiones — 2026-12-23
+
+- [x] Crear módulo independiente `tools/metricas_evaluacion.js`.
+- [x] Añadir nueve pruebas para matriz, exactitud, macro-F1, clases sin predicción positiva, ECE, conjuntos vacíos, confianza inválida y métricas OOD.
+- [x] Incluir las predicciones fuera del catálogo en la matriz, evitando que desaparezcan del total.
+- [x] Manejar categorías OOD declaradas sin observaciones y entradas vacías sin NaN/Infinity.
+- [x] Refactorizar los evaluadores válido y OOD para compartir las métricas.
+- [x] Añadir `npm test` y conectar las dos suites al workflow de evaluación.
+
+**Commits:** `131d6ce`, `52f82a5`, `1b2703a`, `73e5267`, `7c7dba1`, `d3035b3`.
+
+**Pendiente de ejecución:** aunque las pruebas están escritas y el workflow las invoca, aún no se dispone de una salida de Node/GitHub Actions que permita marcarlas como superadas. El workflow baseline tampoco tiene una nueva ejecución confirmada. No se han generado métricas nuevas del modelo en este bloque.
