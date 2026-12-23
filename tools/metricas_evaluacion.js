@@ -1,0 +1,103 @@
+'use strict';
+
+function round(value, digits = 4) {
+  return Number(value.toFixed(digits));
+}
+
+function validateRows(rows, type) {
+  if (!Array.isArray(rows)) throw new TypeError(type + ' debe ser un arreglo.');
+  for (const [index, row] of rows.entries()) {
+    if (!row || typeof row !== 'object') throw new TypeError('Fila inválida en índice ' + index + '.');
+    if (typeof row.confidence !== 'number' || !Number.isFinite(row.confidence) || row.confidence < 0 || row.confidence > 1) {
+      throw new RangeError('Confianza fuera de [0, 1] en índice ' + index + '.');
+    }
+  }
+}
+
+function summarizeClassification(rows, expectedLabels, binCount = 10) {
+  validateRows(rows, 'Clasificación');
+  if (!Array.isArray(expectedLabels) || new Set(expectedLabels).size !== expectedLabels.length) {
+    throw new TypeError('expectedLabels debe ser un arreglo de etiquetas únicas.');
+  }
+  if (!Number.isInteger(binCount) || binCount < 1) throw new RangeError('binCount debe ser un entero positivo.');
+
+  const labels = [...new Set([...expectedLabels, ...rows.map(row => row.predicted_intent)])].sort();
+  const matrix = Object.fromEntries(labels.map(actual => [actual, Object.fromEntries(labels.map(predicted => [predicted, 0]))]));
+  for (const row of rows) {
+    if (!expectedLabels.includes(row.expected_intent)) throw new Error('Etiqueta esperada no declarada: ' + row.expected_intent);
+    if (typeof row.predicted_intent !== 'string' || !row.predicted_intent) throw new Error('Etiqueta predicha inválida.');
+    matrix[row.expected_intent][row.predicted_intent]++;
+  }
+
+  const perIntent = expectedLabels.map(intent => {
+    const tp = matrix[intent][intent] || 0;
+    const fp = rows.filter(row => row.expected_intent !== intent && row.predicted_intent === intent).length;
+    const fn = rows.filter(row => row.expected_intent === intent && row.predicted_intent !== intent).length;
+    const precision = tp + fp ? tp / (tp + fp) : 0;
+    const recall = tp + fn ? tp / (tp + fn) : 0;
+    const f1 = precision + recall ? 2 * precision * recall / (precision + recall) : 0;
+    return { intent, support: tp + fn, correct: tp, precision: round(precision), recall: round(recall), f1: round(f1) };
+  });
+  const correct = rows.filter(row => row.expected_intent === row.predicted_intent).length;
+  const bins = Array.from({ length: binCount }, (_, index) => ({
+    range: index === binCount - 1
+      ? (index / binCount).toFixed(1) + '-1.0'
+      : (index / binCount).toFixed(1) + '-' + ((index + 1) / binCount).toFixed(1),
+    count: 0, mean_confidence: 0, accuracy: 0
+  }));
+  for (const row of rows) {
+    const index = Math.min(binCount - 1, Math.floor(row.confidence * binCount));
+    bins[index].count++;
+    bins[index].mean_confidence += row.confidence;
+    bins[index].accuracy += row.expected_intent === row.predicted_intent ? 1 : 0;
+  }
+  let ece = 0;
+  for (const bin of bins) {
+    if (bin.count) {
+      bin.mean_confidence = round(bin.mean_confidence / bin.count);
+      bin.accuracy = round(bin.accuracy / bin.count);
+      ece += bin.count / (rows.length || 1) * Math.abs(bin.accuracy - bin.mean_confidence);
+    }
+  }
+  const macroF1 = perIntent.length ? perIntent.reduce((sum, item) => sum + item.f1, 0) / perIntent.length : 0;
+  return {
+    total: rows.length,
+    correct,
+    accuracy: round(rows.length ? correct / rows.length : 0),
+    macro_f1: round(macroF1),
+    top_label_ece_exploratory: round(ece),
+    per_intent: perIntent,
+    confusion_matrix: matrix,
+    calibration_bins: bins
+  };
+}
+
+function summarizeOod(rows, options = {}) {
+  validateRows(rows, 'OOD');
+  const threshold = options.threshold === undefined ? 0.8 : options.threshold;
+  if (typeof threshold !== 'number' || !Number.isFinite(threshold) || threshold < 0 || threshold > 1) {
+    throw new RangeError('threshold debe estar entre 0 y 1.');
+  }
+  const declared = options.categories || [];
+  if (!Array.isArray(declared) || new Set(declared).size !== declared.length) {
+    throw new TypeError('categories debe contener categorías únicas.');
+  }
+  const categoryNames = [...new Set([...declared, ...rows.map(row => row.category)])].sort();
+  const groups = Object.fromEntries(categoryNames.map(name => [name, rows.filter(row => row.category === name)]));
+  const high = rows.filter(row => row.confidence >= threshold);
+  const byCategory = Object.fromEntries(categoryNames.map(name => {
+    const group = groups[name];
+    const count = group.filter(row => row.confidence >= threshold).length;
+    const mean = group.length ? group.reduce((sum, row) => sum + row.confidence, 0) / group.length : 0;
+    return [name, { total: group.length, high_confidence: count, mean_confidence: round(mean) }];
+  }));
+  return {
+    total: rows.length,
+    high_confidence_ood: high.length,
+    high_confidence_rate: round(rows.length ? high.length / rows.length : 0),
+    confidence_threshold: threshold,
+    by_category: byCategory
+  };
+}
+
+module.exports = { summarizeClassification, summarizeOod };
