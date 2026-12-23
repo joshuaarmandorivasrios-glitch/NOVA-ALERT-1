@@ -298,3 +298,17 @@ Commits: exportador `dbef0e6`; pruebas `1be5599`; guía `a9eb2f5`; integración 
 - [ ] Ejecutar el workflow actualizado y verificar el artefacto real.
 
 **Estado:** protección añadida al código y publicada; las pruebas nuevas aún no se han ejecutado en el repositorio. No declarar la plantilla oficial generada ni la Fase 2 cerrada.
+
+
+### CI automático y corrección de seguridad CSV — 2026-12-23
+
+- [x] Detectar que safeSpreadsheetText se utilizaba en pruebas pero no estaba exportada por el módulo.
+- [x] Exportar la función y ajustar la detección para prefijos de fórmula, tabulación y retorno de carro.
+- [x] Añadir pruebas para tabulación, retorno de carro y espacios antes de una fórmula.
+- [x] Crear .github/workflows/test-alert1.yml: ejecuta comprobaciones de sintaxis, npm test y validación de bancos en cada push/PR a la rama de desarrollo.
+- [ ] Confirmar la primera ejecución real del nuevo workflow y corregir cualquier fallo que aparezca.
+- [ ] Ejecutar/revisar el workflow baseline de 50 casos válidos + 69 OOD.
+
+Commits de corrección CSV: d440dbd, 3543386. Workflow CI añadido en este bloque.
+
+**Estado:** cambios publicados; la suite ampliada aún no está confirmada como aprobada. La Fase 2 continúa abierta.
