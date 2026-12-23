@@ -621,3 +621,21 @@ Run CI verificado: [51365962466](https://github.com/joshuaarmandorivasrios-glitc
 - [ ] No utilizar afirmaciones extraídas para entrenamiento automático.
 
 **Límites:** es un extractor de patrones superficiales, no un analizador semántico ni un modelo generativo. Puede omitir afirmaciones o extraer estructuras incorrectas. `assertion` significa que el texto formula una afirmación, no que sea un hecho. Todas las salidas requieren revisión y mantienen procedencia.
+
+
+### WB-6 — reconciliación temporal y multi-fuente (2026-12-23)
+
+- [x] Añadir `src/web/claim-reconciler.js` para agrupar afirmaciones con sujeto, predicado, tipo y contexto temporal normalizados.
+- [x] Detectar valores incompatibles y polaridades opuestas sin elegir una versión verdadera.
+- [x] Mantener opiniones separadas de afirmaciones textuales.
+- [x] No mezclar contextos temporales diferentes ni fechas explícitas con contexto temporal ausente.
+- [x] Preservar los marcadores temporales originales y su forma normalizada.
+- [x] Enlazar metadatos de fuente por URL canónica o ID de evidencia.
+- [x] Clasificar antigüedad de fecha de publicación como reciente, en envejecimiento, antigua, futura o desconocida; sin equiparar frescura con exactitud.
+- [x] Exponer `bridge.reconcile(claims, sources, options)` y exportar la API desde `src/web/index.js`.
+- [x] Añadir 15 pruebas del reconciliador y una prueba de integración del puente.
+- [ ] Confirmar CI integral exitoso en el HEAD final de WB-6.
+- [ ] Evaluar con casos humanos anotados, alias de entidades y cambios de nombre antes de añadir coincidencia semántica.
+- [ ] Conectar el informe de reconciliación al futuro compositor generativo; Alert 1 y la UI aún no lo consumen.
+
+**Límites:** la coincidencia de sujeto y predicado es exacta tras normalización superficial; no resuelve sinónimos, correferencia ni entidades equivalentes. El número de URLs distintas no prueba independencia editorial. Las categorías de antigüedad describen edad de publicación, no validez. No hay veredicto automático ni entrenamiento.
