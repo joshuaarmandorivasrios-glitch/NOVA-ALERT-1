@@ -13,7 +13,10 @@ vm.createContext(sandbox);
 vm.runInContext(script,sandbox,{timeout:15000});
 const dataset=JSON.parse(fs.readFileSync(data,'utf8'));
 if(dataset.purpose!=='independent_valid_generalization_evaluation') throw new Error('El archivo no está marcado como benchmark de generalización.');
-if(!Array.isArray(dataset.cases)||!dataset.cases.length) throw new Error('No hay casos para evaluar.');
+if(!Array.isArray(dataset.cases)||!dataset.cases.length||dataset.count!==dataset.cases.length) throw new Error('Cantidad de casos inválida.');
+if(dataset.split!=='heldout_test'||!Array.isArray(dataset.intents)||new Set(dataset.intents).size!==dataset.intents.length) throw new Error('Metadatos de partición o intenciones inválidos.');
+if(dataset.cases.length!==dataset.intents.length) throw new Error('El piloto debe contener exactamente un caso por intención.');
+const intentCounts=new Map(dataset.intents.map(x=>[x,0]));
 const names=fs.readFileSync('variaciones.txt','utf8').trim().split(String.fromCharCode(10)).map(line=>line.split(':')[0]);
 const nameToIndex=new Map(names.map((name,index)=>[name,index]));
 const ids=new Set(),texts=new Set();
@@ -24,8 +27,11 @@ for(const item of dataset.cases){
  const normalized=item.text.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
  if(texts.has(normalized)) throw new Error('Texto duplicado: '+item.id);
  if(!nameToIndex.has(item.expected_intent)) throw new Error('Intención desconocida: '+item.expected_intent);
+ if(!intentCounts.has(item.expected_intent)) throw new Error('Intención no declarada en el benchmark: '+item.expected_intent);
+ intentCounts.set(item.expected_intent,intentCounts.get(item.expected_intent)+1);
  ids.add(item.id);texts.add(normalized);
 }
+for(const [intent,count] of intentCounts) if(count!==1) throw new Error('Se esperaba exactamente un caso para '+intent+', se encontraron '+count+'.');
 sandbox.__tests=dataset.cases;
 sandbox.__names=names;
 const result=vm.runInContext(`(function(tests){
