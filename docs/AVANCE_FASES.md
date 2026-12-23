@@ -658,3 +658,18 @@ Run CI verificado: [51365962466](https://github.com/joshuaarmandorivasrios-glitc
 - [ ] Conectar el paquete al futuro generador de lenguaje; Alert 1 y la UI aún no lo consumen.
 
 **Límites:** el paquete organiza datos recuperados; no redacta respuestas, no verifica la verdad ni sustituye el juicio semántico. Los IDs S1/S2 solo identifican fuentes dentro de un paquete, no son citas verificadas hasta que un futuro generador las use correctamente. El contenido externo sigue marcado como no confiable y no activa entrenamiento.
+
+
+### WB-8 — puerta estructural de validación de respuestas (2026-12-23)
+
+- [x] Añadir response-validator.js para revisar respuestas estructuradas contra nova_answer_context_v1.
+- [x] Bloquear afirmaciones factuales e inferencias sin citas del paquete y referencias a IDs inexistentes.
+- [x] Exigir reconocimiento explícito de conflictos no resueltos.
+- [x] Diferenciar afirmaciones, opiniones e inferencias; exigir fuente para opiniones atribuidas.
+- [x] Marcar valores no coincidentes y registros incompletos para revisión.
+- [x] Advertir cuando una cita apunta solo a fragmentos o metadatos y no a una página leída.
+- [x] Exponer validateGroundedResponse() y bridge.validateResponse().
+- [ ] Confirmar CI integral exitoso en el HEAD final de WB-8.
+- [ ] Evaluar con respuestas humanas anotadas y conectar a un generador real cuando exista.
+
+Límites: valida estructura, IDs, URLs y coincidencias léxicas; no demuestra respaldo semántico ni verdad. No detecta afirmaciones omitidas del registro estructurado, no modifica Alert 1 y no inicia entrenamiento.

@@ -9,6 +9,7 @@ const { extractReadableText } = require('./extract-html');
 const { extractClaims, splitSentences, parseProposition } = require('./claim-extractor');
 const { reconcileClaims, classifyRecency, normalizeTemporalContext } = require('./claim-reconciler');
 const { buildAnswerContext } = require('./answer-context');
+const { validateGroundedResponse } = require('./response-validator');
 const {
   canonicalUrl,
   normalizeEvidence,
@@ -51,5 +52,6 @@ module.exports = {
   reconcileClaims,
   classifyRecency,
   normalizeTemporalContext,
-  buildAnswerContext
+  buildAnswerContext,
+  validateGroundedResponse
 };

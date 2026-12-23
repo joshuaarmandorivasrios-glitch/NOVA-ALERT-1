@@ -167,3 +167,11 @@ test('bridge builds a cited answer context without enabling network access', () 
   assert.equal(context.claimGroups[0].claims[0].sourceId, 'S1');
   assert.equal(bridge.mode, 'offline');
 });
+
+
+test('bridge validates structured responses locally without changing offline mode', () => {
+ const bridge=createWebBridge({mode:'offline'});
+ const context={schemaVersion:'nova_answer_context_v1',sources:[{sourceId:'S1',url:'https://example.org/a',readStatus:'read'}],claimGroups:[{subject:'La capital',predicate:'es',claimType:'assertion',values:['Tegucigalpa']}],conflicts:[]};
+ const result=bridge.validateResponse({response:{text:'La capital es Tegucigalpa [S1].',claims:[{subject:'La capital',predicate:'es',value:'Tegucigalpa',claimType:'assertion',sourceIds:['S1']}]},context});
+ assert.equal(result.status,'passed_structural_checks');assert.equal(bridge.mode,'offline');
+});
