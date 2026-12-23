@@ -767,3 +767,14 @@ Límites: valida estructura, IDs, URLs y coincidencias léxicas; no demuestra re
 - [ ] Revisar resultados antes de escalar.
 
 **Estado:** especificación documental; no se ha implementado ni entrenado G0.
+
+
+## G0 — Primer componente generativo
+
+- [x] Instalar y comprobar NumPy 2.5.5 en Termux ARM64 con Python 3.14.11 y una multiplicación matricial mínima (prueba ejecutada por el usuario el 2026-12-23).
+- [x] Implementar el tokenizador byte-level UTF-8 inicial en `nova_g0/byte_tokenizer.py`, sin dependencias externas ni pesos preentrenados.
+- [x] Añadir pruebas unitarias para ida/vuelta de español, tildes, ñ, emojis, batches, IDs fuera de rango y UTF-8 incompleto en `tests/test_nova_g0_byte_tokenizer.py`.
+- [ ] Ejecutar las pruebas del tokenizador en Termux y revisar el resultado antes de continuar.
+- [ ] Implementar y probar operaciones matemáticas y máscara causal del Transformer G0.
+
+**Límite:** el tokenizador está implementado en GitHub, pero sus pruebas locales aún no están confirmadas. No existe todavía un Transformer entrenado ni capacidad conversacional generativa demostrada.
