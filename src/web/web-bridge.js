@@ -16,9 +16,13 @@ function createWebBridge({ searchProvider, sourceFetcher, mode = 'offline' } = {
       if (!searchProvider || typeof searchProvider.search !== 'function') {
         return { status: 'unavailable', results: [], message: 'No hay proveedor de búsqueda configurado.' };
       }
-      const results = await searchProvider.search(query, options);
+      const outcome = typeof searchProvider.searchDetailed === 'function'
+        ? await searchProvider.searchDetailed(query, options)
+        : { results: await searchProvider.search(query, options), errors: [] };
+      const results = outcome.results;
       return {
         status: results.length ? 'ok' : 'empty',
+        errors: outcome.errors || [],
         results: results.map(item => ({
           title: item.title,
           url: item.url,
