@@ -694,3 +694,19 @@ Estos controles convierten errores de contrato o desalineaciones de etiquetas en
 Commits de este bloque: `2e7ddf9`, `b962b3c`, `3b2f066`, `10e0570`, `24363ea`.
 
 **Estado:** refuerzo de código publicado en la rama de desarrollo. Todavía no se declara validado por ejecución; la Fase 2 sigue abierta.
+
+
+### Corrección de integración y alineación de etiquetas — 2026-12-23
+
+- [x] Detectado y eliminado un bloque de validación heredado en `evaluar_generalizacion.js` que conservaba una referencia a `intentCounts` después de extraer la validación compartida.
+- [x] Restaurada una protección importante: cada intención del benchmark válido debe existir también en las etiquetas reales de `variaciones.txt`. El banco puede ser un subconjunto del catálogo del modelo (el catálogo del modelo tiene más salidas que las 50 clases del piloto).
+- [x] Añadida validación opcional de correspondencia entre etiquetas del benchmark y catálogo del modelo.
+- [x] Añadidas tres pruebas de regresión para etiqueta inexistente, subconjunto válido y etiquetas duplicadas del modelo.
+- [x] Ejecutadas localmente las pruebas aisladas del validador compartido: **12 tests, 12 pass, 0 fail** con Node.js 22.16.0.
+- [ ] Ejecutar `npm test` completo en el repositorio.
+- [ ] Ejecutar los evaluadores contra el HTML original y los bancos reales.
+- [ ] Repetir el workflow en GitHub Actions y auditar los artefactos 50 + 69.
+
+Commits de corrección: `354966a`, `1b709b0`, `6ee6cf8`, `7e93d4c`.
+
+**Alcance de la prueba:** el 12/12 valida solamente el módulo de validación de datasets y sus fixtures. No equivale a una evaluación del modelo ni a aprobar la Fase 2.
