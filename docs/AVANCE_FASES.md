@@ -808,3 +808,14 @@ Límites: valida estructura, IDs, URLs y coincidencias léxicas; no demuestra re
 **Límite:** el modelo ya tiene una pasada forward funcional en código, pero aún no tiene retropropagación ni entrenamiento. Los logits iniciales proceden de pesos aleatorios y no contienen conocimiento lingüístico. Alert 1 sigue independiente e intacto.
 
 **Corrección de estado anterior:** las pruebas de tokenizador y atención causal sí fueron ejecutadas por el usuario en Termux y pasaron (6/6 y 7/7, respectivamente). Las casillas históricas pendientes de confirmación local quedan superadas por ese resultado y por el nuevo bloque de pruebas combinado de 13/13.
+
+
+### G0 — función de pérdida next-token (2026-12-23)
+
+- [x] Implementar entropía cruzada estable para logits [T, vocab] y objetivos [T] desplazados por el llamador.
+- [x] Añadir soporte opcional para ignore_index y validación estricta de formas, IDs y valores finitos.
+- [x] Añadir 7 pruebas unitarias para casos uniformes, logits grandes, padding, objetivos inválidos y entradas no finitas.
+- [ ] Ejecutar las pruebas nuevas y la suite G0 completa en Termux.
+- [ ] Implementar y validar gradientes/backward y un paso de optimizador.
+
+**Límite:** calcular la pérdida no actualiza parámetros. Nova todavía no está entrenando.
