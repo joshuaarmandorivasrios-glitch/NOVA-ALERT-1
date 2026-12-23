@@ -64,3 +64,16 @@ test('rechaza bancos con conteo y partición incorrectos',()=>{
   const e=generalization(); e.split='train';
   assert.throws(()=>validateGeneralizationDataset(e),/heldout_test/);
 });
+
+test('rechaza una intención declarada que no existe en el modelo',()=>{
+  const d=generalization();
+  assert.throws(()=>validateGeneralizationDataset(d,['saludo','nombre']),/no existe en el modelo/);
+});
+test('acepta etiquetas de benchmark que son subconjunto del catálogo real',()=>{
+  const d=generalization();
+  assert.equal(validateGeneralizationDataset(d,['saludo','estado','nombre']).cases.length,2);
+});
+test('rechaza un catálogo de modelo con etiquetas duplicadas',()=>{
+  const d=generalization();
+  assert.throws(()=>validateGeneralizationDataset(d,['saludo','saludo']),/únicos/);
+});
