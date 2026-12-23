@@ -582,3 +582,21 @@ Run CI verificado: [51365962466](https://github.com/joshuaarmandorivasrios-glitc
 - [x] Añadir comprobación sintáctica del script en CI normal.
 - [ ] Ejecutar manualmente el workflow para verificar conectividad real; la prueba no se ha lanzado todavía.
 - [ ] Revisar límites y términos antes de añadir proveedores nuevos.
+
+
+### WB-4 — normalización de evidencias y discrepancias (2026-12-23)
+
+- [x] Crear `src/web/evidence-engine.js` para normalizar evidencia y conservar URL, proveedor, tipo de fuente, DOI y fechas.
+- [x] Rechazar URLs no HTTPS o con credenciales y normalizar URLs quitando fragmentos y parámetros de seguimiento.
+- [x] Agrupar URLs iguales y posibles duplicados cercanos usando coincidencia conservadora de título + fragmento, preservando todas las fuentes.
+- [x] Añadir comparación de afirmaciones explícitas por sujeto y predicado.
+- [x] Marcar valores discrepantes como `conflicting_evidence` sin elegir automáticamente cuál es verdadero.
+- [x] Diferenciar afirmación única, repetición y conflicto; la repetición no se considera corroboración independiente.
+- [x] Mantener el contenido externo como no confiable y desactivar cualquier entrenamiento o decisión automática de verdad.
+- [x] Exportar el módulo desde `src/web/index.js` e integrar `npm run test:evidence` en `npm test`.
+- [x] Añadir nueve pruebas unitarias y chequeos de sintaxis en CI.
+- [ ] Confirmar CI integral exitoso en el HEAD final de WB-4.
+- [ ] Diseñar y revisar manualmente un conjunto de afirmaciones extraídas de evidencia antes de automatizar extracción.
+- [ ] Conectar evidencia/citas al futuro compositor generativo; aún no está conectado a Alert 1 ni a la interfaz.
+
+**Límites:** no se extraen afirmaciones automáticamente de las páginas; las afirmaciones comparadas deben venir estructuradas de otro módulo. El agrupamiento por similitud es heurístico. Dos fuentes repetidas no prueban independencia ni verdad. No hay entrenamiento automático.
