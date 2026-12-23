@@ -595,3 +595,12 @@ Se añadió `npm run test:benchmarks` y el workflow de evaluación ejecutará la
 **Siguiente paso:** ejecutar la suite integrada y los dos bancos (50 válidos + 69 OOD), revisar la matriz completa y los falsos positivos, sin ajustar pesos ni promover modelos con estos resultados.
 
 - [x] Mantener precisión completa internamente al calcular macro-F1 y ECE; redondear únicamente los valores reportados para evitar acumular error de redondeo.
+
+
+### Primera ejecución local de pruebas de métricas — 2026-12-23
+
+- [x] Ejecutar las nueve pruebas de `tools/metricas_evaluacion.test.js` con Node.js.
+- [x] Detectar una expectativa incorrecta de macro-F1 (0.3334) frente al cálculo con precisión completa (0.3333).
+- [x] Corregir la expectativa y repetir la suite: **9/9 pruebas aprobadas**.
+
+**Alcance:** esta ejecución valida el módulo de métricas y sus nueve casos unitarios. No equivale a ejecutar `npm test` completo, porque la suite de integridad necesita los bancos del repositorio, ni demuestra que el entorno VM cargue correctamente el HTML original. El workflow de GitHub Actions y la evaluación real de 50 + 69 casos siguen pendientes.
