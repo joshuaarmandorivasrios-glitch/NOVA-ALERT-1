@@ -59,16 +59,7 @@ const oldMemoryHandler = "$('mem').onclick=()=>{if($('mem').textContent[3]!='¿'
 const newMemoryHandler = "$('mem').onclick=()=>{if($('mem').dataset.confirm!=='yes'){$('mem').dataset.confirm='yes';$('mem').textContent='¿Seguro? Toca otra vez';return}learned=[];store();$('mem').dataset.confirm='';list()};";
 if (!html.includes(oldMemoryHandler)) throw new Error("No se encontró el controlador de borrado de memoria esperado.");
 html = html.replace(oldMemoryHandler,newMemoryHandler);
-html = html.replace("</script>", "</script><script>
-document.addEventListener('click',e=>{const b=e.target.closest('[data-prompt]');if(b){document.getElementById('t').value=b.dataset.prompt;document.getElementById('b').click()}});
-for(const id of ['brandmark-side','brandmark-head']){const el=document.getElementById(id);if(el){el.addEventListener('click',()=>{el.classList.remove('spin');void el.offsetWidth;el.classList.add('spin')});el.addEventListener('animationend',()=>el.classList.remove('spin'))}}
-const pd=document.getElementById('profile-dialog'),sd=document.getElementById('settings-dialog'),pn=document.getElementById('profile-name');
-try{pn.value=localStorage.getItem('nova_profile_name')||''}catch(e){}
-document.getElementById('profile-open').onclick=()=>pd.showModal();
-document.getElementById('profile-form').onsubmit=e=>{e.preventDefault();try{localStorage.setItem('nova_profile_name',pn.value.trim().slice(0,32))}catch(e){}pd.close()};
-document.getElementById('settings-open').onclick=()=>sd.showModal();
-document.getElementById('settings-close').onclick=()=>sd.close();
-</script>");
+html = html.replace("</script>", "</script><script>document.addEventListener('click',e=>{const b=e.target.closest('[data-prompt]');if(b){document.getElementById('t').value=b.dataset.prompt;document.getElementById('b').click()}});for(const id of ['brandmark-side','brandmark-head']){const el=document.getElementById(id);if(el){el.addEventListener('click',()=>{el.classList.remove('spin');void el.offsetWidth;el.classList.add('spin')});el.addEventListener('animationend',()=>el.classList.remove('spin'))}}const pd=document.getElementById('profile-dialog'),sd=document.getElementById('settings-dialog'),pn=document.getElementById('profile-name');try{pn.value=localStorage.getItem('nova_profile_name')||''}catch(e){}document.getElementById('profile-open').onclick=()=>pd.showModal();document.getElementById('profile-form').onsubmit=e=>{e.preventDefault();try{localStorage.setItem('nova_profile_name',pn.value.trim().slice(0,32))}catch(e){}pd.close()};document.getElementById('settings-open').onclick=()=>sd.showModal();document.getElementById('settings-close').onclick=()=>sd.close();</script>");
 html = "<!doctype html><html lang=\"es\"><head><meta charset=\"utf-8\">" + html + "</html>";
 const inlineScripts = [];
 let scriptCursor = 0;
