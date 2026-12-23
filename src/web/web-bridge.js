@@ -1,6 +1,7 @@
 'use strict';
 
 const { extractReadableText } = require('./extract-html');
+const { normalizeEvidence, groupSimilarEvidence } = require('./evidence-engine');
 
 function createWebBridge({ searchProvider, sourceFetcher, mode = 'offline' } = {}) {
   if (!['offline', 'online'].includes(mode)) throw new TypeError('Modo no reconocido.');
@@ -12,26 +13,29 @@ function createWebBridge({ searchProvider, sourceFetcher, mode = 'offline' } = {
       return mode;
     },
     async search(query, options) {
-      if (mode !== 'online') return { status: 'offline', results: [], message: 'La búsqueda web está desactivada en modo offline.' };
+      if (mode !== 'online') return { status: 'offline', results: [], evidence: [], evidenceGroups: [], message: 'La búsqueda web está desactivada en modo offline.' };
       if (!searchProvider || typeof searchProvider.search !== 'function') {
-        return { status: 'unavailable', results: [], message: 'No hay proveedor de búsqueda configurado.' };
+        return { status: 'unavailable', results: [], evidence: [], evidenceGroups: [], message: 'No hay proveedor de búsqueda configurado.' };
       }
       const outcome = typeof searchProvider.searchDetailed === 'function'
         ? await searchProvider.searchDetailed(query, options)
         : { results: await searchProvider.search(query, options), errors: [] };
-      const results = outcome.results;
+      const results = outcome.results.map(item => ({
+        title: item.title,
+        url: item.url,
+        snippet: item.snippet,
+        publishedAt: item.publishedAt ?? null,
+        provider: item.provider,
+        sourceType: item.sourceType || 'web_page',
+        doi: item.doi ?? null
+      }));
+      const evidence = normalizeEvidence(results);
       return {
         status: results.length ? 'ok' : 'empty',
         errors: outcome.errors || [],
-        results: results.map(item => ({
-          title: item.title,
-          url: item.url,
-          snippet: item.snippet,
-          publishedAt: item.publishedAt ?? null,
-          provider: item.provider,
-          sourceType: item.sourceType || 'web_page',
-          doi: item.doi ?? null
-        }))
+        results,
+        evidence,
+        evidenceGroups: groupSimilarEvidence(evidence)
       };
     },
     async read(url, options) {
