@@ -143,3 +143,5 @@ Commits: pruebas `0554501`; script npm `fd95d4c`; workflow `398a3e0`.
 **Commits:** `131d6ce`, `52f82a5`, `1b2703a`, `73e5267`, `7c7dba1`, `d3035b3`.
 
 **Pendiente de ejecución:** aunque las pruebas están escritas y el workflow las invoca, aún no se dispone de una salida de Node/GitHub Actions que permita marcarlas como superadas. El workflow baseline tampoco tiene una nueva ejecución confirmada. No se han generado métricas nuevas del modelo en este bloque.
+
+- [x] Ajustar macro-F1 y ECE para acumular con valores sin redondear y redondear solo la salida visible (commit `2d8eb99`).
