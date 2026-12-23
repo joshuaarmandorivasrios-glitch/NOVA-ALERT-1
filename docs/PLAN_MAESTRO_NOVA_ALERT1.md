@@ -773,3 +773,19 @@ Este bloque **prevalece sobre las notas históricas anteriores que indicaban que
 - Alert 1 sigue siendo un clasificador de intenciones; no es todavía un modelo generativo autónomo.
 
 La evaluación de 50 casos es sintética y contiene un caso por intención, por lo que las métricas son un piloto diagnóstico, no una estimación representativa del rendimiento en conversaciones reales. No promover el baseline ni un candidato nuevo sin evaluación humana y pruebas independientes.
+
+
+---
+
+## Addendum de estado — evaluación reproducible del baseline (2026-12-23)
+
+**Corrección de notas anteriores:** el repositorio ahora es público y ambos workflows se ejecutaron correctamente en el commit `1481948710fc3e57c2fb6f257d83ca0d041908dc`.
+
+- Suite CI: **49 tests, 48 pass, 0 fail, 1 skip**. El test omitido requiere `MODEL_HTML`; no hubo fallos.
+- Integridad de datos: 1.000 frases sintéticas/50 intenciones, 50 casos held-out/50 intenciones, 69 casos OOD/10 categorías; cero colisiones exactas normalizadas.
+- Generalización: **30/50 (60.00 %)**, macro-F1 **0.5367**, ECE top-label exploratorio **0.0967**.
+- OOD: **2/69 (2.90 %)** con confianza ≥0.80; OOD-002 y OOD-024 se clasificaron como `ciencia` con 0.8516 y 0.8243.
+- Artefacto `alert1-baseline-evaluation`: dos informes JSON y CSV de revisión humana con 119 casos. La revisión sigue pendiente (`PENDING`).
+- Informe completo: `reports/alert1_baseline_evaluation_2026-12-23.md`.
+
+**Decisión técnica:** el baseline se conserva sin promoción ni modificación. La Fase 2 continúa abierta hasta completar revisión humana, análisis de errores y diseño/validación de abstención. El entrenamiento limpio de 500 épocas no se ha ejecutado. Los benchmarks son sintéticos y pequeños; 60 % en este piloto no equivale a rendimiento general en usuarios reales, y 2/69 no es una tasa general de alucinación. Alert 1 sigue siendo un clasificador de intenciones, no un modelo generativo autónomo.
