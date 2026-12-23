@@ -80,3 +80,22 @@ El módulo `src/web/evidence-engine.js` organiza metadatos recuperados sin prese
 Pruebas: `npm run test:evidence`; integradas en `npm test`.
 
 **Límites WB-4:** todavía no extrae afirmaciones automáticamente de páginas ni está conectado al generador de respuestas o a Alert 1. La comparación solo funciona con afirmaciones explícitas que otro módulo le entregue. Los grupos similares son heurísticos y deben revisarse; no representan verificación factual.
+
+
+## WB-5 — extracción estructurada de afirmaciones
+
+El módulo `src/web/claim-extractor.js` realiza una extracción conservadora mediante patrones superficiales en español. Puede reconocer algunas estructuras sujeto-predicado-valor y conservar:
+
+- Afirmaciones textuales frente a opiniones marcadas explícitamente («creo que», «me parece que», etc.).
+- Negaciones simples, sin eliminar ni invertir silenciosamente el contenido.
+- Atribución explícita («Según la OMS, ...»).
+- Algunas referencias temporales, sin validarlas como fechas ciertas.
+- URL de origen, método de extracción, fragmento original y necesidad de revisión.
+
+Las frases que no coinciden con los patrones se conservan en `unparsedSentences`; el extractor no intenta completar huecos por intuición. Limita cada entrada a 20.000 caracteres y 100 oraciones analizadas.
+
+La lectura del puente web (`web-bridge.read()`) ahora devuelve las afirmaciones extraídas junto con el texto original y las limitaciones del extractor. La API se exporta desde `src/web/index.js`.
+
+Pruebas: `npm run test:claims`; también integradas en `npm test`.
+
+**Límites:** esto no es comprensión semántica ni verificación factual. `assertion` solo indica que el texto parece formular una afirmación; no significa que sea verdadera. Los patrones pueden equivocarse, omitir contenido o perder matices. Todas las salidas requieren revisión humana y no alimentan automáticamente el entrenamiento.
