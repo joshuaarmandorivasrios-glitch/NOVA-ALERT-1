@@ -15,7 +15,7 @@ function cleanSnippet(value) {
     .slice(0, 700);
 }
 
-function createWikipediaSearchProvider({ fetchImpl = globalThis.fetch, endpoint = DEFAULT_ENDPOINT } = {}) {
+function createWikipediaSearchProvider({ fetchImpl = globalThis.fetch, endpoint = DEFAULT_ENDPOINT, userAgent = 'Nova-Alert1/0.1 (MediaWiki public search)' } = {}) {
   if (typeof fetchImpl !== 'function') throw new TypeError('Se necesita una función fetch.');
   const base = new URL(endpoint);
   if (base.protocol !== 'https:' || !['es.wikipedia.org', 'en.wikipedia.org'].includes(base.hostname)) {
@@ -42,7 +42,7 @@ function createWikipediaSearchProvider({ fetchImpl = globalThis.fetch, endpoint 
 
       const response = await fetchImpl(url, {
         method: 'GET',
-        headers: { accept: 'application/json' },
+        headers: { accept: 'application/json', 'user-agent': userAgent },
         redirect: 'error',
         signal
       });
