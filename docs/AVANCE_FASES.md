@@ -218,3 +218,11 @@ La aprobación 9/9 cubre el cargador y el contrato de inferencia del HTML origin
 - [ ] Ejecutar pruebas automatizadas del validador y suite integral.
 
 Los bancos siguen siendo sintéticos y requieren revisión humana; no se consideran validación de calidad semántica.
+
+
+### Último refuerzo del evaluador OOD — 2026-12-23
+
+- [x] Validación explícita de índice de intención por cada caso.
+- [x] Validación explícita de confianza finita dentro de [0, 1].
+- [x] Sin fallback a etiquetas desconocidas que puedan ocultar errores.
+- [ ] Ejecutar npm test y evaluación 50 + 69 en Actions.
