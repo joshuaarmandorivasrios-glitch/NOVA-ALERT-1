@@ -6,7 +6,8 @@
     "build": "node scripts/build.mjs",
     "test:benchmarks": "node --test tools/validar_benchmarks.test.js",
     "test:metrics": "node --test tools/metricas_evaluacion.test.js",
-    "test": "npm run test:datasets && npm run test:benchmarks && npm run test:metrics && npm run test:model-loader",
+    "test:review-export": "node --test tools/exportar_revision_benchmarks.test.js",
+    "test": "npm run test:datasets && npm run test:benchmarks && npm run test:metrics && npm run test:review-export && npm run test:model-loader",
     "test:model-loader": "node --test tools/cargar_modelo.test.js tools/cargar_modelo.integration.test.js",
     "test:datasets": "node --test tools/validar_datasets_evaluacion.test.js"
   }
