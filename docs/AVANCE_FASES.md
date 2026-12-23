@@ -736,3 +736,18 @@ Límites: valida estructura, IDs, URLs y coincidencias léxicas; no demuestra re
 - [ ] Confirmar entorno de ajuste LoRA/QLoRA disponible y sus cuotas antes de preparar un workflow.
 
 **Resultado:** shortlist documental; no se descargaron pesos, no se ejecutó inferencia, no se entrenó ni ajustó ningún modelo. La decisión de usar Qwen3-0.6B queda pendiente de pruebas en dispositivo y revisión de licencia/procedencia.
+
+
+### Decisión de ruta generativa desde cero — 2026-12-23
+
+- [x] Acordar que la línea generativa principal de Nova se construirá desde inicialización aleatoria, con tokenizer y pesos propios.
+- [x] Retirar Qwen3-0.6B como recomendación de adopción; los modelos externos quedan solo como referencias comparativas opcionales.
+- [x] Definir escalado experimental G0 (100K–1M), G1 (1–5M), G2 (5–10M), G3 (25–50M) y G4 (100M parámetros), condicionado a corpus, RAM y velocidad.
+- [x] Documentar que 100M parámetros equivalen aproximadamente a 400 MB de pesos FP32, pero el entrenamiento requiere memoria adicional sustancial.
+- [x] Separar el trabajo de Android (desarrollo y pruebas pequeñas), CI (validación y smoke tests) y futura computadora (escalado según hardware real).
+- [ ] Auditar corpus español con permisos compatibles y tamaño suficiente.
+- [ ] Medir recursos reales del teléfono y diseñar el primer experimento G0.
+- [ ] Implementar y probar tokenizer y Transformer diminuto desde cero.
+- [ ] No entrenar el modelo de mayor tamaño hasta que G0/G1 demuestren pipeline correcto y existan recursos medidos.
+
+**Estado:** decisión de dirección y documentación actualizadas; no se ha implementado ni entrenado aún el generador.

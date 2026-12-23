@@ -864,3 +864,14 @@ Se añadió `docs/ARQUITECTURA_GENERATIVA_ALERT1_G1.md` como especificación de 
 4. Aprobar una ruta antes de implementar el primer pipeline.
 
 **Estado:** especificación inicial registrada; decisión técnica final y validación experimental siguen pendientes.
+
+
+## Addendum — decisión de crear el generador de Nova desde cero (2026-12-23)
+
+Se establece como dirección oficial de la línea generativa principal el entrenamiento desde inicialización aleatoria, con arquitectura decoder-only Transformer, tokenizer propio y pesos propios. Los modelos externos previamente comparados (Qwen3 y SmolLM2) quedan únicamente como referencias comparativas opcionales: no serán bases, inicializaciones ni cerebros de producción de Nova.
+
+El escalado se organizará como experimentos progresivos: G0 de 100K–1M parámetros; G1 de 1–5M; G2 de 5–10M; G3 de 25–50M; G4 de 100M. Son metas condicionadas, no una promesa de que el teléfono pueda entrenarlas. 100M parámetros representan unos 400 MB de pesos FP32, pero el entrenamiento necesita memoria adicional para gradientes, optimizador, activaciones y runtime. La futura ThinkBook solo podrá evaluarse cuando se conozca el SKU, CPU, RAM, GPU/VRAM y refrigeración.
+
+El teléfono se utilizará para preparar corpus, desarrollar, probar y ejecutar entrenamientos diminutos. GitHub Actions servirá para CI y pruebas de humo, no como supuesto servicio gratuito de preentrenamiento LLM. La computadora futura puede ampliar el margen, pero no garantiza entrenamiento rápido ni calidad conversacional avanzada.
+
+**Próximo paso:** auditar corpus autorizado, medir recursos del Android y diseñar G0. No se ha creado ni entrenado todavía el generador. Alert 1 sigue siendo el clasificador heredado y el baseline se conserva.
