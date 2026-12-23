@@ -41,6 +41,7 @@ jobs:
       - name: Validar sintaxis y bancos de evaluación
         run: |
           node --check tools/validar_benchmarks.js
+          npm run test:benchmarks
           node --check tools/evaluar_ood.js
           node --check tools/evaluar_generalizacion.js
           node tools/validar_benchmarks.js
