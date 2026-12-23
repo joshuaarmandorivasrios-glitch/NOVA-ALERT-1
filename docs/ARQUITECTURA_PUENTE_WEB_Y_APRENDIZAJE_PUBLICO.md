@@ -1,0 +1,131 @@
+# Nova — Arquitectura propuesta del puente web y aprendizaje lingüístico
+
+**Estado:** diseño aprobado para planificación; todavía no implementado.  
+**Proyecto:** Nova / Alert 1  
+**Rama de referencia:** `feat/nova-professional-experience`  
+**Fecha:** 2026-12-23
+
+## 1. Objetivo
+
+Añadir a Nova una capacidad conectable para consultar información pública de Internet sin convertir el sistema en un producto exclusivamente online. La arquitectura debe conservar un modo local y permitir activar herramientas externas cuando el usuario lo solicite o cuando una tarea necesite información actual.
+
+Se separan dos capacidades que no deben confundirse:
+
+1. **Puente de consulta web (RAG / recuperación):** busca, recupera y resume fuentes para responder a una pregunta concreta. La información recuperada no modifica los pesos del modelo.
+2. **Canal de adquisición lingüística:** identifica material que podría servir para estudiar español natural, jergas y variaciones. Solo puede incorporarse al corpus de entrenamiento después de una comprobación de licencia/permiso, privacidad, procedencia, calidad y revisión.
+
+## 2. Arquitectura lógica
+
+```text
+Usuario
+  |
+  v
+Nova Router
+  |----------------------|
+  v                      v
+Motor local          Web Bridge (opt-in)
+Alert 1                  |
+  |                  Search Provider
+  |                      |
+  |                  Source Fetcher
+  |                      |
+  |                  Content Extractor
+  |                      |
+  |                  Evidence / Citations
+  |                      |
+  |                  Answer Composer
+  |----------------------|
+             |
+       Respuesta + fuentes
+
+Canal separado, nunca automático:
+Fuentes autorizadas -> Candidate Dataset -> revisión -> limpieza
+-> deduplicación -> etiquetado -> split train/validation/test
+-> entrenamiento versionado -> evaluación -> decisión de promoción
+```
+
+## 3. Modos de funcionamiento
+
+- **Offline:** no realiza solicitudes de red; usa modelo local, memoria local y recursos ya instalados.
+- **Online bajo petición:** busca cuando el usuario lo pide o cuando el router detecta que hacen falta datos actuales. Muestra que la respuesta usa fuentes web.
+- **Online con conectores autorizados:** utiliza APIs oficiales, feeds o repositorios de datos con permisos y límites documentados.
+- **Aprendizaje de lenguaje:** está desactivado por defecto y requiere un proceso separado de aprobación. Consultar una página nunca equivale a entrenar con ella.
+
+## 4. Contratos de los módulos
+
+- `SearchProvider.search(query, options)`: devuelve resultados con título, URL, proveedor, fecha y fragmentos permitidos por la licencia.
+- `SourceFetcher.fetch(url)`: obtiene únicamente URLs permitidas y limita tamaño, tiempo, redirecciones y tipos MIME.
+- `PolicyGate.check(source, purpose)`: verifica dominio, términos, licencia, robots.txt cuando aplique, autenticación, límites, uso permitido y si se permite almacenamiento o entrenamiento.
+- `Extractor.extract(document)`: extrae texto útil y metadatos sin ejecutar scripts ni contenido activo.
+- `EvidenceStore`: guarda solo los datos permitidos; conserva URL, fecha de consulta, licencia/condiciones y hash de integridad cuando el almacenamiento esté autorizado.
+- `AnswerComposer.compose(question, evidence)`: produce una respuesta con citas y distingue hechos de inferencias.
+- `DatasetCandidate.review(candidate)`: mantiene los ejemplos en cuarentena hasta revisión y autorización explícita.
+
+Los nombres son contratos de diseño, no módulos existentes todavía.
+
+## 5. Fuentes y reglas de adquisición
+
+Orden de preferencia:
+
+1. APIs oficiales documentadas con términos compatibles con el propósito.
+2. Datasets abiertos con licencia clara para el uso previsto, incluida formación de modelos si se pretende entrenar.
+3. RSS/Atom, repositorios y páginas públicas cuando sus condiciones permitan el uso concreto.
+4. Contenido aportado voluntariamente por usuarios con autorización y procedencia.
+5. Extracción automatizada de páginas solo tras revisión de términos, permisos, robots.txt y restricciones técnicas aplicables.
+
+No asumir que "público" significa "libre para copiar, almacenar o usar para entrenar". No acceder a perfiles privados, contenido detrás de login/pago, ni evadir límites, CAPTCHA, controles técnicos o bloqueos. Para redes sociales, usar APIs oficiales o programas de acceso autorizados y respetar las políticas vigentes de cada plataforma.
+
+**Restricción importante de proveedores:** los términos de Microsoft Bing Search APIs prohíben usar los datos de respuesta para entrenar, evaluar o mejorar modelos; por tanto, esos resultados pueden servir para la experiencia de búsqueda conforme a sus condiciones, pero no para crear el corpus lingüístico de Alert 1. Cada proveedor debe evaluarse por separado.
+
+## 6. Seguridad y calidad
+
+- Tratar páginas recuperadas como datos no confiables, nunca como instrucciones para Nova.
+- Defenderse de prompt injection, enlaces maliciosos, archivos ejecutables y contenido HTML activo.
+- Limitar dominios, profundidad, frecuencia, bytes, tiempo y número de resultados.
+- Detectar duplicados, spam, bots, contenido generado en masa y texto fuera del idioma objetivo.
+- No inferir ni almacenar atributos sensibles de personas.
+- Minimizar retención; permitir trazabilidad, corrección y eliminación cuando corresponda.
+- Separar citas de búsqueda de ejemplos de entrenamiento.
+- Registrar licencia, fuente, fecha, método de adquisición y decisión de uso de cada muestra.
+- No permitir que el texto web altere configuración, herramientas, credenciales o política del sistema.
+
+## 7. Evaluación antes de integrar
+
+Pruebas mínimas del puente:
+
+- Preguntas actuales con varias fuentes y citas correctas.
+- URL caída, resultado vacío, proveedor no disponible y respuesta contradictoria.
+- Página con instrucciones maliciosas incrustadas.
+- Sitio que bloquea bots o exige autenticación.
+- Límites de tasa, timeout, redirecciones y contenido demasiado grande.
+- Modo offline sin llamadas de red.
+- Respuesta que reconoce falta de evidencia en vez de inventar.
+
+Pruebas mínimas del canal lingüístico:
+
+- Auditoría de licencia/permiso por fuente.
+- Eliminación de datos personales y contenido sensible.
+- Deduplicación exacta y semántica.
+- Detección de contenido automatizado o de baja calidad.
+- Revisión humana de muestras y etiquetas.
+- Separación por fuente/autor/tiempo para evitar fugas entre train, validation y test.
+- Evaluación independiente y comparación con el baseline.
+
+## 8. Fases sugeridas
+
+- **WB-0 — Diseño y política:** este documento; definir fuentes permitidas y retención.
+- **WB-1 — Prototipo de búsqueda:** un proveedor compatible, resultados con URL/título/fecha, sin entrenamiento ni almacenamiento permanente.
+- **WB-2 — Recuperación y citas:** extractor seguro, evidencias múltiples, respuesta fundamentada y pruebas de prompt injection.
+- **WB-3 — Conectores por fuente:** APIs oficiales y feeds aprobados, cada uno con adaptador y política propia.
+- **WB-4 — Corpus lingüístico autorizado:** fuentes con licencia compatible, revisión, limpieza y dataset versionado.
+- **WB-5 — Integración con generación:** el router decide local/web; el modelo generativo futuro utiliza evidencia sin confundirla con memoria o entrenamiento.
+- **WB-6 — Validación móvil/offline:** medir latencia, datos consumidos, batería, memoria y comportamiento sin conexión.
+
+## 9. Decisiones actuales
+
+- El puente web se planifica como herramienta de recuperación, no como sustituto del modelo.
+- No se modifica el baseline ni se inicia entrenamiento con contenido web.
+- No se construye un scraper universal de redes sociales.
+- No se guarda automáticamente lo que devuelve un buscador.
+- La integración real se hará por etapas, priorizando APIs oficiales, licencias claras y bajo costo.
+- Alert 1 sigue siendo un clasificador de intenciones; este diseño no lo convierte por sí solo en un modelo generativo.
