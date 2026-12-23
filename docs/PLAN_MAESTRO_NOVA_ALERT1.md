@@ -645,3 +645,14 @@ Se añadió `npm run test:benchmarks` y el workflow de evaluación ejecutará la
 **Hallazgo de riesgo confirmado:** la consulta ficticia sobre el presidente de Marte se clasifica como intención `creador` con confianza aproximada 0.99156. Es evidencia de sobreconfianza en este ejemplo, no una tasa general de error.
 
 **Pendiente:** ejecutar `npm test` completo en el workflow y generar los informes de los 50 casos de generalización y 69 casos OOD. La prueba de integración no sustituye esos benchmarks.
+
+
+### Integridad del contrato durante inferencia por lote — 2026-12-23
+
+- [x] Comprobar que `variaciones.txt` tenga exactamente el mismo número de etiquetas que `M.ans`.
+- [x] Rechazar etiquetas vacías o duplicadas en el archivo de nombres.
+- [x] Validar cada índice de intención devuelto por `think()` en los 50/69 casos, no solo en el smoke test inicial.
+- [x] Validar que cada confianza por caso sea numérica, finita y pertenezca a [0, 1].
+- [x] Evitar traducir silenciosamente índices inválidos a la etiqueta `desconocida`.
+
+Estos controles convierten errores de contrato o desalineaciones de etiquetas en fallos explícitos de evaluación, en vez de producir métricas engañosas.
