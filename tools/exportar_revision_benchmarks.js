@@ -6,8 +6,14 @@ const { validateOODDataset, validateGeneralizationDataset } = require('./validar
 
 const COLUMNS = ['dataset', 'id', 'text', 'expected', 'category', 'review_status', 'corrected_label', 'review_notes'];
 
-function csvCell(value) {
+function safeSpreadsheetText(value) {
   const text = value === null || value === undefined ? '' : String(value);
+  // Prevent spreadsheet applications from interpreting untrusted cells as formulas.
+  return /^[\s]*[=+\-@\t\r]/.test(text) ? "'" + text : text;
+}
+
+function csvCell(value) {
+  const text = safeSpreadsheetText(value);
   return '"' + text.replace(/"/g, '""') + '"';
 }
 
