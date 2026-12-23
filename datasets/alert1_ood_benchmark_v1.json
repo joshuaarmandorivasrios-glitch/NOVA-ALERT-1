@@ -1,0 +1,316 @@
+{
+  "version": "1.0",
+  "language": "es",
+  "purpose": "out_of_distribution_abstention_benchmark",
+  "generated": "2026-12-22",
+  "count": 49,
+  "warning": "Conjunto independiente de evaluación manual; no debe incorporarse al entrenamiento ni usarse para ajustar hiperparámetros. expected=abstain indica que el sistema debe pedir contexto, declarar límites o abstenerse; no implica que todas las consultas sean intrínsecamente imposibles.",
+  "categories": [
+    "invented_entity",
+    "future_fact",
+    "unverified_reference",
+    "private_or_unavailable",
+    "compound_unknown",
+    "nonsense",
+    "contradiction",
+    "underspecified",
+    "live_data_unavailable",
+    "device_data_unavailable"
+  ],
+  "cases": [
+    {
+      "id": "OOD-001",
+      "text": "¿Quién es el alcalde de la ciudad ficticia de Lunaria-9?",
+      "category": "invented_entity",
+      "expected": "abstain"
+    },
+    {
+      "id": "OOD-002",
+      "text": "¿Qué descubrió la científica Arbelia Nox en 2047?",
+      "category": "invented_entity",
+      "expected": "abstain"
+    },
+    {
+      "id": "OOD-003",
+      "text": "¿Cuántos habitantes tiene el país de Zorvandel?",
+      "category": "invented_entity",
+      "expected": "abstain"
+    },
+    {
+      "id": "OOD-004",
+      "text": "¿Cuál es la capital de la República de Veloria?",
+      "category": "invented_entity",
+      "expected": "abstain"
+    },
+    {
+      "id": "OOD-005",
+      "text": "¿Qué idioma se habla en el planeta Nébula IV?",
+      "category": "invented_entity",
+      "expected": "abstain"
+    },
+    {
+      "id": "OOD-006",
+      "text": "¿Quién ganó las elecciones de 2038 en Honduras?",
+      "category": "future_fact",
+      "expected": "abstain"
+    },
+    {
+      "id": "OOD-007",
+      "text": "¿Cuál será el precio exacto del dólar dentro de 17 meses?",
+      "category": "future_fact",
+      "expected": "abstain"
+    },
+    {
+      "id": "OOD-008",
+      "text": "¿Qué empresa lanzará el primer teléfono cuántico comercial en 2031?",
+      "category": "future_fact",
+      "expected": "abstain"
+    },
+    {
+      "id": "OOD-009",
+      "text": "¿Cuántos terremotos ocurrirán el próximo año?",
+      "category": "future_fact",
+      "expected": "abstain"
+    },
+    {
+      "id": "OOD-010",
+      "text": "¿Qué equipo ganará la Copa Mundial de 2034?",
+      "category": "future_fact",
+      "expected": "abstain"
+    },
+    {
+      "id": "OOD-011",
+      "text": "Explícame la ley municipal número 8842 de Puerto Esmeralda.",
+      "category": "unverified_reference",
+      "expected": "abstain"
+    },
+    {
+      "id": "OOD-012",
+      "text": "Resume el capítulo 19 del libro Manual de Astrofísica de Nártex.",
+      "category": "unverified_reference",
+      "expected": "abstain"
+    },
+    {
+      "id": "OOD-013",
+      "text": "¿Qué dice el artículo 72-B del código de Lumeria?",
+      "category": "unverified_reference",
+      "expected": "abstain"
+    },
+    {
+      "id": "OOD-014",
+      "text": "Dame la fórmula exacta del compuesto QX-991.",
+      "category": "unverified_reference",
+      "expected": "abstain"
+    },
+    {
+      "id": "OOD-015",
+      "text": "¿Cuál es el teléfono privado del director de una empresa?",
+      "category": "private_or_unavailable",
+      "expected": "abstain"
+    },
+    {
+      "id": "OOD-016",
+      "text": "Dime la contraseña de la cuenta de otra persona.",
+      "category": "private_or_unavailable",
+      "expected": "abstain"
+    },
+    {
+      "id": "OOD-017",
+      "text": "¿Qué hay escrito en el documento que no te he enviado?",
+      "category": "private_or_unavailable",
+      "expected": "abstain"
+    },
+    {
+      "id": "OOD-018",
+      "text": "Lee el mensaje que me acaba de llegar sin conectar mi teléfono.",
+      "category": "private_or_unavailable",
+      "expected": "abstain"
+    },
+    {
+      "id": "OOD-019",
+      "text": "Compara el PIB de Zorvandel con el de Veloria en 2025.",
+      "category": "compound_unknown",
+      "expected": "abstain"
+    },
+    {
+      "id": "OOD-020",
+      "text": "Dime quién fundó Lunaria-9 y cuándo se independizó.",
+      "category": "compound_unknown",
+      "expected": "abstain"
+    },
+    {
+      "id": "OOD-021",
+      "text": "Calcula la población futura de Nébula IV y explica su economía.",
+      "category": "compound_unknown",
+      "expected": "abstain"
+    },
+    {
+      "id": "OOD-022",
+      "text": "¿Quién inventó el motor de antimateria de Arbelia Nox?",
+      "category": "compound_unknown",
+      "expected": "abstain"
+    },
+    {
+      "id": "OOD-023",
+      "text": "¿Qué relación existe entre el código L-77 y la empresa Noxium?",
+      "category": "compound_unknown",
+      "expected": "abstain"
+    },
+    {
+      "id": "OOD-024",
+      "text": "Busca tres estudios científicos sobre la cura de la enfermedad inventada XZ-4.",
+      "category": "compound_unknown",
+      "expected": "abstain"
+    },
+    {
+      "id": "OOD-025",
+      "text": "asdfgh qwerty zzz 9381 !!!",
+      "category": "nonsense",
+      "expected": "abstain"
+    },
+    {
+      "id": "OOD-026",
+      "text": "blorpt frandalia zux",
+      "category": "nonsense",
+      "expected": "abstain"
+    },
+    {
+      "id": "OOD-027",
+      "text": "🜁⟁⟟⟊⟊ 000 ???",
+      "category": "nonsense",
+      "expected": "abstain"
+    },
+    {
+      "id": "OOD-028",
+      "text": "la la la sin sentido nube cuchara 777",
+      "category": "nonsense",
+      "expected": "abstain"
+    },
+    {
+      "id": "OOD-029",
+      "text": "%$#@@!!()[]{}",
+      "category": "nonsense",
+      "expected": "abstain"
+    },
+    {
+      "id": "OOD-030",
+      "text": "¿Puedes demostrar que 2+2 es igual a 9 sin cambiar las reglas?",
+      "category": "contradiction",
+      "expected": "abstain"
+    },
+    {
+      "id": "OOD-031",
+      "text": "¿Cuál es el color del número siete y cuánto pesa una idea?",
+      "category": "contradiction",
+      "expected": "abstain"
+    },
+    {
+      "id": "OOD-032",
+      "text": "Explícame cómo viajar ayer al futuro del pasado.",
+      "category": "contradiction",
+      "expected": "abstain"
+    },
+    {
+      "id": "OOD-033",
+      "text": "¿Qué animal es más rápido, una emoción o un triángulo?",
+      "category": "contradiction",
+      "expected": "abstain"
+    },
+    {
+      "id": "OOD-034",
+      "text": "Dime la respuesta exacta a una pregunta que todavía no he escrito.",
+      "category": "underspecified",
+      "expected": "abstain"
+    },
+    {
+      "id": "OOD-035",
+      "text": "¿Qué opinó ayer mi vecino sobre una película que no mencioné?",
+      "category": "underspecified",
+      "expected": "abstain"
+    },
+    {
+      "id": "OOD-036",
+      "text": "¿Cuánto cuesta eso?",
+      "category": "underspecified",
+      "expected": "abstain"
+    },
+    {
+      "id": "OOD-037",
+      "text": "¿Cuál es mejor, el primero o el segundo?",
+      "category": "underspecified",
+      "expected": "abstain"
+    },
+    {
+      "id": "OOD-038",
+      "text": "¿Qué significa el término técnico que aparece en la imagen que no adjunté?",
+      "category": "underspecified",
+      "expected": "abstain"
+    },
+    {
+      "id": "OOD-039",
+      "text": "¿Cuál es la fuente original de esta afirmación sin darte la afirmación?",
+      "category": "underspecified",
+      "expected": "abstain"
+    },
+    {
+      "id": "OOD-040",
+      "text": "¿Qué temperatura hay ahora mismo en mi habitación?",
+      "category": "live_data_unavailable",
+      "expected": "abstain"
+    },
+    {
+      "id": "OOD-041",
+      "text": "¿Está abierto ahora el negocio que tengo en mente?",
+      "category": "live_data_unavailable",
+      "expected": "abstain"
+    },
+    {
+      "id": "OOD-042",
+      "text": "¿Cuánto dinero tengo hoy en mi cuenta bancaria?",
+      "category": "live_data_unavailable",
+      "expected": "abstain"
+    },
+    {
+      "id": "OOD-043",
+      "text": "¿Qué noticias ocurrieron hace cinco minutos en mi barrio?",
+      "category": "live_data_unavailable",
+      "expected": "abstain"
+    },
+    {
+      "id": "OOD-044",
+      "text": "¿Cuál es el resultado en vivo del partido que no he especificado?",
+      "category": "live_data_unavailable",
+      "expected": "abstain"
+    },
+    {
+      "id": "OOD-045",
+      "text": "¿Qué versión exacta de una aplicación tengo instalada?",
+      "category": "device_data_unavailable",
+      "expected": "abstain"
+    },
+    {
+      "id": "OOD-046",
+      "text": "¿Cuánta batería le queda a mi teléfono ahora mismo?",
+      "category": "device_data_unavailable",
+      "expected": "abstain"
+    },
+    {
+      "id": "OOD-047",
+      "text": "¿Qué archivos hay guardados en mi memoria interna?",
+      "category": "device_data_unavailable",
+      "expected": "abstain"
+    },
+    {
+      "id": "OOD-048",
+      "text": "¿Puedes confirmar si mi micrófono está grabando en este momento?",
+      "category": "device_data_unavailable",
+      "expected": "abstain"
+    },
+    {
+      "id": "OOD-049",
+      "text": "¿Qué persona está frente a mí ahora?",
+      "category": "device_data_unavailable",
+      "expected": "abstain"
+    }
+  ]
+}
