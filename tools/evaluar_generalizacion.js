@@ -3,16 +3,13 @@
 const fs=require('fs'),vm=require('vm');
 const {summarizeClassification}=require('./metricas_evaluacion');
 const {loadModel}=require('./cargar_modelo');
+const {validateGeneralizationDataset}=require('./validar_datasets_evaluacion');
 const page=process.argv[2]||'publicado.html';
 const data=process.argv[3]||'datasets/alert1_generalization_benchmark_v1.json';
 const html=fs.readFileSync(page,'utf8');
 const {sandbox,diagnostics:modelDiagnostics}=loadModel(html,page);
 const dataset=JSON.parse(fs.readFileSync(data,'utf8'));
-if(dataset.purpose!=='independent_valid_generalization_evaluation') throw new Error('El archivo no está marcado como benchmark de generalización.');
-if(!Array.isArray(dataset.cases)||!dataset.cases.length||dataset.count!==dataset.cases.length) throw new Error('Cantidad de casos inválida.');
-if(dataset.split!=='heldout_test'||!Array.isArray(dataset.intents)||new Set(dataset.intents).size!==dataset.intents.length) throw new Error('Metadatos de partición o intenciones inválidos.');
-if(dataset.cases.length!==dataset.intents.length) throw new Error('El piloto debe contener exactamente un caso por intención.');
-const intentCounts=new Map(dataset.intents.map(x=>[x,0]));
+validateGeneralizationDataset(dataset);
 const names=fs.readFileSync('variaciones.txt','utf8').trim().split(String.fromCharCode(10)).map(line=>line.split(':')[0]);
 if(names.length!==modelDiagnostics.intent_count||names.some(name=>!name.trim())||new Set(names).size!==names.length) throw new Error('variaciones.txt no coincide con el catálogo de intenciones del modelo.');
 const nameToIndex=new Map(names.map((name,index)=>[name,index]));
