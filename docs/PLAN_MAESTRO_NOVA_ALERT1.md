@@ -194,7 +194,10 @@ Medir si Alert 1 falla con seguridad excesiva cuando recibe preguntas que no ent
 - [x] Redactar el diseño multi-señal preliminar en `docs/PROTOCOLO_ABSTENCION_ALERT1.md` (diseño; aún no implementado ni validado).
 - [ ] Diseñar una política de abstención que combine señales verificables, no un umbral de confianza arbitrario.
 - [ ] Definir respuestas de recuperación: pedir contexto, explicar límites, solicitar fuente o reconocer que no sabe.
-- [!] Ejecutar el workflow de evaluación del baseline: GitHub Actions → **Evaluar Alert 1 (baseline independiente)** → **Run workflow**. El archivo ya está en `main` (commit `87fda1d1b79c013f34cbbbc9dbdc5987343ff643`); falta iniciar la ejecución. Aún no hay resultados de los bancos v1/v2.
+- [x] Iniciar la primera ejecución manual del workflow desde `feat/nova-professional-experience` (run #1, ID `51226561619`).
+- [!] La ejecución #1 terminó en `failure` y no generó artefactos. Los registros detallados no estuvieron disponibles mediante la conexión de GitHub, por lo que la causa exacta no está confirmada.
+- [x] Endurecer el workflow para localizar `publicado.html` y `variaciones.txt` aunque el ZIP contenga una carpeta interna, validar los bancos y usar una ruta absoluta al modelo.
+- [!] Repetir manualmente el workflow actualizado; aún no hay resultados de los bancos v1/v2.
 - [ ] Ejecutar el workflow de 500 épocas desde GitHub Actions.
 - [ ] Descargar y revisar el artefacto `alert1-clean-candidate`.
 - [ ] Comparar el candidato con el baseline en los mismos conjuntos reservados.
