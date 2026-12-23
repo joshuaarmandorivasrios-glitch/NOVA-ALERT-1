@@ -1,0 +1,500 @@
+# NOVA / ALERT 1 — PLAN MAESTRO DE TRABAJO
+
+> Documento central de planificación, seguimiento técnico y continuidad del proyecto.
+>
+> **Regla de continuidad:** antes de realizar cambios, leer este archivo y `docs/AVANCE_FASES.md`. Después de cada bloque de trabajo, actualizar ambos cuando cambie el estado, las métricas, las decisiones o el siguiente paso.
+
+- **Proyecto:** Nova
+- **Modelo:** Alert 1
+- **Repositorio:** `joshuaarmandorivasrios-glitch/NOVA-ALERT-1`
+- **Rama de desarrollo:** `feat/nova-professional-experience`
+- **Idioma prioritario:** español
+- **Objetivo final:** construir un asistente de IA propio, útil y progresivamente autónomo, que pueda comprender mensajes en lenguaje natural, mantener contexto, consultar conocimiento con fundamento y generar respuestas nuevas; con una ruta viable de ejecución local/offline en el hardware objetivo.
+- **Estado general:** desarrollo activo; todavía no es un asistente generativo autónomo.
+
+---
+
+## 1. Visión del proyecto
+
+Nova es el asistente y la experiencia de producto. Alert 1 es el nombre del modelo que estamos desarrollando. La meta no consiste solamente en añadir muchas frases a una lista de respuestas: queremos evolucionar desde el clasificador actual hacia un sistema de lenguaje que pueda interpretar preguntas nuevas, conservar el contexto de una conversación, reconocer cuándo no sabe algo y redactar respuestas originales.
+
+La evolución se hará por etapas verificables. No se cambiará el modelo estable por una versión experimental solo porque parezca más inteligente en unas pocas preguntas.
+
+### Resultado que buscamos
+
+- Comprender español natural, incluidas paráfrasis, errores comunes y mensajes de varias partes.
+- Distinguir entre intención, pregunta factual, instrucción, opinión, conversación y petición ambigua.
+- Mantener el contexto relevante de varios turnos sin confundir conversaciones.
+- Generar texto nuevo, no limitarse a seleccionar una respuesta prefabricada.
+- Reconocer incertidumbre y pedir aclaraciones cuando falte información.
+- Usar fuentes o herramientas cuando la respuesta requiera información externa o actual.
+- Separar memoria personal, conocimiento general, contexto temporal y contenido generado.
+- Funcionar sin conexión en el dispositivo objetivo cuando la arquitectura y el tamaño lo permitan.
+- Tener una interfaz estable, clara, accesible y coherente con la identidad visual de Nova.
+
+### Lo que NO se considerará prueba suficiente
+
+- Una confianza softmax alta no demuestra que la respuesta sea verdadera.
+- Una frase sintética no equivale a una conversación humana independiente.
+- Más parámetros o más épocas no garantizan mejor comprensión.
+- Un clasificador de intenciones no es un modelo generativo.
+- Un prototipo visual no demuestra que exista una función real detrás del botón.
+- Una demo online no demuestra funcionamiento offline.
+- Una métrica de entrenamiento no sustituye una evaluación reservada.
+
+---
+
+## 2. Estado real al iniciar este plan
+
+### Base técnica recibida
+
+El paquete original `Proyecto_Nova_v3.zip` incluye el entrenador `astro_train.py`, varias versiones HTML con modelos/pesos embebidos, datos de lenguaje y memoria, ejemplos, evaluaciones y conjuntos reservados.
+
+El modelo neuronal heredado es principalmente un **clasificador de intenciones**:
+
+- Entrada basada en palabras y trigramas de caracteres.
+- Vector de características de 2.048 dimensiones.
+- Capa oculta de 160 unidades con tanh.
+- Salida softmax sobre las clases de intención.
+- Aproximadamente 337.017 parámetros.
+- No posee una arquitectura autoregresiva para redactar lenguaje libre.
+
+### Hallazgo crítico
+
+Se detectó una fuga de datos en el entrenador original: ejemplos del conjunto de prueba podían volver a entrar al entrenamiento. Por tanto, los resultados históricos de ese conjunto no deben tratarse como una evaluación independiente limpia.
+
+### Baseline conservado
+
+El modelo publicado sigue siendo la referencia estable. El candidato local exploratorio de 200 épocas obtuvo:
+
+| Conjunto | Candidato 200 épocas | Baseline publicado |
+|---|---:|---:|
+| Validación | 30/57 (52,63 %) | 32/57 (56,14 %) |
+| Prueba reservada | 30/57 (52,63 %) | 34/57 (59,65 %) |
+
+El candidato de 200 épocas **no se promovió**.
+
+### Material ya incorporado a la rama de trabajo
+
+- Catálogo sintético inicial de 1.000 frases para 50 intenciones.
+- Entrenador limpio que filtra frases reservadas después de la ampliación.
+- Eliminación de una transformación de borrado aleatorio de letras que introducía ruido.
+- Calibración de temperatura usando validación.
+- Workflow manual de GitHub Actions para un candidato de 500 épocas.
+- Ajustes de interfaz, perfil local y configuración con sus límites explicados.
+- Identidad visual propia: nova estelar vectorial.
+- Registro de avance por fases.
+- Banco OOD independiente de 49 preguntas.
+- Evaluador inicial de riesgo de confianza alta en entradas OOD.
+
+**Importante:** el entrenamiento de 500 épocas aún no tiene una ejecución confirmada. No existe todavía un artefacto de ese candidato que podamos evaluar.
+
+---
+
+## 3. Reglas permanentes de trabajo
+
+1. **GitHub primero:** antes de editar, revisar el estado actual del repositorio, la rama y los archivos relacionados. No trabajar desde una copia vieja si el repositorio ya cambió.
+2. **Rama segura:** trabajar en `feat/nova-professional-experience`. No sobrescribir `main` ni mezclar cambios sin validación y aprobación.
+3. **Leer antes de actuar:** consultar este plan, el registro de fases y los archivos técnicos implicados antes de continuar una tarea.
+4. **Actualizar después:** registrar tareas completadas, pruebas, errores, métricas, decisiones y siguiente paso en este documento y en el registro breve.
+5. **Bloques de trabajo:** avanzar en grupos de tareas relacionados. Al terminar un bloque o una fase, ejecutar revisión de errores, regresiones y consistencia antes de abrir el siguiente.
+6. **No fingir ejecución:** diferenciar siempre entre código creado, código ejecutado, prueba superada, despliegue publicado y función validada en dispositivo.
+7. **No contaminar evaluaciones:** los conjuntos de validación, prueba y OOD no se incorporan al entrenamiento. La prueba final no se usa para elegir hiperparámetros.
+8. **No degradar silenciosamente:** cada candidato se compara con el baseline y debe superar las puertas de calidad antes de ser promovido.
+9. **Licencias y procedencia:** verificar licencia, uso comercial/no comercial, atribución y condiciones de los modelos y corpus antes de integrarlos.
+10. **Privacidad:** nunca subir claves, contraseñas, tokens, datos personales ni conversaciones privadas sin autorización.
+11. **Compatibilidad real:** medir memoria, tamaño, latencia, batería y estabilidad en el dispositivo objetivo; no asumir que un modelo pequeño funcionará bien solo por su número de parámetros.
+12. **Documentar límites:** toda capacidad que dependa de internet, permisos, servicios externos o hardware especial debe indicarse claramente.
+
+### Estados usados en este documento
+
+- [x] Completado y verificado.
+- [~] En curso o creado pero todavía sin validación completa.
+- [ ] Pendiente.
+- [!] Bloqueado por una acción externa, acceso, decisión o recurso.
+
+---
+
+# 4. Plan de ejecución por fases
+
+## FASE 0 — Gobierno del proyecto y reproducibilidad
+
+**Estado:** [x] Base documental creada; [~] mantenimiento continuo.
+
+### Objetivo
+Garantizar que el proyecto pueda retomarse sin perder contexto y que cada cambio sea rastreable.
+
+### Tareas
+- [x] Mantener una rama de desarrollo separada.
+- [x] Crear un registro de avance por fases.
+- [x] Crear este plan maestro.
+- [x] Registrar el modelo estable y los resultados del candidato rechazado.
+- [ ] Registrar de forma uniforme cada ejecución: commit, entorno, comando, duración, salida, métricas y artefactos.
+- [ ] Añadir un procedimiento reproducible para restaurar y evaluar el baseline.
+- [ ] Definir un identificador/versionado para cada candidato de modelo.
+- [ ] Añadir un historial de decisiones técnicas con fecha y motivo.
+
+### Criterio de cierre
+Otra sesión de trabajo puede identificar la rama, el baseline, el candidato activo, las pruebas pendientes y el siguiente paso leyendo únicamente los documentos del proyecto.
+
+---
+
+## FASE 1 — Auditoría, base limpia e identidad de Nova
+
+**Estado:** [x] Completada en el alcance registrado.
+
+### Objetivo
+Conservar una base estable, corregir problemas de evaluación y preparar el proyecto para evolucionar sin destruir el trabajo original.
+
+### Tareas completadas
+- [x] Inspeccionar el paquete original y distinguir sus variantes.
+- [x] Detectar la fuga de datos en el entrenador heredado.
+- [x] Crear el catálogo sintético inicial de 1.000 frases para 50 intenciones.
+- [x] Preparar entrenamiento limpio con exclusión posterior a la ampliación de frases reservadas.
+- [x] Retirar la eliminación aleatoria de letras como aumento de datos.
+- [x] Añadir calibración de temperatura basada en validación.
+- [x] Preparar workflow manual de 500 épocas.
+- [x] Mejorar la interfaz y la identidad visual de Nova.
+- [x] Aclarar que el perfil actual se guarda localmente y no es una cuenta cloud.
+- [x] Registrar que el candidato de 200 épocas no superó al baseline y no debe promoverse.
+
+### Criterio de cierre
+La base original queda conservada, el proceso limpio está preparado y existe una ruta reproducible para generar candidatos sin reemplazar automáticamente el modelo estable.
+
+---
+
+## FASE 2 — Robustez, evaluación independiente y abstención
+
+**Estado:** [~] En progreso.
+
+### Objetivo
+Medir si Alert 1 falla con seguridad excesiva cuando recibe preguntas que no entiende, datos inventados, preguntas incompletas o solicitudes que requieren información que no posee.
+
+### Tareas completadas
+- [x] Crear `datasets/alert1_ood_benchmark_v1.json` con 49 casos de evaluación.
+- [x] Separar el banco OOD del catálogo de entrenamiento.
+- [x] Crear `tools/evaluar_ood.js` para medir confianza y clasificaciones de entradas OOD.
+- [x] Registrar el caso de humo «¿Quién es el presidente de Marte?», que obtuvo aproximadamente 99,16 % de confianza en una prueba previa.
+- [x] Confirmar que la confianza alta no es un mecanismo suficiente para reconocer una pregunta inventada.
+
+### Tareas pendientes
+- [ ] Ejecutar el evaluador completo sobre las 49 preguntas en un entorno compatible.
+- [ ] Revisar las intenciones y confianzas de mayor riesgo.
+- [ ] Verificar que el evaluador lee correctamente las etiquetas de intención y las versiones del modelo.
+- [ ] Añadir casos OOD más difíciles: paráfrasis largas, negación, mezcla de idiomas, errores ortográficos, referencias ambiguas y mensajes de varios turnos.
+- [ ] Crear un conjunto separado de preguntas válidas nuevas para medir generalización; no mezclarlo con OOD.
+- [ ] Medir exactitud, macro-F1, matriz de confusión y resultados por categoría.
+- [ ] Medir calibración (por ejemplo, ECE/Brier si el tamaño de muestra lo permite) y no depender solo de softmax.
+- [ ] Diseñar una política de abstención que combine señales verificables, no un umbral de confianza arbitrario.
+- [ ] Definir respuestas de recuperación: pedir contexto, explicar límites, solicitar fuente o reconocer que no sabe.
+- [ ] Ejecutar el workflow de 500 épocas desde GitHub Actions.
+- [ ] Descargar y revisar el artefacto `alert1-clean-candidate`.
+- [ ] Comparar el candidato con el baseline en los mismos conjuntos reservados.
+- [ ] No promover el candidato si no mejora de forma consistente o si empeora seguridad, calibración o generalización.
+
+### Acción externa pendiente
+[!] Abrir GitHub Actions → **Entrenar Alert 1 (candidato limpio)** → **Run workflow**. El workflow es manual y aún no hay ejecución confirmada.
+
+### Criterios de cierre
+- Evaluación reproducible y sin fuga.
+- Resultados completos por clase y por categoría OOD.
+- Comportamiento de abstención medido en ejemplos desconocidos.
+- Candidato comparado con baseline.
+- Decisión de promoción documentada, incluso si se decide conservar el baseline.
+
+---
+
+## FASE 3 — Comprensión semántica y generalización
+
+**Estado:** [ ] Pendiente.
+
+### Objetivo
+Reducir la dependencia de coincidencias superficiales de palabras y mejorar la comprensión de frases equivalentes con vocabulario diferente.
+
+### Tareas
+- [ ] Investigar encoders compactos multilingües y modelos optimizados para español.
+- [ ] Verificar licencias, tamaño, arquitectura, tokenizer y disponibilidad de pesos.
+- [ ] Comparar embeddings semánticos con el vectorizador actual.
+- [ ] Crear pruebas de paráfrasis, sinónimos, orden de palabras, negación y mensajes con varias intenciones.
+- [ ] Medir recuperación semántica y clasificación sobre el mismo conjunto de evaluación.
+- [ ] Evaluar falsos positivos ante entidades inventadas y preguntas sin sentido.
+- [ ] Medir RAM, almacenamiento, latencia y consumo en Android.
+- [ ] Probar cuantización y formatos compactos si son compatibles.
+- [ ] Elegir la opción con mejor equilibrio entre calidad, licencia y recursos.
+- [ ] Integrar el encoder como componente reemplazable, manteniendo el baseline.
+- [ ] Documentar degradaciones y ruta de reversión.
+
+### Criterio de cierre
+La nueva representación mejora generalización en frases no vistas sin aumentar respuestas falsas seguras ni superar los recursos disponibles.
+
+---
+
+## FASE 4 — Conocimiento, recuperación y fuentes
+
+**Estado:** [ ] Pendiente.
+
+### Objetivo
+Permitir que Nova responda preguntas de conocimiento con apoyo recuperable y que diferencie lo que sabe, lo que recuerda y lo que necesita consultar.
+
+### Tareas
+- [ ] Definir la separación entre modelo, índice de conocimiento y memoria conversacional.
+- [ ] Diseñar un formato de documentos con fuente, fecha, licencia y metadatos.
+- [ ] Crear un pipeline de importación de documentos autorizados.
+- [ ] Evaluar búsqueda lexical frente a recuperación semántica.
+- [ ] Diseñar fragmentación y ranking de documentos.
+- [ ] Exigir referencias internas a fragmentos recuperados cuando la respuesta dependa de ellos.
+- [ ] Detectar ausencia de evidencia y abstenerse.
+- [ ] Gestionar contradicciones entre fuentes y fechas de publicación.
+- [ ] Crear pruebas de preguntas respondibles, no respondibles y con fuentes contradictorias.
+- [ ] Definir actualización del conocimiento sin reentrenar todo el modelo.
+- [ ] Probar funcionamiento offline con una base local pequeña.
+
+### Criterio de cierre
+Nova puede recuperar información de documentos disponibles, indicar de dónde la obtuvo y reconocer cuándo la base no contiene evidencia suficiente.
+
+---
+
+## FASE 5 — Arquitectura generativa de Alert 1
+
+**Estado:** [ ] Pendiente; requiere investigación y decisión técnica.
+
+### Objetivo
+Pasar de seleccionar una intención a generar respuestas nuevas token a token.
+
+### Tareas
+- [ ] Comparar arquitecturas generativas pequeñas adecuadas para español.
+- [ ] Estudiar modelos base abiertos y sus licencias reales.
+- [ ] Comparar entrenar desde cero frente a adaptar un modelo preentrenado.
+- [ ] Evaluar si el hardware disponible permite entrenamiento, ajuste o solamente inferencia.
+- [ ] Seleccionar tokenizer y documentar vocabulario, longitud de contexto y compatibilidad.
+- [ ] Identificar corpus de español con permisos claros de uso y redistribución.
+- [ ] Diseñar limpieza, deduplicación, filtrado de calidad y eliminación de datos personales.
+- [ ] Separar corpus de entrenamiento, validación y prueba.
+- [ ] Preparar un pipeline reproducible y guardar checkpoints.
+- [ ] Evaluar generación, coherencia, factualidad, repetición, toxicidad y obediencia a instrucciones.
+- [ ] Medir tamaño de modelo, RAM, latencia y consumo.
+- [ ] Probar cuantización y ejecución local.
+- [ ] Integrar el generador detrás de una interfaz que permita volver al sistema anterior.
+
+### Decisión técnica obligatoria
+No prometer entrenamiento desde cero ni autonomía completa antes de calcular datos, cómputo, almacenamiento y licencia. Si los recursos no alcanzan, evaluar adaptación de un modelo abierto compacto como ruta distinta y documentar sus dependencias.
+
+### Criterio de cierre
+Existe un generador que redacta respuestas nuevas, supera una batería de evaluación y funciona dentro de los límites de hardware declarados. No basta con cambiar la interfaz o añadir plantillas.
+
+---
+
+## FASE 6 — Conversación, contexto y memoria
+
+**Estado:** [ ] Pendiente.
+
+### Objetivo
+Mantener conversaciones coherentes de varios turnos sin confundir memoria persistente con el contexto temporal.
+
+### Tareas
+- [ ] Definir formato de mensajes y roles.
+- [ ] Crear gestión de contexto con límites explícitos.
+- [ ] Separar historial de conversación, resumen de contexto y memoria persistente.
+- [ ] Definir qué datos pueden guardarse y cómo se eliminan.
+- [ ] Crear mecanismos para corregir o actualizar recuerdos.
+- [ ] Evitar que recuerdos no verificados se conviertan en hechos.
+- [ ] Gestionar referencias como «eso», «lo anterior» y «la segunda opción».
+- [ ] Probar conversaciones largas, cambios de tema y recuperación de contexto.
+- [ ] Añadir controles visibles de privacidad y borrado.
+- [ ] Medir alucinaciones causadas por memoria irrelevante.
+
+### Criterio de cierre
+Nova mantiene contexto útil, distingue recuerdos de hechos y ofrece controles comprensibles sobre la información persistente.
+
+---
+
+## FASE 7 — Herramientas, acciones y seguridad
+
+**Estado:** [ ] Pendiente.
+
+### Objetivo
+Permitir que Nova use herramientas de forma controlada y que no afirme haber realizado acciones que no ejecutó.
+
+### Tareas
+- [ ] Definir un esquema de herramientas con entradas y salidas tipadas.
+- [ ] Validar argumentos antes de ejecutar acciones.
+- [ ] Solicitar confirmación para acciones sensibles o irreversibles.
+- [ ] Registrar resultado, error y estado real de cada acción.
+- [ ] Separar datos externos no confiables de instrucciones del sistema.
+- [ ] Definir permisos por herramienta y mínimo privilegio.
+- [ ] Añadir límites de tiempo, reintentos y cancelación.
+- [ ] Probar instrucciones maliciosas dentro de documentos recuperados.
+- [ ] Evitar filtración de claves, datos privados y contenido de otras sesiones.
+- [ ] Crear pruebas de seguridad y regresión.
+
+### Criterio de cierre
+Las acciones se ejecutan con permisos claros, validación y confirmación cuando corresponda; Nova informa el resultado real y no inventa ejecuciones.
+
+---
+
+## FASE 8 — Interfaz y experiencia completa de Nova
+
+**Estado:** [~] Base visual existente; experiencia final pendiente.
+
+### Objetivo
+Convertir el prototipo actual en una aplicación coherente con el sistema de IA que realmente exista.
+
+### Tareas
+- [x] Identidad visual propia de Nova.
+- [x] Interfaz de chat y controles básicos existentes.
+- [x] Perfil local y panel de ajustes con límites indicados.
+- [ ] Revisar accesibilidad, contraste, navegación y tamaños en móvil.
+- [ ] Mejorar estados de carga, error, cancelación y falta de conexión.
+- [ ] Mostrar fuentes cuando se use recuperación.
+- [ ] Mostrar incertidumbre sin porcentajes engañosos.
+- [ ] Diseñar controles para memoria, privacidad y contexto.
+- [ ] Diseñar descarga/gestión de modelos si el tamaño lo requiere.
+- [ ] Probar en varios tamaños de pantalla Android.
+- [ ] Verificar que cada control visual tenga una función real.
+- [ ] Preparar onboarding que explique límites y capacidades.
+
+### Criterio de cierre
+La interfaz representa fielmente las capacidades disponibles, funciona en móvil y no presenta prototipos como funciones terminadas.
+
+---
+
+## FASE 9 — Rendimiento, Android y modo offline
+
+**Estado:** [ ] Pendiente.
+
+### Objetivo
+Asegurar que la arquitectura seleccionada funcione en el hardware objetivo con estabilidad y sin depender de servicios externos cuando se declare modo offline.
+
+### Tareas
+- [ ] Definir dispositivos mínimos y recomendados.
+- [ ] Medir RAM pico, almacenamiento, latencia por token/respuesta y batería.
+- [ ] Evaluar formatos de inferencia compatibles con Android.
+- [ ] Evaluar cuantización y tamaño de contexto.
+- [ ] Diseñar descarga y verificación de modelos.
+- [ ] Implementar detección de falta de memoria y recuperación segura.
+- [ ] Probar sesiones largas y cierres inesperados.
+- [ ] Verificar funcionamiento sin internet.
+- [ ] Diferenciar claramente funciones offline y funciones que requieren red.
+- [ ] Preparar una matriz de compatibilidad.
+
+### Criterio de cierre
+Existe una prueba reproducible en dispositivo real con medidas de recursos, límites documentados y funcionamiento offline demostrado para las funciones declaradas.
+
+---
+
+## FASE 10 — Validación final, empaquetado y publicación
+
+**Estado:** [ ] Pendiente.
+
+### Objetivo
+Preparar una versión estable con documentación, pruebas y proceso de actualización.
+
+### Tareas
+- [ ] Ejecutar pruebas unitarias, integración, interfaz y regresión.
+- [ ] Ejecutar evaluación lingüística final y conjunto OOD.
+- [ ] Revisar licencias, atribuciones y avisos.
+- [ ] Revisar privacidad, almacenamiento y permisos.
+- [ ] Verificar instalación, actualización y recuperación.
+- [ ] Crear notas de versión y lista de cambios.
+- [ ] Crear un paquete reproducible.
+- [ ] Mantener un canal experimental separado del estable.
+- [ ] Etiquetar versión y conservar artefactos.
+- [ ] Documentar limitaciones conocidas y requisitos mínimos.
+
+### Criterio de cierre
+Una versión puede instalarse, probarse, actualizarse y revertirse; sus capacidades y limitaciones están documentadas y las evaluaciones están adjuntas.
+
+---
+
+# 5. Puertas de calidad para promover cambios
+
+Ninguna fase puede saltarse estas reglas cuando afecte al modelo:
+
+1. **Integridad de datos:** no debe existir solapamiento entre entrenamiento y conjuntos reservados después de cualquier aumento de datos.
+2. **Comparación justa:** baseline y candidato se prueban con exactamente las mismas particiones.
+3. **Más de una métrica:** revisar exactitud, macro-F1, matriz de confusión y errores por categoría.
+4. **Robustez:** revisar paráfrasis, frases nuevas, OOD y entradas incompletas.
+5. **Calibración:** medir si la confianza corresponde al rendimiento; no interpretar softmax como probabilidad factual.
+6. **No regresión:** no aceptar mejoras en una métrica si producen degradaciones graves en otras.
+7. **Rendimiento:** registrar tamaño, RAM y latencia en el hardware objetivo.
+8. **Revisión humana:** examinar errores representativos antes de promover.
+9. **Reversión:** mantener el baseline disponible.
+10. **Aprobación:** ninguna versión experimental reemplaza la estable sin revisión y aprobación explícita.
+
+No se fijan umbrales numéricos definitivos de promoción hasta tener un benchmark representativo y repetible. Los umbrales deberán quedar escritos antes de evaluar el candidato final, para evitar mover la meta después de ver resultados.
+
+---
+
+# 6. Registro de decisiones técnicas
+
+| Decisión | Estado | Motivo |
+|---|---|---|
+| Mantener `main` intacta durante el desarrollo | Activa | Proteger la versión de referencia |
+| Mantener el baseline publicado | Activa | El candidato de 200 épocas fue inferior |
+| No usar EXAMEN58 como benchmark limpio | Activa | Hubo fuga histórica de ejemplos |
+| Mantener el catálogo de 1.000 frases como sintético | Activa | No representa conversaciones humanas independientes |
+| No usar softmax como detector único de OOD | Activa | Preguntas inventadas pueden tener confianza muy alta |
+| Mantener perfil como local hasta crear backend real | Activa | No existe cuenta cloud en la implementación actual |
+| Investigar un generador separado del clasificador | Pendiente | Es necesario para producir respuestas libres |
+
+---
+
+# 7. Registro de bloques de trabajo
+
+Añadir una entrada al finalizar cada bloque significativo:
+
+| Fecha | Fase | Trabajo realizado | Verificación | Commit / evidencia |
+|---|---|---|---|---|
+| 2026-12-22 | 1 | Auditoría, entrenamiento limpio, UI y catálogo inicial | Candidato 200 épocas no promovido; baseline conservado | Historial de la rama |
+| 2026-12-22 | 2 | Banco OOD de 49 casos y evaluador inicial | Prueba de humo detectó confianza alta ante una entidad inventada | Commits OOD en la rama |
+| 2026-12-22 | 0 | Creación del plan maestro | Archivo creado y enlazado desde el registro de fases | Pendiente de completar tras commit |
+
+---
+
+# 8. Próximo bloque de trabajo — orden exacto
+
+1. Revisar el estado de la rama y leer este plan.
+2. Revisar y corregir el evaluador OOD con una ejecución real; confirmar que el script carga el HTML y obtiene las etiquetas correctas.
+3. Ejecutar las 49 consultas y guardar un informe JSON/Markdown reproducible.
+4. Analizar errores y definir una primera política de abstención basada en evidencia y señales múltiples.
+5. Ejecutar el workflow manual de 500 épocas en GitHub Actions.
+6. Descargar el artefacto, comparar con baseline y decidir si se conserva o descarta.
+7. Actualizar el plan y el registro con métricas y decisión.
+8. Solo entonces iniciar la evaluación semántica de la Fase 3.
+
+**Dependencia del usuario:** el workflow de GitHub Actions requiere que alguien pulse manualmente **Run workflow**; no se debe marcar como ejecutado hasta que exista un run y su artefacto.
+
+---
+
+# 9. Protocolo para retomar Nova en una conversación nueva
+
+Al retomar el proyecto:
+
+1. Buscar el repositorio `joshuaarmandorivasrios-glitch/NOVA-ALERT-1`.
+2. Consultar la rama `feat/nova-professional-experience` y su último commit.
+3. Leer `docs/PLAN_MAESTRO_NOVA_ALERT1.md`.
+4. Leer `docs/AVANCE_FASES.md`.
+5. Revisar los archivos de la fase activa y los cambios recientes de GitHub.
+6. Verificar si existen workflows, artefactos o resultados nuevos.
+7. Continuar desde el primer elemento pendiente que no esté bloqueado.
+8. Al terminar el bloque, actualizar este plan, el registro breve y los commits.
+
+No pedir al usuario que repita información que ya esté documentada. No asumir que una tarea se ejecutó solo porque está descrita en el plan.
+
+---
+
+## 10. Estado resumido actual
+
+- **Fase 0:** [~] Documentación central creada; mantenimiento continuo.
+- **Fase 1:** [x] Base y auditoría completadas.
+- **Fase 2:** [~] Evaluación OOD creada; ejecución completa y entrenamiento 500 épocas pendientes.
+- **Fase 3:** [ ] Comprensión semántica pendiente.
+- **Fase 4:** [ ] Recuperación de conocimiento pendiente.
+- **Fase 5:** [ ] Generación autónoma pendiente.
+- **Fase 6:** [ ] Contexto y memoria avanzada pendientes.
+- **Fase 7:** [ ] Herramientas y seguridad pendientes.
+- **Fase 8:** [~] Interfaz base; experiencia final pendiente.
+- **Fase 9:** [ ] Android/offline pendiente.
+- **Fase 10:** [ ] Validación y publicación pendientes.
+
+> **Principio final:** avanzar rápido no significa marcar tareas sin probar. Cada fase debe dejar código, evidencia, resultados y una ruta clara para continuar. Nova se construye con mejoras verificables, no con porcentajes inventados.
