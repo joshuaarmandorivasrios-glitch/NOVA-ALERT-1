@@ -14,6 +14,7 @@ if(dataset.split!=='heldout_test'||!Array.isArray(dataset.intents)||new Set(data
 if(dataset.cases.length!==dataset.intents.length) throw new Error('El piloto debe contener exactamente un caso por intención.');
 const intentCounts=new Map(dataset.intents.map(x=>[x,0]));
 const names=fs.readFileSync('variaciones.txt','utf8').trim().split(String.fromCharCode(10)).map(line=>line.split(':')[0]);
+if(names.length!==modelDiagnostics.intent_count||names.some(name=>!name.trim())||new Set(names).size!==names.length) throw new Error('variaciones.txt no coincide con el catálogo de intenciones del modelo.');
 const nameToIndex=new Map(names.map((name,index)=>[name,index]));
 const ids=new Set(),texts=new Set();
 for(const item of dataset.cases){
@@ -34,7 +35,9 @@ const result=vm.runInContext(`(function(tests){
  const expand=s=>s.split(/\\s+/).map(w=>{const k=w.toLowerCase();return Object.hasOwn(M.lang.abr,k)?M.lang.abr[k]:w}).join(' ');
  return tests.map(t=>{
   const [intent,confidence]=think(expand(t.text));
-  return {id:t.id,text:t.text,expected_intent:t.expected_intent,predicted_intent:__names[intent]||'desconocida',confidence:Number(confidence.toFixed(6))};
+  if(!Number.isInteger(intent)||intent<0||intent>=__names.length) throw new Error('Índice de intención inválido en '+t.id+'.');
+  if(typeof confidence!=='number'||!Number.isFinite(confidence)||confidence<0||confidence>1) throw new Error('Confianza inválida en '+t.id+'.');
+  return {id:t.id,text:t.text,expected_intent:t.expected_intent,predicted_intent:__names[intent],confidence:Number(confidence.toFixed(6))};
  });
 })(__tests)`,sandbox,{timeout:30000});
 const metrics=summarizeClassification(result,dataset.intents);
