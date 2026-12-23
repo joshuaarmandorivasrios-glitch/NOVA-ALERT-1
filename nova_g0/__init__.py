@@ -2,7 +2,7 @@
 
 from .attention import causal_attention, causal_mask, stable_softmax
 from .byte_tokenizer import ByteTokenizer
-from .loss import next_token_cross_entropy
+from .loss import next_token_cross_entropy, next_token_cross_entropy_with_gradient
 from .model import TransformerConfig, TransformerG0
 
 __all__ = [
@@ -12,5 +12,6 @@ __all__ = [
     "causal_attention",
     "causal_mask",
     "next_token_cross_entropy",
+    "next_token_cross_entropy_with_gradient",
     "stable_softmax",
 ]
