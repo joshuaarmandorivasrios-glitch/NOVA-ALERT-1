@@ -40,8 +40,10 @@ jobs:
           echo "Etiquetas disponibles junto al modelo: $MODEL_DIR/variaciones.txt"
       - name: Validar sintaxis y bancos de evaluación
         run: |
+          node --check tools/validar_benchmarks.js
           node --check tools/evaluar_ood.js
           node --check tools/evaluar_generalizacion.js
+          node tools/validar_benchmarks.js
           node -e "for (const f of ['datasets/alert1_generalization_benchmark_v1.json','datasets/alert1_ood_benchmark_v2.json']) { const d=require('./'+f); if (!Array.isArray(d.cases) || !d.cases.length) throw new Error('Banco vacío: '+f); console.log(f+': '+d.cases.length+' casos'); }"
       - name: Evaluar generalización válida (50 casos)
         shell: bash
