@@ -190,6 +190,7 @@ Medir si Alert 1 falla con seguridad excesiva cuando recibe preguntas que no ent
 - [x] Crear un conjunto separado de preguntas válidas nuevas para medir generalización; no mezclarlo con OOD (50 casos piloto, una por intención).
 - [x] Registrar proporción de alertas de confianza alta por categoría (2/49; 4.08 % sobre el umbral exploratorio 0.80). La matriz de confusión de intenciones requiere un conjunto con etiquetas objetivo y se mantiene pendiente.
 - [~] Preparar medición ECE top-label exploratoria en el evaluador de generalización; falta ejecutar y valorar su estabilidad. Brier multiclase requiere el vector completo de probabilidades y queda pendiente.
+- [x] Redactar el diseño multi-señal preliminar en `docs/PROTOCOLO_ABSTENCION_ALERT1.md` (diseño; aún no implementado ni validado).
 - [ ] Diseñar una política de abstención que combine señales verificables, no un umbral de confianza arbitrario.
 - [ ] Definir respuestas de recuperación: pedir contexto, explicar límites, solicitar fuente o reconocer que no sabe.
 - [!] Ejecutar el workflow de evaluación del baseline: GitHub Actions → **Evaluar Alert 1 (baseline independiente)** → **Run workflow**. El workflow es manual y aún no hay resultados de los bancos v1/v2.
