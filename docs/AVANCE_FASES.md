@@ -182,3 +182,18 @@ La aprobación 9/9 solo cubre el módulo de métricas. No se marca la Fase 2 com
 - [ ] Probar el HTML original y obtener artefactos de 50 casos válidos + 69 OOD.
 
 El 4/4 corresponde únicamente a los fixtures del cargador; no certifica la evaluación integral de Alert 1.
+
+
+### Bootstrap real de Alert 1 y smoke test — 2026-12-23
+
+- [x] HTML original del ZIP cargado en sandbox Node.
+- [x] Contrato validado: 57 salidas de intención y 40 abreviaturas.
+- [x] Cinco consultas de humo verificadas: saludo, estado, identidad, texto sin sentido y pregunta ficticia.
+- [x] Extractor + sandbox + contrato centralizados en `tools/cargar_modelo.js`.
+- [x] Ambos evaluadores utilizan `loadModel()`.
+- [x] Añadida prueba de integración condicionada por `MODEL_HTML`, ejecutada tras extraer el ZIP en Actions.
+- [x] Suite del cargador + integración real: **9 tests, 9 pass, 0 fail**.
+- [ ] Ejecutar `npm test` completo en GitHub Actions.
+- [ ] Obtener y auditar resultados de generalización (50) y OOD (69).
+
+La aprobación 9/9 cubre el cargador y el contrato de inferencia del HTML original; no valida todavía la precisión de las respuestas ni la abstención.
