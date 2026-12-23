@@ -118,3 +118,14 @@ Commits: workflow `52506d1`; protocolo `312dbbf`.
 - [ ] Revisar manualmente calidad semántica y etiquetas: una colisión exacta cero no descarta paráfrasis parecidas ni garantiza que la intención objetivo sea correcta.
 
 Commit de auditoría: `60af668`; integración al workflow: `3d09fac`.
+
+### Pruebas negativas del auditor — 2026-12-23
+
+- [x] Añadir seis pruebas automatizadas con Node.js nativo.
+- [x] Cubrir aceptación de bancos oficiales, conteo incorrecto, colisión normalizada, intención inválida, expectativa OOD inválida e ID duplicado.
+- [x] Añadir el comando `npm run test:benchmarks`.
+- [x] Integrar la suite al workflow antes de la evaluación del modelo.
+- [~] Ejecutar la suite y confirmar salida real en Node/GitHub Actions; aún pendiente.
+
+Commits: pruebas `0554501`; script npm `fd95d4c`; workflow `398a3e0`.
+
