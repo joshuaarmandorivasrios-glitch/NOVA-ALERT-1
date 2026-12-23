@@ -36,6 +36,7 @@ jobs:
           node --check src/web/extract-html.js
           node --check src/web/web-bridge.js
           node --check src/web/index.js
+          node --check src/web/corpus-curator.js
           node --check tools/cargar_modelo.js
           node --check tools/evaluar_ood.js
           node --check tools/evaluar_generalizacion.js
