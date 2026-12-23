@@ -791,3 +791,20 @@ Límites: valida estructura, IDs, URLs y coincidencias léxicas; no demuestra re
 - [ ] Implementar proyecciones entrenables, bloque Transformer completo, retropropagación y checkpoint.
 
 **Límite:** la atención causal es una primitiva NumPy, no un Transformer completo. No hay aún entrenamiento generativo ni evidencia de capacidad conversacional. Alert 1 permanece separado y sin modificaciones.
+
+
+### G0 — primer forward del Transformer propio (2026-12-23)
+
+- [x] Revisar la rama y los módulos existentes antes de añadir el bloque.
+- [x] Implementar `nova_g0/model.py`: embeddings de token/posición, LayerNorm, Q/K/V, atención causal multi-cabeza, residuales, GELU, FFN y logits.
+- [x] Inicializar todos los pesos aleatoriamente y permitir reproducibilidad por semilla.
+- [x] Calcular el conteo desde los arrays reales: **108.288 parámetros** en la configuración por defecto (2 capas, 4 cabezas, d_model 64, FFN 128, contexto 128, vocabulario 256).
+- [x] Añadir pruebas de dimensiones, finitud, reproducibilidad, causalidad completa, entradas inválidas y logits del siguiente token.
+- [ ] Ejecutar las nuevas pruebas en Termux y confirmar el resultado.
+- [ ] Revisar el workflow de GitHub Actions tras el commit.
+- [ ] Implementar pérdida next-token, backward, gradientes y optimizador; no entrenar antes de validarlos.
+- [ ] Implementar checkpoint y generación autoregresiva después de la validación del entrenamiento.
+
+**Límite:** el modelo ya tiene una pasada forward funcional en código, pero aún no tiene retropropagación ni entrenamiento. Los logits iniciales proceden de pesos aleatorios y no contienen conocimiento lingüístico. Alert 1 sigue independiente e intacto.
+
+**Corrección de estado anterior:** las pruebas de tokenizador y atención causal sí fueron ejecutadas por el usuario en Termux y pasaron (6/6 y 7/7, respectivamente). Las casillas históricas pendientes de confirmación local quedan superadas por ese resultado y por el nuevo bloque de pruebas combinado de 13/13.
