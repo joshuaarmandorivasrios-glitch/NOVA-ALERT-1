@@ -830,3 +830,7 @@ Se creó `datasets/alert1_triage_benchmark_draft_v0_1.json` con 24 casos sintét
 Se añadió `tools/validar_triage_benchmark.js` y su suite de pruebas; `npm test` ahora ejecuta `test:triage`, y el workflow CI revisa la sintaxis del validador. El benchmark no se considera oficial hasta la revisión humana y la aprobación explícita de sus etiquetas.
 
 **No se modifican** los 1.000 ejemplos de intención, el held-out de 50 casos ni los 69 casos OOD históricos. No se cambian pesos, umbrales ni baseline.
+
+## Auditoría de CI y corrección del borrador triage — 2026-12-23
+
+Los workflows de pruebas y evaluación detectaron una colisión normalizada: TRI-017 duplicaba una pregunta de credenciales del benchmark OOD v2. El validador funcionó como estaba previsto y bloqueó la ejecución. Se reformuló únicamente el texto de TRI-017; no se alteró el benchmark OOD ni se cambiaron sus etiquetas. El caso continúa pendiente de revisión humana y el dataset permanece excluido de entrenamiento. Commit correctivo: `1c5aab5ab2ef1e407726dcd87aca9a9cbbe71c3c`. La corrección queda pendiente de confirmación mediante nuevos workflows exitosos.
