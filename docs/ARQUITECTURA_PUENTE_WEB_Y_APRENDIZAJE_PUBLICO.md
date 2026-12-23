@@ -129,3 +129,19 @@ Pruebas mínimas del canal lingüístico:
 - No se guarda automáticamente lo que devuelve un buscador.
 - La integración real se hará por etapas, priorizando APIs oficiales, licencias claras y bajo costo.
 - Alert 1 sigue siendo un clasificador de intenciones; este diseño no lo convierte por sí solo en un modelo generativo.
+
+
+## Addendum técnico — prototipo WB-1 (2026-12-23)
+
+Se añadieron módulos CommonJS sin dependencias externas:
+
+- `src/web/search-provider.js`: adaptador de búsqueda MediaWiki/Wikipedia en español, con resultados normalizados.
+- `src/web/source-fetcher.js`: lector HTTPS con allowlist exacta de hosts, sin credenciales, puertos personalizados ni redirecciones, con timeout, MIME y tamaño máximo.
+- `src/web/extract-html.js`: extracción textual mínima sin ejecutar scripts ni HTML activo.
+- `src/web/web-bridge.js`: fachada offline-first que devuelve metadatos de fuente y etiqueta la evidencia como no confiable.
+- `src/web/index.js`: punto de entrada y constructor de la configuración inicial.
+- `tools/web-bridge.test.js`: pruebas con fetch simulado, sin depender de Internet durante CI.
+
+Se añadió `npm run test:web` a `npm test` y chequeo sintáctico de módulos al workflow.
+
+**Limitaciones:** el primer proveedor es Wikipedia, no búsqueda universal. El acceso a otras páginas requiere añadir hosts autorizados y evaluar permisos/condiciones. La red no se ha probado todavía en ejecución real; las pruebas actuales son unitarias simuladas. El puente no está conectado aún al modelo de Alert 1 y no entrena ni persiste datos.
