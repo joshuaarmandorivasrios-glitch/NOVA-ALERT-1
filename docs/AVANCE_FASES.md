@@ -691,3 +691,19 @@ Límites: valida estructura, IDs, URLs y coincidencias léxicas; no demuestra re
 - [ ] Aprobar la ruta y sus criterios antes de implementar el pipeline.
 
 **Resultado:** diseño documental inicial; no se modificaron pesos, baseline, datasets ni el puente web. No se entrenó un generador y no se afirma que Nova ya genere lenguaje libre.
+
+
+---
+
+### G-1 — inventario preliminar de corpus en español (2026-12-23)
+
+- [x] Investigar fichas oficiales y condiciones publicadas de CORMA, Common Voice Spontaneous Spanish, Tatoeba, Wikipedia, esCorpius y COR92.
+- [x] Identificar CORMA como candidato de conversación coloquial para revisión, no como corpus aprobado.
+- [x] Detectar restricciones que impiden o condicionan el uso de varios recursos (CC BY-SA, atribución por frase, CC BY-NC-ND, prohibición de identificación/re-alojamiento).
+- [x] Registrar que la allowlist del curador actual solo acepta CC0-1.0, CC-BY-4.0, CC-BY-SA-4.0 y dominio público.
+- [x] Crear `docs/G1_INVENTARIO_CORPUS_ES.md`.
+- [ ] Revisar documentación de privacidad/consentimiento y condiciones específicas de CORMA para entrenamiento.
+- [ ] Buscar recursos con español centroamericano/hondureño y permisos compatibles.
+- [ ] No descargar ni incorporar corpus hasta superar las revisiones de procedencia y licencia.
+
+**Resultado:** investigación documental; no se descargó ni entrenó ningún dataset. La compatibilidad jurídica y técnica sigue pendiente de verificación.
