@@ -575,3 +575,21 @@ Se añadió `npm run test:benchmarks` y el workflow de evaluación ejecutará la
 
 **Estado:** pruebas escritas e integradas; todavía no ejecutadas en un entorno Node ni en GitHub Actions en esta sesión. No marcar como superadas hasta ver la salida real.
 
+
+
+### Auditoría de métricas de evaluación — 2026-12-23
+
+- [x] Extraer cálculos puros a `tools/metricas_evaluacion.js`, separados de la ejecución del modelo.
+- [x] Corregir la matriz de confusión para conservar etiquetas predichas no declaradas y que la suma de celdas coincida con el total evaluado.
+- [x] Definir macro-F1 sobre las etiquetas esperadas del benchmark; las etiquetas predichas desconocidas siguen contabilizándose como errores/falsos negativos.
+- [x] Proteger divisiones por cero en precisión, recall, F1, ECE y tasas OOD.
+- [x] Validar confianza finita en el intervalo [0, 1] y umbral OOD válido.
+- [x] Mantener categorías declaradas sin casos en el informe con conteo y promedio cero.
+- [x] Añadir nueve pruebas unitarias de métricas y comandos `npm test`; integrar la suite completa en el workflow manual.
+- [x] Refactorizar ambos evaluadores para utilizar las funciones auditadas.
+
+**Estado de verificación:** código y pruebas publicados en la rama de desarrollo. No se declara que las pruebas hayan pasado ni que el workflow haya sido ejecutado; falta una ejecución real de `npm test`/GitHub Actions y revisar los artefactos del baseline. La ECE sigue siendo exploratoria, no una política de calibración aprobada.
+
+**Commits principales:** helpers `131d6ce`; pruebas `52f82a5`; generalización `1b2703a`; OOD `73e5267`; npm `7c7dba1`; workflow `d3035b3`.
+
+**Siguiente paso:** ejecutar la suite integrada y los dos bancos (50 válidos + 69 OOD), revisar la matriz completa y los falsos positivos, sin ajustar pesos ni promover modelos con estos resultados.
