@@ -103,7 +103,41 @@ def layer_norm_backward(
     )
 
 
+def gelu_forward(
+    inputs: np.ndarray,
+) -> tuple[np.ndarray, tuple[np.ndarray, np.ndarray]]:
+    """GELU aproximada con tanh, igual a la usada en el Transformer G0."""
+    x = _finite_array(inputs, "inputs")
+    coefficient = np.sqrt(np.float32(2.0 / np.pi))
+    inner = coefficient * (x + np.float32(0.044715) * x**3)
+    tanh_inner = np.tanh(inner)
+    output = np.float32(0.5) * x * (np.float32(1.0) + tanh_inner)
+    return output.astype(np.float32), (x, tanh_inner)
+
+
+def gelu_backward(
+    output_gradient: np.ndarray,
+    cache: tuple[np.ndarray, np.ndarray],
+) -> np.ndarray:
+    """Deriva la aproximación tanh de GELU respecto a sus entradas."""
+    x, tanh_inner = cache
+    grad = _finite_array(output_gradient, "output_gradient")
+    if grad.shape != x.shape:
+        raise ValueError("output_gradient debe coincidir con la forma de inputs")
+    coefficient = np.sqrt(np.float32(2.0 / np.pi))
+    inner_derivative = coefficient * (
+        np.float32(1.0) + np.float32(3.0 * 0.044715) * x**2
+    )
+    derivative = (
+        np.float32(0.5) * (np.float32(1.0) + tanh_inner)
+        + np.float32(0.5) * x * (np.float32(1.0) - tanh_inner**2) * inner_derivative
+    )
+    return (grad * derivative).astype(np.float32)
+
+
 __all__ = [
+    "gelu_backward",
+    "gelu_forward",
     "layer_norm_backward",
     "layer_norm_forward",
     "linear_backward",
