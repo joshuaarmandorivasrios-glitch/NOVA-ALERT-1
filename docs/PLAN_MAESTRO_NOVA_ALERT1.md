@@ -656,3 +656,16 @@ Se añadió `npm run test:benchmarks` y el workflow de evaluación ejecutará la
 - [x] Evitar traducir silenciosamente índices inválidos a la etiqueta `desconocida`.
 
 Estos controles convierten errores de contrato o desalineaciones de etiquetas en fallos explícitos de evaluación, en vez de producir métricas engañosas.
+
+
+### Auditoría de integridad de los tres bancos — 2026-12-23
+
+- [x] Confirmar 1,000 ejemplos, 50 intenciones y 20 filas por intención en el catálogo.
+- [x] Confirmar 0 duplicados exactos normalizados dentro del catálogo.
+- [x] Confirmar 0 duplicados internos en generalización (50 casos) y OOD (69 casos).
+- [x] Confirmar 0 coincidencias normalizadas entre catálogo/generalización, catálogo/OOD y generalización/OOD.
+- [x] Reforzar validador para exigir distribución balanceada, cobertura completa de intenciones, tipos correctos y categorías OOD válidas.
+- [x] Añadir cuatro grupos de pruebas negativas al validador.
+- [x] Crear informe reproducible en `reports/alert1_benchmark_integrity_2026-12-23.md`.
+
+**Pendiente:** ejecutar las nuevas pruebas automatizadas; los conteos y colisiones se comprobaron directamente sobre los JSON recuperados, pero la suite completa no se ha ejecutado.
