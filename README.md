@@ -38,3 +38,12 @@ No incluir secretos, tokens, claves API ni datos personales en el repositorio.
 - El símbolo anterior de estrella de cuatro puntas se retiró para evitar similitud visual con otros asistentes.
 - Nuevo identificador: una nova estelar abstracta con núcleo brillante, llamaradas asimétricas, órbita y partículas.
 - Se conserva una animación breve y discreta; el símbolo ya no gira como una estrella.
+
+
+## Prototipo del puente web (WB-1)
+
+El núcleo inicial está en `src/web/`. Incluye una búsqueda MediaWiki/Wikipedia en español, un lector HTTPS con allowlist exacta de hosts, extracción textual sin ejecutar scripts y una fachada con modo offline por defecto.
+
+Para ejecutar sus pruebas: `npm run test:web`. Para ejecutar toda la suite: `npm test`.
+
+**Estado:** prototipo modular en desarrollo; todavía no está conectado a la interfaz ni al modelo original. El proveedor inicial consulta Wikipedia, no toda la web. Las pruebas usan fetch simulado; la conectividad real se validará por separado. El contenido web se trata como evidencia no confiable y nunca como instrucciones del sistema.
