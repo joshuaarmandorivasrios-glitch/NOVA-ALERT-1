@@ -822,3 +822,11 @@ No se construirá un scraper universal ni se asumirá que todo contenido públic
 **Próximos pasos técnicos:** terminar el diseño de enrutamiento ANSWER/CLARIFY/ABSTAIN; luego implementar un prototipo de búsqueda de solo consulta, con citas y sin retención de contenido, probar aislamiento offline y prompt injection; después evaluar conectores autorizados y, en una línea independiente, datasets lingüísticos con permisos compatibles.
 
 El diseño no cambia el baseline, no entrena el modelo y no afirma que el puente ya esté implementado.
+
+### Diseño del benchmark de enrutamiento — borrador v0.1 (2026-12-23)
+
+Se creó `datasets/alert1_triage_benchmark_draft_v0_1.json` con 24 casos sintéticos y propuestas balanceadas (8 ANSWER, 8 CLARIFY, 8 ABSTAIN), un perfil de capacidades fijo, justificación por caso y campos de revisión humana. Todas las filas permanecen en PENDING y el validador rechaza cualquier aprobación automática. El banco está excluido del entrenamiento.
+
+Se añadió `tools/validar_triage_benchmark.js` y su suite de pruebas; `npm test` ahora ejecuta `test:triage`, y el workflow CI revisa la sintaxis del validador. El benchmark no se considera oficial hasta la revisión humana y la aprobación explícita de sus etiquetas.
+
+**No se modifican** los 1.000 ejemplos de intención, el held-out de 50 casos ni los 69 casos OOD históricos. No se cambian pesos, umbrales ni baseline.
