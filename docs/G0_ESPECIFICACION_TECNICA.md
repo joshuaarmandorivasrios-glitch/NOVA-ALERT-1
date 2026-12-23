@@ -116,3 +116,18 @@ Pruebas nuevas en `tests/test_nova_g0_optimizer.py` verifican la fórmula del pr
 ## 13. Experimento sintético controlado
 
 El script `scripts/run_nova_g0_microtraining.py` crea un Transformer diminuto con semilla fija y una sola secuencia artificial de cinco IDs. Ejecuta 60 pasos secuenciales de Adam por defecto, calcula la pérdida inicial y final con evaluación de solo lectura e informa si hubo descenso. No descarga ni lee corpus, no usa conversaciones y no guarda checkpoints. El resultado solo mide ajuste a esa secuencia; no representa entrenamiento lingüístico ni comprensión. La ejecución y sus cifras deben confirmarse en el entorno local antes de aceptar el criterio de descenso reproducible.
+
+
+## 14. Separación entrenamiento/evaluación: experimento de generalización
+
+El script `scripts/run_nova_g0_generalization.py` añade una prueba artificial con separación explícita:
+
+- Entrenamiento: secuencias modulares de vocabulario 8 con incrementos 1 y 2.
+- Evaluación reservada: secuencias con incremento 3, que no se entregan a `train_sequence_steps`.
+- Semilla fija 73 y modelo diminuto para mantener el coste bajo en Termux y CI.
+- Métricas antes/después: pérdida next-token y exactitud next-token, calculadas por separado para entrenamiento y patrón reservado.
+- El número de pasos se puede limitar con `--steps`; el valor predeterminado es 240.
+
+La evaluación reservada no participa en las actualizaciones de Adam. El experimento no garantiza que la pérdida reservada disminuya: precisamente debe permitir observar la diferencia entre ajuste al entrenamiento y comportamiento ante un patrón no visto. Los datos son secuencias modulares de IDs, no lenguaje natural. No se debe presentar ningún resultado como comprensión, razonamiento general o capacidad conversacional.
+
+El microentrenamiento original se conserva como registro histórico. Este segundo script no lo sustituye.
