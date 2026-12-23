@@ -15,3 +15,13 @@ Se añade una derivada analítica de la entropía cruzada respecto a los logits.
 ## Validación
 
 Se incluyen pruebas de diferencias finitas, suma cero por fila, padding ignorado y ausencia de mutación de la entrada. La validación local en Termux y CI debe confirmarse antes de marcar este bloque como aprobado.
+
+## Operaciones de capas
+
+El módulo `nova_g0.ops` contiene backward analítico para:
+
+- Capa lineal: gradientes de entrada, matriz de pesos y sesgo.
+- LayerNorm: gradientes de entrada, `gamma` y `beta`.
+- GELU aproximada con `tanh`: gradiente respecto a la entrada.
+
+Las pruebas de estas operaciones comparan gradientes analíticos con diferencias finitas. Estas primitivas todavía no están conectadas al backward de las capas completas del Transformer ni actualizan sus parámetros.
