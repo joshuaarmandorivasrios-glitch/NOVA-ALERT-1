@@ -46,6 +46,10 @@ html = html.replace("add('Hola, soy Nova 👋 Pregúntame algo o dime: hazme una
 html = html.replace("function add(t,u,n,src){const p=", "function add(t,u,n,src){const w=$('welcome');if(w)w.remove();const p=");
 html = html.replace("function open_(c){cur=c;$('c').textContent='';mute=true;", "function open_(c){cur=c;$('c').textContent='';if(!c.m.length){const tpl=$('welcome-template');if(tpl)$('c').append(tpl.content.cloneNode(true))}mute=true;");
 html = html.replaceAll("🧠 Olvidar lo aprendido", "Olvidar lo aprendido").replaceAll("🧠 ¿Seguro?", "¿Seguro?");
+const oldMemoryHandler = "$('mem').onclick=()=>{if($('mem').textContent[3]!='¿'){$('mem').textContent='¿Seguro? Toca otra vez';return}learned=[];store();list()};";
+const newMemoryHandler = "$('mem').onclick=()=>{if($('mem').dataset.confirm!=='yes'){$('mem').dataset.confirm='yes';$('mem').textContent='¿Seguro? Toca otra vez';return}learned=[];store();$('mem').dataset.confirm='';list()};";
+if (!html.includes(oldMemoryHandler)) throw new Error("No se encontró el controlador de borrado de memoria esperado.");
+html = html.replace(oldMemoryHandler,newMemoryHandler);
 html = html.replace("</script>", "</script><script>document.addEventListener('click',e=>{const b=e.target.closest('[data-prompt]');if(b){document.getElementById('t').value=b.dataset.prompt;document.getElementById('b').click()}});</script>");
 html = "<!doctype html><html lang=\"es\"><head><meta charset=\"utf-8\">" + html + "</html>";
 fs.mkdirSync("dist", { recursive: true });
