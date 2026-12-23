@@ -84,3 +84,17 @@ El baseline publicado se evaluó con los 49 casos. Dos preguntas superaron 0.80 
 
 - Evaluación baseline: abrir [Evaluar Alert 1 (baseline independiente)](https://github.com/joshuaarmandorivasrios-glitch/NOVA-ALERT-1/actions/workflows/evaluate-alert1.yml) y pulsar **Run workflow**. El workflow ya está disponible en `main`, pero aún no hay ejecución ni artefactos.
 - Entrenamiento 500 épocas: abrir **Actions → Entrenar Alert 1 (candidato limpio) → Run workflow**. El artefacto de 500 épocas no está disponible aún.
+
+
+## Bloque de continuidad — 2026-12-23
+
+- [x] Revisar rama, HEAD y documentos centrales antes de continuar.
+- [x] Añadir validaciones de integridad al evaluador OOD: propósito, conteo, categorías, expectativa, IDs y textos únicos.
+- [x] Añadir validaciones al evaluador de generalización: propósito, partición held-out, conteo y una muestra por intención.
+- [x] Comprobar 69 casos OOD y 50 casos válidos; sin duplicados normalizados detectados.
+- [x] Corregir normalización Unicode en ambos validadores.
+- [x] Mantener todos los cambios en `feat/nova-professional-experience`.
+
+Commits: `7168135`, `e21687b`, `034e668`, `9c7e26a`.
+
+**Pendiente:** la ejecución de Actions todavía no se ha repetido. El código de validación está publicado, pero falta comprobarlo en el runner de GitHub y analizar los resultados. La Fase 2 sigue abierta.
