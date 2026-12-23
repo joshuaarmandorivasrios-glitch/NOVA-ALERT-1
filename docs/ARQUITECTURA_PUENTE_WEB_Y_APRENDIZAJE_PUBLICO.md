@@ -145,3 +145,11 @@ Se añadieron módulos CommonJS sin dependencias externas:
 Se añadió `npm run test:web` a `npm test` y chequeo sintáctico de módulos al workflow.
 
 **Limitaciones:** el primer proveedor es Wikipedia, no búsqueda universal. El acceso a otras páginas requiere añadir hosts autorizados y evaluar permisos/condiciones. La red no se ha probado todavía en ejecución real; las pruebas actuales son unitarias simuladas. El puente no está conectado aún al modelo de Alert 1 y no entrena ni persiste datos.
+
+## WB-2 — puerta de curación de texto público para posible entrenamiento
+
+Se añadió `src/web/corpus-curator.js` y `tools/corpus-curator.test.js`.
+
+La curación exige que el texto sea explícitamente público, que el método de recopilación sea una API oficial, un dataset licenciado o material proporcionado por el usuario, que se hayan revisado las condiciones de la fuente y que la licencia esté en una lista inicial permitida (CC0, CC-BY, CC-BY-SA o dominio público). También descarta URLs no HTTPS, textos fuera de tamaño, posibles correos/teléfonos y duplicados exactos normalizados.
+
+**Importante:** público no significa automáticamente reutilizable. Esta puerta es deliberadamente conservadora y el detector de datos de contacto es heurístico, no garantiza anonimización. No se ha recopilado ni entrenado ningún texto real. Las redes sociales requerirán adaptadores de API oficiales, revisión de términos y permisos/licencias apropiados. La aceptación de un registro no certifica por sí sola el cumplimiento legal ni la calidad lingüística.
