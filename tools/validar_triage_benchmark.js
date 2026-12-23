@@ -5,7 +5,7 @@ const path=require('node:path');
 const input=process.argv[2]||'datasets/alert1_triage_benchmark_draft_v0_1.json';
 const base=process.argv[3]||'datasets';
 const fail=m=>{throw new Error(m)};
-const norm=s=>String(s).normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const norm=s=>String(s).normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 const d=JSON.parse(fs.readFileSync(input,'utf8'));
 if(d.purpose!=='decision_policy_pilot_draft_only')fail('Propósito de triage incorrecto.');
 if(d.status!=='DRAFT_REQUIRES_HUMAN_REVIEW')fail('El banco debe permanecer en borrador.');
