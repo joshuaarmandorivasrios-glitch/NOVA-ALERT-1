@@ -229,3 +229,32 @@ El lector del puente web invoca el extractor después de limpiar el HTML y devue
 - No es un modelo generativo, no verifica hechos y no envía salidas al entrenamiento.
 
 Se añadieron 12 pruebas para patrones positivos/negativos, opinión, atribución, fechas, texto no reconocido, contenido hostil, procedencia y límites. La suite completa de CI pasó 101/101 pruebas en el commit `dfd8434` (run `51395472380`).
+
+
+## WB-6 — reconciliador multi-fuente y temporal
+
+Se añadió `src/web/claim-reconciler.js`, una capa determinista posterior al extractor WB-5.
+
+### Contrato
+
+`reconcileClaims(claims, sources, options)` produce grupos de afirmaciones comparables, afirmaciones no agrupables, estado general y una política explícita de incertidumbre. La coincidencia requiere sujeto, predicado, tipo (`assertion` u `opinion`) y marcadores temporales iguales tras normalización superficial.
+
+- Valores incompatibles o polaridades opuestas se marcan como `conflicting_evidence`.
+- Opiniones y afirmaciones se comparan por separado.
+- Los periodos diferentes no se mezclan; el contexto temporal no especificado queda separado del explícito.
+- Los marcadores originales se conservan junto con los normalizados.
+- La procedencia puede enlazarse por URL canónica o `evidenceId`.
+- La fecha de publicación se clasifica como reciente (0–30 días), en envejecimiento (31–365), antigua (más de 365), futura o desconocida, usando una fecha de referencia inyectable para pruebas reproducibles.
+- `sourceCount` cuenta URLs canónicas distintas; no demuestra independencia editorial ni corroboración.
+
+La API se exporta desde `src/web/index.js` y se ofrece como método puro `bridge.reconcile(claims, sources, options)`. La reconciliación no requiere red y no cambia el modo offline.
+
+### Límites y garantías
+
+- La coincidencia es exacta después de normalización léxica; no detecta sinónimos, alias, correferencia, cambios de nombre ni equivalencia semántica.
+- Las fechas describen antigüedad de publicación, no verdad, autoridad ni validez actual.
+- Los grupos conflictivos no eligen una fuente ganadora.
+- El contenido externo permanece no confiable; no hay decisión automática de verdad ni entrenamiento.
+- La integración con el generador de respuestas y la interfaz de Alert 1 está pendiente.
+
+Pruebas: `tools/claim-reconciler.test.js` y prueba de integración en `tools/web-bridge.test.js`, dentro de `npm test`.
