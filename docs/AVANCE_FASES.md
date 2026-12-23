@@ -205,3 +205,16 @@ La aprobación 9/9 cubre el cargador y el contrato de inferencia del HTML origin
 - [x] Ambos rechazan nombres vacíos o duplicados.
 - [x] Cada resultado debe tener índice dentro del catálogo y confianza finita en [0, 1].
 - [x] Los errores de contrato detienen la evaluación y no se cuentan como predicciones válidas.
+
+
+### Auditoría de integridad de bancos — 2026-12-23
+
+- [x] Catálogo: 1,000 ejemplos, 50 intenciones, 20 por clase, 0 duplicados normalizados.
+- [x] Generalización: 50 casos, 50 intenciones, 0 duplicados.
+- [x] OOD: 69 casos, 10 categorías, 0 duplicados.
+- [x] 0 coincidencias exactas normalizadas entre cualquiera de los tres bancos.
+- [x] Validador endurecido y cuatro grupos de pruebas negativas añadidos.
+- [x] Informe guardado en `reports/alert1_benchmark_integrity_2026-12-23.md`.
+- [ ] Ejecutar pruebas automatizadas del validador y suite integral.
+
+Los bancos siguen siendo sintéticos y requieren revisión humana; no se consideran validación de calidad semántica.
