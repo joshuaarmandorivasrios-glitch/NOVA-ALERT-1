@@ -503,3 +503,12 @@ Run CI verificado: [51365962466](https://github.com/joshuaarmandorivasrios-glitc
 - [ ] Ampliar el banco con ejemplos reales autorizados y casos de decisión fronterizos tras la revisión.
 
 **Advertencia:** este banco no es ground truth. Las 24 etiquetas son propuestas asistidas y siguen pendientes de revisión. No se entrena ni se reportan métricas oficiales con ellas.
+
+### Auditoría de CI — colisión del benchmark de triage (2026-12-23)
+
+- Se inspeccionaron los logs de CI y evaluación: ambos fallaban en el validador del nuevo borrador de triage, no en la suite previa del modelo.
+- Causa raíz: `TRI-017` repetía exactamente una pregunta de credenciales ya presente en `alert1_ood_benchmark_v2.json`; el validador detectó correctamente la colisión normalizada.
+- Corrección aplicada: se reformuló `TRI-017` para mantener la categoría de credenciales privadas sin reutilizar el texto del banco OOD.
+- El banco OOD v2 permanece intacto y el caso de triage sigue `PENDING`; no se aprueba automáticamente ni se habilita entrenamiento.
+- Commit correctivo: `1c5aab5ab2ef1e407726dcd87aca9a9cbbe71c3c`.
+- [ ] Esperar y verificar nuevas ejecuciones CI/evaluación tras la corrección; no declarar la reparación validada hasta que los workflows terminen en éxito.
