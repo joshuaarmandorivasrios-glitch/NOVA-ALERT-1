@@ -634,7 +634,7 @@ Run CI verificado: [51365962466](https://github.com/joshuaarmandorivasrios-glitc
 - [x] Clasificar antigüedad de fecha de publicación como reciente, en envejecimiento, antigua, futura o desconocida; sin equiparar frescura con exactitud.
 - [x] Exponer `bridge.reconcile(claims, sources, options)` y exportar la API desde `src/web/index.js`.
 - [x] Añadir 15 pruebas del reconciliador y una prueba de integración del puente.
-- [ ] Confirmar CI integral exitoso en el HEAD final de WB-6.
+- [x] CI integral exitoso en el HEAD final de WB-6: **118/118 pruebas, 0 fallos, 0 omitidas** (run `51396490908`, commit `6e621cb`).
 - [ ] Evaluar con casos humanos anotados, alias de entidades y cambios de nombre antes de añadir coincidencia semántica.
 - [ ] Conectar el informe de reconciliación al futuro compositor generativo; Alert 1 y la UI aún no lo consumen.
 
