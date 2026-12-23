@@ -2,7 +2,28 @@ import unittest
 
 import numpy as np
 
-from nova_g0.attention import causal_attention, causal_mask, stable_softmax
+from nova_g0.attention import (
+    causal_attention,
+    causal_attention_backward,
+    causal_mask,
+    stable_softmax,
+)
+
+
+def numerical_gradient(function, values, epsilon=1e-3):
+    gradient = np.zeros_like(values, dtype=np.float64)
+    iterator = np.nditer(values, flags=["multi_index"], op_flags=["readwrite"])
+    while not iterator.finished:
+        index = iterator.multi_index
+        original = float(values[index])
+        values[index] = original + epsilon
+        plus = function()
+        values[index] = original - epsilon
+        minus = function()
+        values[index] = original
+        gradient[index] = (plus - minus) / (2.0 * epsilon)
+        iterator.iternext()
+    return gradient
 
 
 class CausalMaskTests(unittest.TestCase):
@@ -62,6 +83,43 @@ class CausalAttentionTests(unittest.TestCase):
     def test_attention_rejects_bad_shapes(self):
         with self.assertRaises(ValueError):
             causal_attention(np.ones((3, 4)), np.ones((3, 4)), np.ones((3, 4)))
+
+    def test_backward_matches_finite_differences(self):
+        rng = np.random.default_rng(404)
+        q = rng.normal(size=(1, 3, 2)).astype(np.float32)
+        k = rng.normal(size=(1, 3, 2)).astype(np.float32)
+        v = rng.normal(size=(1, 3, 2)).astype(np.float32)
+        upstream = rng.normal(size=(1, 3, 2)).astype(np.float32)
+        output, weights = causal_attention(q, k, v)
+        dq, dk, dv = causal_attention_backward(upstream, q, k, v, weights)
+
+        def objective():
+            return float(np.sum(causal_attention(q, k, v)[0] * upstream))
+
+        np.testing.assert_allclose(dq, numerical_gradient(objective, q), rtol=5e-3, atol=5e-3)
+        np.testing.assert_allclose(dk, numerical_gradient(objective, k), rtol=5e-3, atol=5e-3)
+        np.testing.assert_allclose(dv, numerical_gradient(objective, v), rtol=5e-3, atol=5e-3)
+
+    def test_backward_shapes_and_future_key_gradients(self):
+        q = np.ones((2, 4, 3), dtype=np.float32)
+        k = np.ones((2, 4, 3), dtype=np.float32)
+        v = np.ones((2, 4, 5), dtype=np.float32)
+        output, weights = causal_attention(q, k, v)
+        dq, dk, dv = causal_attention_backward(np.ones_like(output), q, k, v, weights)
+        self.assertEqual(dq.shape, q.shape)
+        self.assertEqual(dk.shape, k.shape)
+        self.assertEqual(dv.shape, v.shape)
+        self.assertTrue(np.all(np.isfinite(dq)))
+        self.assertTrue(np.all(np.isfinite(dk)))
+        self.assertTrue(np.all(np.isfinite(dv)))
+
+    def test_backward_rejects_invalid_gradient_shape(self):
+        q = np.ones((1, 2, 3), dtype=np.float32)
+        k = np.ones_like(q)
+        v = np.ones_like(q)
+        output, weights = causal_attention(q, k, v)
+        with self.assertRaises(ValueError):
+            causal_attention_backward(np.ones((1, 2, 4)), q, k, v, weights)
 
 
 if __name__ == "__main__":
