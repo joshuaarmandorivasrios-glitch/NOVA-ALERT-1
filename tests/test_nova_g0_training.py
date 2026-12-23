@@ -4,7 +4,7 @@ import numpy as np
 
 from nova_g0.model import TransformerConfig, TransformerG0
 from nova_g0.optimizer import Adam
-from nova_g0.training import train_sequence_steps, train_step
+from nova_g0.training import evaluate_sequence_loss, train_sequence_steps, train_step
 
 
 class TrainStepTests(unittest.TestCase):
@@ -100,6 +100,34 @@ class TrainStepTests(unittest.TestCase):
     def test_sequence_runner_rejects_non_sequence_dataset(self):
         with self.assertRaises(TypeError):
             train_sequence_steps(self.model, self.optimizer, iter([self.tokens]), steps=1)
+
+
+    def test_evaluation_returns_finite_token_weighted_loss_without_updates(self):
+        sequences = [[1, 2, 3], [4, 5, 6, 7]]
+        before = {name: value.copy() for name, value in self.model.parameter_arrays().items()}
+        loss = evaluate_sequence_loss(self.model, sequences)
+        self.assertTrue(np.isfinite(loss))
+        self.assertEqual(self.optimizer.step_count, 0)
+        for name, value in self.model.parameter_arrays().items():
+            np.testing.assert_array_equal(value, before[name])
+
+    def test_evaluation_is_reproducible(self):
+        sequences = [[1, 2, 3], [4, 5, 6, 7]]
+        first = evaluate_sequence_loss(self.model, sequences)
+        second = evaluate_sequence_loss(self.model, sequences)
+        self.assertEqual(first, second)
+
+    def test_evaluation_rejects_empty_sequences(self):
+        with self.assertRaises(ValueError):
+            evaluate_sequence_loss(self.model, [])
+
+    def test_evaluation_rejects_invalid_token_ids(self):
+        with self.assertRaises(ValueError):
+            evaluate_sequence_loss(self.model, [[1, 99]])
+
+    def test_evaluation_rejects_short_sequences(self):
+        with self.assertRaises(ValueError):
+            evaluate_sequence_loss(self.model, [[1]])
 
 
 if __name__ == "__main__":
