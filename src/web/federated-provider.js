@@ -24,7 +24,11 @@ function createFederatedSearchProvider(providers, { maxResults = 10 } = {}) {
       for (const row of item.value) {
         if (!row || typeof row.url !== 'string' || typeof row.title !== 'string') continue;
         let key;
-        try { key = new URL(row.url).toString().replace(/\/$/, '').toLowerCase(); } catch { continue; }
+        try {
+          const parsed = new URL(row.url);
+          if (parsed.protocol !== 'https:' || parsed.username || parsed.password) continue;
+          key = parsed.toString().replace(/\/$/, '').toLowerCase();
+        } catch { continue; }
         if (seen.has(key)) continue;
         seen.add(key);
         results.push({ ...row, provider: row.provider || providers[index].id || 'unknown' });
