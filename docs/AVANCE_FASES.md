@@ -721,3 +721,18 @@ Límites: valida estructura, IDs, URLs y coincidencias léxicas; no demuestra re
 - [ ] Buscar corpus hondureños/centroamericanos con CC0, CC-BY compatible o autorización directa.
 
 **Resultado:** encontramos una referencia auténtica de conversación hondureña, pero no se descarga ni se usa para entrenamiento por ahora.
+
+
+### G-1 — matriz inicial de modelos compactos (2026-12-23)
+
+- [x] Comparar Qwen3-0.6B y Qwen3-1.7B como candidatos multilingües decoder-only con licencia Apache-2.0 publicada.
+- [x] Registrar que Qwen3 declara soporte para más de 100 idiomas y contexto de 32.768 tokens; no interpretar ese máximo como objetivo móvil recomendado.
+- [x] Comparar SmolLM2-360M como control de tamaño y descartarlo provisionalmente para el objetivo español porque su ficha indica orientación principalmente inglesa.
+- [x] Confirmar que llama.cpp documenta soporte Android arm64-v8a y ejecución con modelos GGUF; falta prueba real en el teléfono.
+- [x] Recomendar Qwen3-0.6B como primer candidato de evaluación móvil, no como selección final ni modelo de Nova entrenado.
+- [ ] Verificar licencia, archivos y procedencia exactos de la variante Base/Instruct y su tokenizer antes de descargar o ajustar.
+- [ ] Medir cuantizaciones Q4/Q5/Q8, RAM pico, latencia y tokens/segundo en el Android objetivo.
+- [ ] Comparar calidad real en español hondureño con un benchmark humano y separado del corpus de entrenamiento.
+- [ ] Confirmar entorno de ajuste LoRA/QLoRA disponible y sus cuotas antes de preparar un workflow.
+
+**Resultado:** shortlist documental; no se descargaron pesos, no se ejecutó inferencia, no se entrenó ni ajustó ningún modelo. La decisión de usar Qwen3-0.6B queda pendiente de pruebas en dispositivo y revisión de licencia/procedencia.
