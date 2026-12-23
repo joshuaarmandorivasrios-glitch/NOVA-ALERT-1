@@ -26,7 +26,7 @@ test('accuracy y macro-F1 se calculan sobre etiquetas esperadas', () => {
   assert.equal(report.accuracy, 0.5);
   assert.equal(report.per_intent.find(x => x.intent === 'a').f1, 0.6667);
   assert.equal(report.per_intent.find(x => x.intent === 'b').f1, 0);
-  assert.equal(report.macro_f1, 0.3334);
+  assert.equal(report.macro_f1, 0.3333);
 });
 
 test('clase sin predicciones positivas produce precisión y F1 cero, no NaN', () => {
