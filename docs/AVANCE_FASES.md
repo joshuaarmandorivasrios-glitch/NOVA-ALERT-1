@@ -601,3 +601,23 @@ Run CI verificado: [51365962466](https://github.com/joshuaarmandorivasrios-glitc
 - [ ] Conectar evidencia/citas al futuro compositor generativo; aún no está conectado a Alert 1 ni a la interfaz.
 
 **Límites:** no se extraen afirmaciones automáticamente de las páginas; las afirmaciones comparadas deben venir estructuradas de otro módulo. El agrupamiento por similitud es heurístico. Dos fuentes repetidas no prueban independencia ni verdad. No hay entrenamiento automático.
+
+
+### WB-5 — extracción estructurada conservadora (2026-12-23)
+
+- [x] Añadir `src/web/claim-extractor.js` con patrones limitados de español para sujeto, predicado, valor y polaridad.
+- [x] Distinguir afirmaciones (`assertion`) de opiniones marcadas explícitamente (`opinion`).
+- [x] Detectar negaciones simples y conservar el marcador original.
+- [x] Conservar atribución explícita de fórmulas como «Según la OMS, ...».
+- [x] Detectar referencias temporales superficiales sin interpretarlas como fechas verificadas.
+- [x] Mantener frases no reconocidas en `unparsedSentences`, sin inventar una estructura.
+- [x] Asociar cada afirmación a la URL de origen, marcarla como no confiable y requerir revisión.
+- [x] Limitar la entrada a 20.000 caracteres y 100 oraciones analizadas.
+- [x] Integrar extracción en `web-bridge.read()` y exportar la API desde `src/web/index.js`.
+- [x] Añadir 12 pruebas específicas y ejecutar toda la suite en CI: **101/101 pruebas, 0 fallos, 0 omitidas** (run `51395472380`, commit `dfd8434`).
+- [ ] Evaluar precisión/recall con textos humanos anotados antes de ampliar patrones o usar las salidas para decisiones.
+- [ ] Añadir detección robusta de citas, condicionales, ironía, ambigüedad, correferencia y alcance de negación.
+- [ ] Comparar afirmaciones extraídas entre varias páginas conservando independencia y contexto.
+- [ ] No utilizar afirmaciones extraídas para entrenamiento automático.
+
+**Límites:** es un extractor de patrones superficiales, no un analizador semántico ni un modelo generativo. Puede omitir afirmaciones o extraer estructuras incorrectas. `assertion` significa que el texto formula una afirmación, no que sea un hecho. Todas las salidas requieren revisión y mantienen procedencia.
