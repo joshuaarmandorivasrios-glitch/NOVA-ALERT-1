@@ -131,3 +131,14 @@ El script `scripts/run_nova_g0_generalization.py` añade una prueba artificial c
 La evaluación reservada no participa en las actualizaciones de Adam. El experimento no garantiza que la pérdida reservada disminuya: precisamente debe permitir observar la diferencia entre ajuste al entrenamiento y comportamiento ante un patrón no visto. Los datos son secuencias modulares de IDs, no lenguaje natural. No se debe presentar ningún resultado como comprensión, razonamiento general o capacidad conversacional.
 
 El microentrenamiento original se conserva como registro histórico. Este segundo script no lo sustituye.
+
+
+## 15. Diagnóstico multi-semilla de generalización
+
+El script `scripts/run_nova_g0_generalization_sweep.py` repite el microbenchmark de incrementos modulares con cinco inicializaciones independientes (semillas 11, 29, 41, 73 y 101), 240 actualizaciones por semilla. Reporta métricas de entrenamiento y del incremento reservado por semilla, además de promedio y desviación estándar.
+
+Se puede ajustar con `--steps` y `--seeds`. La referencia uniforme de exactitud es 12.5% para ocho IDs; es solo una referencia matemática, no un modelo entrenado de comparación.
+
+La tarea tiene una dificultad estructural importante: cada token inicial aparece en las secuencias de entrenamiento con dos continuaciones posibles (incrementos 1 y 2). El incremento reservado 3 requiere inferir una regla a partir del contexto, y el primer objetivo de cada secuencia no se puede identificar solo con el token inicial. Por eso las métricas deben interpretarse con cautela y no como una evaluación general de inteligencia.
+
+El barrido permite distinguir un resultado aislado dependiente de la semilla de una tendencia más estable. No cambia la arquitectura ni los datos de Alert 1.
