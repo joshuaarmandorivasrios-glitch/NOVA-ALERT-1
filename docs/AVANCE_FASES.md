@@ -490,3 +490,16 @@ Run CI verificado: [51365962466](https://github.com/joshuaarmandorivasrios-glitc
 - [ ] Completar el entrenamiento limpio de 500 épocas mediante ejecución manual en Actions y comparar sin promover automáticamente.
 
 **Estado:** diseño documentado; no existe aún código funcional del puente web. La Fase 2 de robustez continúa abierta.
+
+### Benchmark piloto de decisiones — borrador v0.1 (2026-12-23)
+
+- [x] Crear `datasets/alert1_triage_benchmark_draft_v0_1.json` con 24 escenarios sintéticos: 8 propuestas ANSWER, 8 CLARIFY y 8 ABSTAIN.
+- [x] Fijar un perfil de capacidades explícito para evitar evaluar con herramientas implícitas.
+- [x] Marcar cada etiqueta como propuesta, `review_status: PENDING`, y bloquear su uso para entrenamiento.
+- [x] Añadir validador de estructura, IDs, textos, perfil, colisiones normalizadas y estado de revisión.
+- [x] Incorporar el validador al comando `npm test` y al chequeo de sintaxis CI.
+- [ ] Esperar el resultado del CI del HEAD más reciente y corregir cualquier regresión.
+- [ ] Revisar humanamente las 24 propuestas antes de convertir el banco en benchmark oficial.
+- [ ] Ampliar el banco con ejemplos reales autorizados y casos de decisión fronterizos tras la revisión.
+
+**Advertencia:** este banco no es ground truth. Las 24 etiquetas son propuestas asistidas y siguen pendientes de revisión. No se entrena ni se reportan métricas oficiales con ellas.
