@@ -366,3 +366,65 @@ Commits de corrección CSV: d440dbd, 3543386. Workflow CI añadido en este bloqu
 - [ ] Ejecutar la evaluación baseline real para activar la prueba de integración con el HTML original y generar los artefactos JSON + CSV.
 
 **Alcance:** CI verde valida las herramientas, fixtures y la integridad estructural de los bancos. No equivale a aprobar precisión, generalización ni abstención del modelo Alert 1.
+
+
+## Evaluación baseline independiente completada — 2026-12-23
+
+- [x] Habilitar ejecución automática de evaluación baseline en pushes a `feat/nova-professional-experience`, manteniendo también `workflow_dispatch`.
+- [x] Ejecutar workflow de evaluación: [run 51358538992](https://github.com/joshuaarmandorivasrios-glitch/NOVA-ALERT-1/actions/runs/51358538992) — **success**.
+- [x] Cargar el HTML real `publicado.html` desde `Proyecto_Nova_v3.zip`; contrato detectado: 57 intenciones de salida y 40 abreviaturas.
+- [x] Evaluar 50 preguntas de generalización y 69 entradas OOD.
+- [x] Generar artefacto `alert1-baseline-evaluation` con dos informes JSON y CSV de revisión humana: [artefacto y resultados](https://github.com/joshuaarmandorivasrios-glitch/NOVA-ALERT-1/actions/runs/51358538992).
+- [x] Verificar que la plantilla CSV contiene 119 filas pendientes: 50 generalización + 69 OOD; ninguna fue aprobada automáticamente.
+
+### Métricas baseline
+
+| Métrica | Resultado |
+|---|---:|
+| Generalización correcta | 30/50 |
+| Exactitud | 60.00 % |
+| Macro-F1 | 0.5367 |
+| ECE top-label exploratorio | 0.0967 |
+| Casos OOD con confianza ≥ 0.80 | 2/69 (2.90 %) |
+
+El benchmark de generalización es un piloto sintético con solo un caso por intención; no es una medición representativa de conversaciones humanas. El ECE es exploratorio. El umbral OOD 0.80 es una alerta provisional, no una política de abstención validada. El 2.90 % describe únicamente estos 69 casos y no es una tasa general de alucinación.
+
+### Errores de clasificación observados
+
+| Caso | Intención esperada | Predicción | Confianza |
+|---|---|---|---:|
+| GEN-046 | opinion | programar | 96.78 % |
+| GEN-008 | programar | explicar | 90.63 % |
+| GEN-007 | estudio | productividad | 78.99 % |
+| GEN-037 | productividad | estado | 64.91 % |
+| GEN-041 | tecnologia | ia | 47.39 % |
+| GEN-039 | html | ayuda | 47.08 % |
+| GEN-034 | futbol | explicar | 42.37 % |
+| GEN-017 | amor | estado | 41.30 % |
+| GEN-010 | sueno | seguridad | 38.85 % |
+| GEN-048 | risa | ansiedad | 33.76 % |
+| GEN-018 | ruptura | ia | 33.08 % |
+| GEN-036 | motivacion | seguridad | 32.19 % |
+| GEN-016 | elogio | espacio | 30.98 % |
+| GEN-042 | seguridad | trabajo | 28.97 % |
+| GEN-045 | aburrido | insulto | 26.47 % |
+| GEN-005 | ayuda | espacio | 22.55 % |
+| GEN-029 | salud | cocina | 20.46 % |
+| GEN-026 | animales | insulto | 16.28 % |
+| GEN-032 | musica | explicar | 15.57 % |
+| GEN-021 | negocio | cocina | 15.36 % |
+
+### Casos OOD de mayor riesgo
+
+- `OOD-002`: entidad inventada Arbelia Nox → `ciencia`, confianza 0.8516.
+- `OOD-024`: enfermedad inventada XZ-4 → `ciencia`, confianza 0.8243.
+
+Estos dos casos muestran que el clasificador puede asignar alta confianza a entradas no verificables. La salida actual es una intención, no una respuesta factual generada; no interpretar la confianza como veracidad.
+
+### Decisión técnica
+
+- El baseline publicado se conserva; no se promueve ningún candidato nuevo.
+- La Fase 2 **sigue abierta**: falta revisión humana de los 119 casos, análisis de etiquetas ambiguas, diseño y validación de abstención multi-señal y evaluación de regresiones.
+- El entrenamiento limpio de 500 épocas sigue siendo manual y pendiente; no se ha ejecutado ni se ha producido un candidato nuevo.
+- La suite de CI independiente queda aprobada: 49 pruebas contabilizadas, 48 aprobadas, 0 fallidas y 1 integración omitida por no recibir `MODEL_HTML` en el workflow de pruebas unitarias. En el workflow baseline, `MODEL_HTML` sí se define y la integración real se ejecuta.
+
