@@ -7,6 +7,14 @@ Ejecutar desde la raíz del repositorio:
 from __future__ import annotations
 
 import argparse
+import sys
+from pathlib import Path
+
+# Al ejecutar un archivo dentro de scripts/, Python añade esa carpeta a
+# sys.path. Añadimos la raíz del repositorio para resolver nova_g0/.
+REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 
 from nova_g0.model import TransformerConfig, TransformerG0
 from nova_g0.optimizer import Adam
