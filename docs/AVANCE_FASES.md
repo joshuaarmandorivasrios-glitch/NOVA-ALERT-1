@@ -354,3 +354,15 @@ Commits de corrección CSV: d440dbd, 3543386. Workflow CI añadido en este bloqu
 - [x] Actualizar solo el patrón de la aserción para coincidir con el mensaje real; no se cambió la validación de producción.
 - [ ] Confirmar el resto de la suite completa en una nueva ejecución CI.
 
+
+
+### Primera suite completa aprobada en CI — 2026-12-23
+
+- [x] Run CI exitoso: [51358384027](https://github.com/joshuaarmandorivasrios-glitch/NOVA-ALERT-1/actions/runs/51358384027).
+- [x] Sintaxis de herramientas aprobada.
+- [x] `npm test`: 49 pruebas contabilizadas, 48 aprobadas, 0 fallidas y 1 omitida de forma condicional (integración que requiere `MODEL_HTML`).
+- [x] Validación estática de bancos: `PASS` — catálogo 1,000/50, generalización 50, OOD 69/10 categorías; cero colisiones exactas normalizadas.
+- [x] Resolver el caso OOD de solo símbolos y alinear la aserción de etiquetas duplicadas con el mensaje real del validador.
+- [ ] Ejecutar la evaluación baseline real para activar la prueba de integración con el HTML original y generar los artefactos JSON + CSV.
+
+**Alcance:** CI verde valida las herramientas, fixtures y la integridad estructural de los bancos. No equivale a aprobar precisión, generalización ni abstención del modelo Alert 1.
