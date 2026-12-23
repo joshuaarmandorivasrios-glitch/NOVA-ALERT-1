@@ -522,7 +522,7 @@ Run CI verificado: [51365962466](https://github.com/joshuaarmandorivasrios-glitc
 - [x] Añadir validador estructural y seis pruebas negativas/positivas en `tools/validar_triage_benchmark.js` y su archivo de pruebas.
 - [x] Integrar `npm run test:triage` en `npm test`.
 - [x] Comprobar colisiones exactas normalizadas contra catálogo, generalización y OOD.
-- [ ] Ejecutar el validador y toda la suite en GitHub Actions para el HEAD más reciente.
+- [x] Ejecutar validador y suite integral en GitHub Actions: **55/55 pruebas aprobadas, 0 fallos, 0 omitidas** (CI run `51376616294`, commit `9a3142c`; el commit posterior solo eliminó un archivo duplicado del borrador).
 - [ ] Revisión humana de las 24 propuestas antes de convertir el piloto en benchmark oficial.
 
 **Regla:** este piloto no se usa para entrenamiento, calibración ni promoción. La validación estructural no certifica que las acciones propuestas sean semánticamente correctas.
