@@ -98,3 +98,14 @@ El baseline publicado se evaluó con los 49 casos. Dos preguntas superaron 0.80 
 Commits: `7168135`, `e21687b`, `034e668`, `9c7e26a`.
 
 **Pendiente:** la ejecución de Actions todavía no se ha repetido. El código de validación está publicado, pero falta comprobarlo en el runner de GitHub y analizar los resultados. La Fase 2 sigue abierta.
+
+
+### Corrección de workflow y protocolo — 2026-12-23
+
+- [x] Garantizar que `variaciones.txt` se copie al directorio de `publicado.html` si el ZIP los ubica en carpetas diferentes.
+- [x] Exportar rutas absolutas para que ambos evaluadores encuentren el modelo y las etiquetas.
+- [x] Aclarar en el protocolo los tres resultados (`ANSWER`, `CLARIFY`, `ABSTAIN`) y sus métricas de evaluación.
+
+Commits: workflow `52506d1`; protocolo `312dbbf`.
+
+**Pendiente:** iniciar la ejecución actualizada en GitHub Actions y revisar artefactos. La Fase 2 permanece abierta.
