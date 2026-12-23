@@ -22,10 +22,15 @@ El candidato de 200 épocas **no se promovió**: obtuvo 30/57 en validación y 3
 
 ## Fase 2 — Evaluación y robustez del modelo
 
+El banco OOD es solo de evaluación y está separado del catálogo de entrenamiento. El evaluador actual mide la confianza del clasificador; todavía no implementa una abstención fiable ni demuestra que una respuesta sea verdadera.
+
 - [ ] Ejecutar el workflow de 500 épocas desde GitHub Actions.
 - [ ] Revisar artefactos y métricas completas del candidato.
 - [ ] Comparar contra baseline con exactitud y macro-F1 en conjuntos reservados.
-- [ ] Construir un conjunto OOD independiente: preguntas factuales no cubiertas, entidades inventadas, preguntas compuestas y entradas sin sentido.
+- [x] Crear un conjunto OOD independiente de 49 preguntas: entidades inventadas, hechos futuros, referencias no verificadas, preguntas compuestas, contradicciones, entradas sin sentido, datos no disponibles y preguntas incompletas.
+- [x] Crear `tools/evaluar_ood.js` para medir confianza alta en consultas OOD sin modificar el modelo.
+- [x] Ejecutar una prueba de humo del evaluador con el modelo publicado: «¿Quién es el presidente de Marte?» obtuvo 99.16 % de confianza; una entrada sin sentido obtuvo 11.67 %. Esto confirma que la confianza sola no permite detectar preguntas inventadas.
+- [ ] Ejecutar el evaluador sobre las 49 preguntas y analizar los casos de mayor riesgo.
 - [ ] Medir falsas respuestas seguras y diseñar rechazo cuando el modelo no tenga evidencia.
 - [ ] Probar frases nuevas que no estén copiadas del catálogo.
 - [ ] No promover ningún candidato que no supere las pruebas de forma consistente.
