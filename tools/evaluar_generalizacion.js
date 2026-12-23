@@ -12,20 +12,6 @@ const dataset=JSON.parse(fs.readFileSync(data,'utf8'));
 validateGeneralizationDataset(dataset);
 const names=fs.readFileSync('variaciones.txt','utf8').trim().split(String.fromCharCode(10)).map(line=>line.split(':')[0]);
 if(names.length!==modelDiagnostics.intent_count||names.some(name=>!name.trim())||new Set(names).size!==names.length) throw new Error('variaciones.txt no coincide con el catálogo de intenciones del modelo.');
-const nameToIndex=new Map(names.map((name,index)=>[name,index]));
-const ids=new Set(),texts=new Set();
-for(const item of dataset.cases){
- if(!item.id||!item.text||!item.expected_intent) throw new Error('Caso incompleto: '+JSON.stringify(item));
- if(item.split!=='test') throw new Error('El caso '+item.id+' no está marcado como test.');
- if(ids.has(item.id)) throw new Error('ID duplicado: '+item.id);
- const normalized=item.text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
- if(texts.has(normalized)) throw new Error('Texto duplicado: '+item.id);
- if(!nameToIndex.has(item.expected_intent)) throw new Error('Intención desconocida: '+item.expected_intent);
- if(!intentCounts.has(item.expected_intent)) throw new Error('Intención no declarada en el benchmark: '+item.expected_intent);
- intentCounts.set(item.expected_intent,intentCounts.get(item.expected_intent)+1);
- ids.add(item.id);texts.add(normalized);
-}
-for(const [intent,count] of intentCounts) if(count!==1) throw new Error('Se esperaba exactamente un caso para '+intent+', se encontraron '+count+'.');
 sandbox.__tests=dataset.cases;
 sandbox.__names=names;
 const result=vm.runInContext(`(function(tests){
