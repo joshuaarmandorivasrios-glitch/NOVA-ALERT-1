@@ -593,3 +593,5 @@ Se añadió `npm run test:benchmarks` y el workflow de evaluación ejecutará la
 **Commits principales:** helpers `131d6ce`; pruebas `52f82a5`; generalización `1b2703a`; OOD `73e5267`; npm `7c7dba1`; workflow `d3035b3`.
 
 **Siguiente paso:** ejecutar la suite integrada y los dos bancos (50 válidos + 69 OOD), revisar la matriz completa y los falsos positivos, sin ajustar pesos ni promover modelos con estos resultados.
+
+- [x] Mantener precisión completa internamente al calcular macro-F1 y ECE; redondear únicamente los valores reportados para evitar acumular error de redondeo.
