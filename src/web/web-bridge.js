@@ -3,6 +3,7 @@
 const { extractReadableText } = require('./extract-html');
 const { normalizeEvidence, groupSimilarEvidence } = require('./evidence-engine');
 const { extractClaims } = require('./claim-extractor');
+const { reconcileClaims } = require('./claim-reconciler');
 
 function createWebBridge({ searchProvider, sourceFetcher, mode = 'offline' } = {}) {
   if (!['offline', 'online'].includes(mode)) throw new TypeError('Modo no reconocido.');
@@ -12,6 +13,9 @@ function createWebBridge({ searchProvider, sourceFetcher, mode = 'offline' } = {
       if (!['offline', 'online'].includes(next)) throw new TypeError('Modo no reconocido.');
       mode = next;
       return mode;
+    },
+    reconcile(claims, sources, options) {
+      return reconcileClaims(claims, sources, options);
     },
     async search(query, options) {
       if (mode !== 'online') return { status: 'offline', results: [], evidence: [], evidenceGroups: [], message: 'La búsqueda web está desactivada en modo offline.' };
@@ -52,8 +56,16 @@ function createWebBridge({ searchProvider, sourceFetcher, mode = 'offline' } = {
         evidence: {
           url: source.url,
           retrievedAt: source.retrievedAt,
+          publishedAt: source.publishedAt ?? null,
           contentType: source.contentType,
           text
+        },
+        sourceEvidence: {
+          url: source.url,
+          retrievedAt: source.retrievedAt,
+          publishedAt: source.publishedAt ?? null,
+          provider: source.provider || 'source_fetcher',
+          title: source.title || null
         },
         claims: extracted.claims,
         unparsedSentences: extracted.unparsedSentences,
