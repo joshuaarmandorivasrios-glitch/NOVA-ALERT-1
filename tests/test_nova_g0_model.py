@@ -21,7 +21,7 @@ class TransformerG0Tests(unittest.TestCase):
         logits = model.forward([65, 66, 67])
         self.assertEqual(logits.shape, (3, 256))
         self.assertEqual(logits.dtype, np.float32)
-        self.assertEqual(model.parameter_count, 116_608)
+        self.assertEqual(model.parameter_count, 108_288)
         self.assertTrue(np.all(np.isfinite(logits)))
 
     def test_same_seed_reproduces_logits(self):
