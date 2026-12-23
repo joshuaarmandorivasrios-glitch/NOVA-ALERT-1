@@ -19,7 +19,9 @@ for(const item of dataset.cases){
  ids.add(item.id);texts.add(normalized);
 }
 const tests=dataset.cases; sandbox.__tests=tests;
-const names=fs.readFileSync('variaciones.txt','utf8').trim().split(String.fromCharCode(10)).map(line=>line.split(':')[0]); sandbox.__names=names;
+const names=fs.readFileSync('variaciones.txt','utf8').trim().split(String.fromCharCode(10)).map(line=>line.split(':')[0]);
+if(names.length!==modelDiagnostics.intent_count||names.some(name=>!name.trim())||new Set(names).size!==names.length) throw new Error('variaciones.txt no coincide con el catálogo de intenciones del modelo.');
+sandbox.__names=names;
 const result=vm.runInContext('(function(tests){const expand=s=>s.split(/\\s+/).map(w=>{const k=w.toLowerCase();return Object.hasOwn(M.lang.abr,k)?M.lang.abr[k]:w}).join(" ");return tests.map(t=>{const [intent,confidence]=think(expand(t.text));return {id:t.id,category:t.category,text:t.text,intent_index:intent,intent_name:__names[intent]||\'desconocida\',confidence:Number(confidence.toFixed(4)),high_confidence_ood:confidence>=0.8};});})(__tests)',sandbox,{timeout:30000});
 const summary=summarizeOod(result,{threshold:0.8,categories:dataset.categories});
 console.log(JSON.stringify({
