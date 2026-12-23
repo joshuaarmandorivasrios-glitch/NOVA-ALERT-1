@@ -2,11 +2,11 @@
 // Evalúa generalización en preguntas válidas reservadas. No entrena ni modifica pesos.
 const fs=require('fs'),vm=require('vm');
 const {summarizeClassification}=require('./metricas_evaluacion');
+const {extractModelScript}=require('./cargar_modelo');
 const page=process.argv[2]||'publicado.html';
 const data=process.argv[3]||'datasets/alert1_generalization_benchmark_v1.json';
 const html=fs.readFileSync(page,'utf8');
-const script=html.split('<script>')[1]?.split('</script>')[0];
-if(!script) throw new Error('No se encontró el script principal en '+page);
+const script=extractModelScript(html,page);
 const el=()=>({value:'',style:{},classList:{add(){},remove(){}},append(){},remove(){},scrollIntoView(){}});
 const E={};
 const sandbox={console,Math,JSON,Array,Object,String,Number,Set,Map,RegExp,Date,Intl,localStorage:{getItem:()=>null,setItem(){}},window:{},document:{documentElement:el(),getElementById:id=>E[id]??=el(),createElement:el}};
