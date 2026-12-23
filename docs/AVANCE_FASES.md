@@ -332,3 +332,16 @@ Commits de corrección CSV: d440dbd, 3543386. Workflow CI añadido en este bloqu
 - [ ] Si Actions sigue bloqueado, revisar el estado de facturación de la cuenta; no habilitar gasto adicional sin decisión explícita.
 
 **Nota:** hacer público el repositorio no garantiza por sí solo que la cuenta quede habilitada si existe un bloqueo general de facturación. La próxima ejecución automática debe confirmar si el runner estándar de Linux inicia correctamente. Los resultados anteriores se produjeron antes del cambio de visibilidad y no cuentan como prueba posterior.
+
+
+### Corrección detectada por CI tras hacer público el repositorio — 2026-12-23
+
+- [x] GitHub Actions pudo asignar runner estándar y ejecutar el workflow tras el cambio a público.
+- [x] Sintaxis de herramientas: aprobada.
+- [x] Suite de validación de datasets: 12/12 aprobadas.
+- [x] Detectado fallo real del auditor estático: el caso OOD-029 (`%$#@@!!()[]{}`) se rechazaba porque la normalización de símbolos produce cadena vacía.
+- [x] Corregir validación para permitir entradas OOD no vacías compuestas solo por símbolos, manteniendo el rechazo de texto realmente vacío y detección de duplicados.
+- [x] Añadir regresión para entradas OOD solo con símbolos.
+- [ ] Confirmar suite completa y auditoría estática en nueva ejecución CI.
+
+**Ejecución que detectó el problema:** [run 51358086997](https://github.com/joshuaarmandorivasrios-glitch/NOVA-ALERT-1/actions/runs/51358086997). Falló en `test:benchmarks`, no por infraestructura. No se ha evaluado aún la precisión del modelo.
