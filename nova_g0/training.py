@@ -1,0 +1,79 @@
+"""Ciclo mínimo de entrenamiento causal para Nova G0."""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+
+import numpy as np
+
+from .loss import next_token_cross_entropy_with_gradient
+from .model import TransformerG0
+from .optimizer import Adam
+
+
+def train_step(
+    model: TransformerG0,
+    optimizer: Adam,
+    token_ids: Sequence[int] | np.ndarray,
+    *,
+    max_grad_norm: float | None = 1.0,
+) -> dict[str, float | int]:
+    """Entrena un paso sobre una secuencia, prediciendo cada token siguiente.
+
+    token_ids contiene la secuencia completa. El modelo recibe token_ids[:-1]
+    y cada posición se compara con token_ids[1:]. El clipping, si se activa,
+    se aplica globalmente antes de entregar los gradientes a Adam.
+    """
+    if not isinstance(model, TransformerG0):
+        raise TypeError("model debe ser TransformerG0")
+    if not isinstance(optimizer, Adam):
+        raise TypeError("optimizer debe ser Adam")
+    if max_grad_norm is not None:
+        if isinstance(max_grad_norm, bool) or not isinstance(max_grad_norm, (int, float)):
+            raise TypeError("max_grad_norm debe ser numérico o None")
+        if not np.isfinite(max_grad_norm) or max_grad_norm <= 0:
+            raise ValueError("max_grad_norm debe ser finito y > 0")
+
+    ids = np.asarray(token_ids)
+    if ids.ndim != 1:
+        raise ValueError("token_ids debe tener forma [sequence]")
+    if not np.issubdtype(ids.dtype, np.integer) or np.issubdtype(ids.dtype, np.bool_):
+        raise TypeError("token_ids debe contener enteros")
+    if ids.size < 2:
+        raise ValueError("se necesitan al menos dos tokens para next-token prediction")
+    if ids.size - 1 > model.config.max_context:
+        raise ValueError("la secuencia supera el contexto máximo del modelo")
+    if np.any(ids < 0) or np.any(ids >= model.config.vocab_size):
+        raise ValueError("token_id fuera del vocabulario")
+
+    inputs = ids[:-1].astype(np.int64, copy=False)
+    targets = ids[1:].astype(np.int64, copy=False)
+    logits, cache = model.forward_with_cache(inputs)
+    loss, logits_gradient = next_token_cross_entropy_with_gradient(logits, targets)
+    gradients = model.backward(logits_gradient, cache)
+
+    squared_norm = sum(
+        float(np.sum(np.asarray(gradient, dtype=np.float64) ** 2, dtype=np.float64))
+        for gradient in gradients.values()
+    )
+    gradient_norm = float(np.sqrt(squared_norm))
+    if not np.isfinite(gradient_norm):
+        raise FloatingPointError("la norma global del gradiente no es finita")
+
+    clipped = False
+    if max_grad_norm is not None and gradient_norm > max_grad_norm:
+        scale = float(max_grad_norm) / (gradient_norm + 1e-12)
+        gradients = {name: gradient * scale for name, gradient in gradients.items()}
+        clipped = True
+
+    optimizer.step(model.parameter_arrays(), gradients)
+    return {
+        "loss": float(loss),
+        "gradient_norm": gradient_norm,
+        "tokens": int(targets.size),
+        "optimizer_step": int(optimizer.step_count),
+        "gradient_clipped": int(clipped),
+    }
+
+
+__all__ = ["train_step"]
