@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { csvCell, buildReviewRows, renderCsv } = require('./exportar_revision_benchmarks');
+const { csvCell, buildReviewRows, renderCsv, safeSpreadsheetText } = require('./exportar_revision_benchmarks');
 
 function valid() {
   return {
@@ -44,4 +44,14 @@ test('produce CSV determinista con encabezados y CRLF', () => {
   assert.match(csv, /^"dataset","id","text"/);
   assert.match(csv, /"¿Qué tal, ""Nova""?"/);
   assert.ok(csv.endsWith('\r\n'));
+});
+
+
+test('neutraliza celdas que podrían ejecutarse como fórmulas de hoja de cálculo', () => {
+  assert.equal(safeSpreadsheetText('=1+1'), "'=1+1");
+  assert.equal(safeSpreadsheetText('  @SUM(A1:A2)'), "'  @SUM(A1:A2)");
+  assert.equal(safeSpreadsheetText('+cmd'), "'+cmd");
+  assert.equal(safeSpreadsheetText('-1+2'), "'-1+2");
+  assert.equal(safeSpreadsheetText('texto normal'), 'texto normal');
+  assert.match(csvCell('=HYPERLINK("https://example.com")'), /^"'=HYPERLINK/);
 });
