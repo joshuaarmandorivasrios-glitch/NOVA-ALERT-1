@@ -32,6 +32,8 @@ jobs:
           node --check tools/validar_benchmarks.js
           node --check tools/validar_triage_benchmark.js
           node --check src/web/search-provider.js
+          node --check src/web/crossref-provider.js
+          node --check src/web/federated-provider.js
           node --check src/web/source-fetcher.js
           node --check src/web/extract-html.js
           node --check src/web/web-bridge.js
