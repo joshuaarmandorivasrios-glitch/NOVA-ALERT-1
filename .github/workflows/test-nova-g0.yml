@@ -9,6 +9,7 @@ on:
       - "tests/test_nova_g0_*.py"
       - "scripts/run_nova_g0_microtraining.py"
       - "scripts/run_nova_g0_generalization.py"
+      - "scripts/run_nova_g0_generalization_sweep.py"
       - ".github/workflows/test-nova-g0.yml"
   pull_request:
     branches:
@@ -46,3 +47,5 @@ jobs:
         run: python scripts/run_nova_g0_microtraining.py
       - name: Evaluar separación y generalización sintética
         run: python scripts/run_nova_g0_generalization.py
+      - name: Diagnóstico multi-semilla de generalización
+        run: python scripts/run_nova_g0_generalization_sweep.py
