@@ -1,0 +1,54 @@
+import fs from "node:fs";
+import path from "node:path";
+import { inflateRawSync } from "node:zlib";
+const archive = fs.readFileSync("Proyecto_Nova_v3.zip");
+function extractZipEntry(buffer, wanted) {
+  let end = -1;
+  for (let i = buffer.length - 22; i >= Math.max(0, buffer.length - 65558); i--) {
+    if (buffer.readUInt32LE(i) === 0x06054b50) { end = i; break; }
+  }
+  if (end < 0) throw new Error("ZIP inválido: falta el directorio central.");
+  const count = buffer.readUInt16LE(end + 10);
+  let cursor = buffer.readUInt32LE(end + 16);
+  for (let n = 0; n < count; n++) {
+    if (buffer.readUInt32LE(cursor) !== 0x02014b50) throw new Error("Entrada ZIP inválida.");
+    const method = buffer.readUInt16LE(cursor + 10);
+    const size = buffer.readUInt32LE(cursor + 20);
+    const nameLength = buffer.readUInt16LE(cursor + 28);
+    const extraLength = buffer.readUInt16LE(cursor + 30);
+    const commentLength = buffer.readUInt16LE(cursor + 32);
+    const localOffset = buffer.readUInt32LE(cursor + 42);
+    const name = buffer.subarray(cursor + 46, cursor + 46 + nameLength).toString("utf8");
+    if (name === wanted) {
+      if (buffer.readUInt32LE(localOffset) !== 0x04034b50) throw new Error("Cabecera ZIP local inválida.");
+      const localName = buffer.readUInt16LE(localOffset + 26);
+      const localExtra = buffer.readUInt16LE(localOffset + 28);
+      const start = localOffset + 30 + localName + localExtra;
+      const compressed = buffer.subarray(start, start + size);
+      if (method === 0) return compressed.toString("utf8");
+      if (method === 8) return inflateRawSync(compressed).toString("utf8");
+      throw new Error("Método ZIP no compatible: " + method);
+    }
+    cursor += 46 + nameLength + extraLength + commentLength;
+  }
+  throw new Error("No se encontró " + wanted + " en el ZIP.");
+}
+let html = extractZipEntry(archive, "publicado.html");
+const css = fs.readFileSync("ui/styles.css", "utf8");
+const shell = fs.readFileSync("ui/shell.html", "utf8");
+const styleEnd = html.indexOf("</style>");
+if (styleEnd < 0) throw new Error("No se encontró el estilo original.");
+html = html.slice(0, styleEnd) + css + html.slice(styleEnd);
+const scriptAt = html.indexOf("<script>");
+if (scriptAt < 0) throw new Error("No se encontró el script original.");
+html = html.slice(0, html.indexOf("</style>") + 8) + shell + html.slice(scriptAt);
+html = html.replace("add('Hola, soy Nova 👋 Pregúntame algo o dime: hazme una taza roja.');", "");
+html = html.replace("function add(t,u,n,src){const p=", "function add(t,u,n,src){const w=$('welcome');if(w)w.remove();const p=");
+html = html.replace("function open_(c){cur=c;$('c').textContent='';mute=true;", "function open_(c){cur=c;$('c').textContent='';if(!c.m.length){const tpl=$('welcome-template');if(tpl)$('c').append(tpl.content.cloneNode(true))}mute=true;");
+html = html.replaceAll("🧠 Olvidar lo aprendido", "Olvidar lo aprendido").replaceAll("🧠 ¿Seguro?", "¿Seguro?");
+html = html.replace("</script>", "</script><script>document.addEventListener('click',e=>{const b=e.target.closest('[data-prompt]');if(b){document.getElementById('t').value=b.dataset.prompt;document.getElementById('b').click()}});</script>");
+html = "<!doctype html><html lang=\"es\"><head><meta charset=\"utf-8\">" + html + "</html>";
+fs.mkdirSync("dist", { recursive: true });
+fs.writeFileSync(path.join("dist", "index.html"), html);
+const emojis = (html.match(/[\u{1F300}-\u{1FAFF}]/gu) || []).length;
+console.log("Nova build listo. Bytes:", Buffer.byteLength(html), "Emojis restantes:", emojis);
