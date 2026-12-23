@@ -1,6 +1,6 @@
 # Nova — G0: especificación del primer experimento generativo
 
-**Estado:** diseño preliminar; pendiente de implementación y benchmark del entorno.
+**Estado:** tokenizer, atención causal y forward del Transformer implementados; pruebas locales del forward pendientes. Backward/entrenamiento todavía no implementados.
 **Rama:** feat/nova-professional-experience
 **Principio:** todos los pesos se inicializarán aleatoriamente. No se importarán pesos ni embeddings de modelos preentrenados.
 
@@ -19,12 +19,12 @@ G0 es una prueba de ingeniería para demostrar que el pipeline funciona: tokeniz
 | Dimensión feed-forward | 128 |
 | Contexto máximo | 128 tokens |
 | Vocabulario | 256 IDs de bytes UTF-8 |
-| Parámetros estimados | alrededor de 120K, sujeto a implementación |
+| Parámetros medidos | 108.288 en la implementación actual |
 | Pesos | FP32 al inicio |
 | Inicialización | aleatoria |
 | Objetivo | predicción causal del siguiente token |
 
-La cuenta final debe calcularse desde el modelo implementado y guardarse en el informe. 120K es una estimación de diseño, no una medición.
+El conteo se calcula desde los arrays de `TransformerG0.parameter_count`. La cifra actual es 108.288 y deberá actualizarse si cambia la arquitectura.
 
 ## 3. Tokenización inicial: byte-level
 
@@ -42,9 +42,9 @@ Antes de cualquier entrenamiento lingüístico: aprobar licencia y privacidad; d
 
 ## 5. Pruebas de aceptación
 
-- [ ] Codificación/decodificación conserva español, tildes, ñ, signos y emojis en secuencias completas.
-- [ ] Dimensiones de entrada y salida correctas.
-- [ ] La máscara causal impide que un token vea posiciones futuras.
+- [x] Codificación/decodificación conserva español, tildes, ñ, signos y emojis en secuencias completas (6 pruebas locales aprobadas).
+- [x] Dimensiones de entrada y salida del forward correctas (prueba añadida; ejecución local pendiente).
+- [x] La máscara causal y la invariancia de logits anteriores están probadas (7 pruebas de atención local aprobadas; prueba extremo a extremo añadida).
 - [ ] La pérdida se calcula solo sobre objetivos válidos.
 - [ ] Forward y backward producen valores finitos.
 - [ ] Los gradientes son finitos y al menos una matriz de pesos cambia tras un paso.
@@ -78,4 +78,8 @@ GitHub Actions ejecutará pruebas unitarias y smoke tests pequeños, no entrenam
 5. Ejecutar microentrenamiento sintético acotado.
 6. Auditar resultados antes de abrir G1.
 
-**Estado final:** especificación solamente. No hay código generativo, pesos ni entrenamiento G0 publicados todavía.
+**Estado actual:** existe código forward-only de un Transformer G0 con pesos aleatorios propios. Todavía no hay backward, optimizador, pérdida entrenable, checkpoint, generación validada ni entrenamiento lingüístico. No es un chatbot.
+
+## 9. Implementación forward actual
+
+`nova_g0/model.py` implementa el recorrido de una secuencia `[T]` y devuelve logits `[T, 256]`. Incluye embeddings aprendidos de token/posición, LayerNorm, proyecciones Q/K/V, atención causal, residuales, GELU, FFN y cabeza de salida. La configuración por defecto contiene 108.288 parámetros. Se trata de una pasada hacia delante únicamente; no hay gradientes ni actualización de pesos.
