@@ -572,3 +572,13 @@ Run CI verificado: [51365962466](https://github.com/joshuaarmandorivasrios-glitc
 - [ ] Incorporar otros proveedores solo tras revisar sus APIs, términos, licencias y límites.
 
 **Límite:** Crossref aporta metadatos de publicaciones, no garantiza acceso abierto al texto completo. Un DOI no autoriza copiar, almacenar o entrenar con el artículo. No se ha hecho ninguna solicitud real a Internet en estas pruebas; los tests usan respuestas simuladas.
+
+### WB-3.1 — prueba real controlada (2026-12-23)
+
+- [x] Añadir un script opt-in que consulta las APIs públicas de Wikipedia y Crossref sin almacenar resultados.
+- [x] Añadir un workflow manual `.github/workflows/web-live-smoke.yml`; no se ejecuta automáticamente en cada push.
+- [x] Enviar User-Agent descriptivo a Wikipedia y Crossref.
+- [x] Aplicar timeout de 12 segundos y limitar la salida a tres metadatos por proveedor.
+- [x] Añadir comprobación sintáctica del script en CI normal.
+- [ ] Ejecutar manualmente el workflow para verificar conectividad real; la prueba no se ha lanzado todavía.
+- [ ] Revisar límites y términos antes de añadir proveedores nuevos.
