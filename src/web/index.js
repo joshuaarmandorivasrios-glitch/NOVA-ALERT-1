@@ -7,6 +7,7 @@ const { createSourceFetcher } = require('./source-fetcher');
 const { createWebBridge } = require('./web-bridge');
 const { extractReadableText } = require('./extract-html');
 const { extractClaims, splitSentences, parseProposition } = require('./claim-extractor');
+const { reconcileClaims, classifyRecency, normalizeTemporalContext } = require('./claim-reconciler');
 const {
   canonicalUrl,
   normalizeEvidence,
@@ -45,5 +46,8 @@ module.exports = {
   buildEvidenceReport,
   extractClaims,
   splitSentences,
-  parseProposition
+  parseProposition,
+  reconcileClaims,
+  classifyRecency,
+  normalizeTemporalContext
 };
