@@ -60,3 +60,7 @@ Ejecuta sus pruebas con `npm run test:corpus`. Esta herramienta no recolecta dat
 El puente puede combinar Wikipedia en español y Crossref mediante `createDefaultSearchProvider()`. Crossref aporta metadatos bibliográficos (no abstracts ni texto completo); la búsqueda federada deduplica resultados y tolera fallos parciales. El modo por defecto del puente sigue siendo offline.
 
 Pruebas: `npm run test:web-providers`. La suite completa se ejecuta con `npm test`.
+
+### Prueba real de conectividad (opcional)
+
+En GitHub Actions se puede ejecutar manualmente **Prueba real controlada del puente web**. Consulta Wikipedia y Crossref con un límite pequeño, no descarga artículos ni guarda datos. La CI normal no hace llamadas externas.
