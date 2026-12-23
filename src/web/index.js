@@ -6,6 +6,7 @@ const { createFederatedSearchProvider } = require('./federated-provider');
 const { createSourceFetcher } = require('./source-fetcher');
 const { createWebBridge } = require('./web-bridge');
 const { extractReadableText } = require('./extract-html');
+const { extractClaims, splitSentences, parseProposition } = require('./claim-extractor');
 const {
   canonicalUrl,
   normalizeEvidence,
@@ -41,5 +42,8 @@ module.exports = {
   normalizeEvidence,
   groupSimilarEvidence,
   compareClaims,
-  buildEvidenceReport
+  buildEvidenceReport,
+  extractClaims,
+  splitSentences,
+  parseProposition
 };
