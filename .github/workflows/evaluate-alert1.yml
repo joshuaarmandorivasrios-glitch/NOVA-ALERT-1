@@ -28,7 +28,7 @@ jobs:
           VARIATIONS="$(find model-source -type f -name variaciones.txt -print -quit)"
           test -n "$MODEL_HTML" && test -s "$MODEL_HTML" || { echo "::error::No se encontró publicado.html dentro del ZIP."; exit 1; }
           test -n "$VARIATIONS" && test -s "$VARIATIONS" || { echo "::error::No se encontró variaciones.txt dentro del ZIP."; exit 1; }
-          echo "MODEL_HTML=$MODEL_HTML" >> "$GITHUB_ENV"
+          echo "MODEL_HTML=$GITHUB_WORKSPACE/$MODEL_HTML" >> "$GITHUB_ENV"
           echo "MODEL_DIR=$(dirname "$MODEL_HTML")" >> "$GITHUB_ENV"
           echo "VARIATIONS=$VARIATIONS" >> "$GITHUB_ENV"
           echo "Modelo encontrado: $MODEL_HTML"
