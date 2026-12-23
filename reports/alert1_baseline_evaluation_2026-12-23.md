@@ -47,17 +47,19 @@ La ausencia de duplicados exactos no descarta paráfrasis semánticamente simila
 
 ## Suite automática de código
 
-Workflow [Pruebas automáticas de Alert 1, run 51358913685](https://github.com/joshuaarmandorivasrios-glitch/NOVA-ALERT-1/actions/runs/51358913685): **SUCCESS**.
+Workflow [Pruebas automáticas de Alert 1, run 51365962466](https://github.com/joshuaarmandorivasrios-glitch/NOVA-ALERT-1/actions/runs/51365962466): **SUCCESS** en el commit `cbb2d159e7e6b636c641fc75e87bb155b0e62e0b`.
 
-| Suite | Tests | Pass | Fail |
-|---|---:|---:|---:|
-| Validación de datasets | 13 | 13 | 0 |
-| Integridad de benchmarks | 10 | 10 | 0 |
-| Métricas | 12 | 12 | 0 |
-| Exportador CSV | 5 | 5 | 0 |
-| Cargador del modelo | 9 | 8 | 0 |
+El workflow ahora extrae el ZIP original y define `MODEL_HTML` antes de `npm test`, por lo que también ejecuta la prueba de integración real del HTML.
 
-**Total:** 49 tests; 48 pasaron, 0 fallaron y 1 se omitió. La prueba omitida es la integración que requiere `MODEL_HTML`; el workflow de evaluación independiente sí cargó el HTML original y ejecutó ambos benchmarks.
+| Suite | Tests | Pass | Fail | Skip |
+|---|---:|---:|---:|---:|
+| Validación de datasets | 13 | 13 | 0 | 0 |
+| Integridad de benchmarks | 10 | 10 | 0 | 0 |
+| Métricas | 12 | 12 | 0 | 0 |
+| Exportador CSV | 5 | 5 | 0 | 0 |
+| Cargador + integración HTML | 9 | 9 | 0 | 0 |
+
+**Total:** 49 tests; **49 pasaron, 0 fallaron y 0 se omitieron**. La integración cargó el HTML original y confirmó 57 intenciones, 40 abreviaturas y la salida de humo de inferencia.
 
 ## Artefactos generados
 
