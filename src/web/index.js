@@ -1,19 +1,32 @@
 'use strict';
 
 const { createWikipediaSearchProvider } = require('./search-provider');
+const { createCrossrefSearchProvider } = require('./crossref-provider');
+const { createFederatedSearchProvider } = require('./federated-provider');
 const { createSourceFetcher } = require('./source-fetcher');
 const { createWebBridge } = require('./web-bridge');
 const { extractReadableText } = require('./extract-html');
 
+function createDefaultSearchProvider(options = {}) {
+  const providers = options.providers || [
+    createWikipediaSearchProvider(options.wikipedia),
+    createCrossrefSearchProvider(options.crossref)
+  ];
+  return createFederatedSearchProvider(providers, { maxResults: options.maxResults || 10 });
+}
+
 function createDefaultWebBridge(options = {}) {
-  const provider = options.searchProvider || createWikipediaSearchProvider(options.search);
+  const provider = options.searchProvider || createDefaultSearchProvider(options.search);
   const fetcher = options.sourceFetcher || createSourceFetcher(options.fetcher);
   return createWebBridge({ searchProvider: provider, sourceFetcher: fetcher, mode: options.mode || 'offline' });
 }
 
 module.exports = {
   createDefaultWebBridge,
+  createDefaultSearchProvider,
   createWikipediaSearchProvider,
+  createCrossrefSearchProvider,
+  createFederatedSearchProvider,
   createSourceFetcher,
   createWebBridge,
   extractReadableText
