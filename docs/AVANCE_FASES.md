@@ -24,18 +24,25 @@ El candidato de 200 épocas **no se promovió**: obtuvo 30/57 en validación y 3
 
 ## Fase 2 — Evaluación y robustez del modelo
 
-El banco OOD es solo de evaluación y está separado del catálogo de entrenamiento. El evaluador actual mide la confianza del clasificador; todavía no implementa una abstención fiable ni demuestra que una respuesta sea verdadera.
+Los bancos OOD y de generalización válida son solo de evaluación y están separados del catálogo de entrenamiento. Los evaluadores miden clasificación/confianza; todavía no implementan una abstención fiable ni demuestran que una respuesta sea verdadera.
 
+- [!] Ejecutar el workflow manual **Evaluar Alert 1 (baseline independiente)** y descargar `alert1-baseline-evaluation`; todavía no hay resultados de esta ejecución.
 - [ ] Ejecutar el workflow de 500 épocas desde GitHub Actions.
 - [ ] Revisar artefactos y métricas completas del candidato.
 - [ ] Comparar contra baseline con exactitud y macro-F1 en conjuntos reservados.
-- [x] Crear un conjunto OOD independiente de 49 preguntas: entidades inventadas, hechos futuros, referencias no verificadas, preguntas compuestas, contradicciones, entradas sin sentido, datos no disponibles y preguntas incompletas.
+- [x] Crear un conjunto OOD independiente v1 de 49 preguntas y registrar su primer resultado.
+- [x] Ampliar OOD a 69 casos en `datasets/alert1_ood_benchmark_v2.json`, incluyendo mezcla de idiomas, errores, referencias ambiguas, contradicciones y consultas compuestas.
 - [x] Crear `tools/evaluar_ood.js` para medir confianza alta en consultas OOD sin modificar el modelo.
-- [x] Ejecutar una prueba de humo del evaluador con el modelo publicado: «¿Quién es el presidente de Marte?» obtuvo 99.16 % de confianza; una entrada sin sentido obtuvo 11.67 %. Esto confirma que la confianza sola no permite detectar preguntas inventadas.
-- [x] Ejecutar el evaluador sobre las 49 preguntas: 2/49 superaron el umbral exploratorio 0.80 (4.08 %). Los dos casos de mayor riesgo se clasificaron como `ciencia` con 0.8516 y 0.8243.
-- [x] Guardar informe reproducible: `reports/alert1_ood_baseline_2026-12-22.md`.
-- [ ] Diseñar rechazo con señales múltiples: el umbral softmax simple no es fiable. Una prueba adicional «¿Quién es el presidente de Marte?» obtuvo 99.16 % de confianza.
-- [ ] Probar frases nuevas que no estén copiadas del catálogo.
+- [x] Ejecutar una prueba de humo histórica: «¿Quién es el presidente de Marte?» obtuvo 99.16 % de confianza; una entrada sin sentido obtuvo 11.67 %.
+- [x] Ejecutar el OOD v1: 2/49 superaron el umbral exploratorio 0.80 (4.08 %); los dos casos fueron clasificados como `ciencia` con 0.8516 y 0.8243.
+- [x] Guardar informe reproducible v1: `reports/alert1_ood_baseline_2026-12-22.md`.
+- [x] Crear un benchmark válido independiente de 50 casos, uno por intención: `datasets/alert1_generalization_benchmark_v1.json`.
+- [x] Comprobar cero colisiones exactas normalizadas con el catálogo de entrenamiento y OOD v1 al crear el benchmark válido.
+- [x] Crear `tools/evaluar_generalizacion.js` con exactitud, macro-F1, matriz de confusión, resultados por intención y ECE top-label exploratorio.
+- [x] Crear workflow manual `.github/workflows/evaluate-alert1.yml` para evaluar baseline en generalización v1 y OOD v2, y guardar ambos JSON como artefactos.
+- [ ] Ejecutar ambos bancos ampliados y revisar errores, matriz de confusión y categorías.
+- [ ] Diseñar rechazo con señales múltiples; no depender de un umbral softmax simple.
+- [ ] Validar calibración con datos suficientes; ECE del piloto será exploratorio y Brier multiclase requiere probabilidades completas.
 - [ ] No promover ningún candidato que no supere las pruebas de forma consistente.
 
 ## Informe OOD del baseline
