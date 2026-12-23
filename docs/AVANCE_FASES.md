@@ -276,3 +276,13 @@ Archivos: `tools/exportar_revision_benchmarks.js`, `tools/exportar_revision_benc
 Commits: exportador `dbef0e6`; pruebas `1be5599`; guía `a9eb2f5`; integración npm `eaa09d9`.
 
 **Alcance:** el 4/4 valida únicamente el exportador con fixtures pequeños. No se ha generado aún el CSV oficial, no se han revisado los 119 casos por una persona, no se ejecutó la suite completa ni se evaluó el modelo. La Fase 2 continúa abierta.
+
+
+### Integración de la plantilla CSV al workflow baseline — 2026-12-23
+
+- [x] Añadir al workflow un paso que genera `benchmark_review_template.csv` usando los bancos oficiales (50 generalización + 69 OOD).
+- [x] Guardar la plantilla dentro de `evaluation-output/` para que viaje en el mismo artefacto `alert1-baseline-evaluation` junto a los resultados JSON.
+- [ ] Ejecutar el workflow actualizado y comprobar que el artefacto contiene los dos JSON y el CSV de 119 filas.
+- [ ] Descargar y revisar la plantilla; no marcar casos como aprobados automáticamente.
+
+**Estado:** integración de workflow publicada en la rama; todavía no ejecutada en GitHub Actions. No se afirma que el CSV exista hasta que el workflow termine correctamente. La Fase 2 sigue abierta.
