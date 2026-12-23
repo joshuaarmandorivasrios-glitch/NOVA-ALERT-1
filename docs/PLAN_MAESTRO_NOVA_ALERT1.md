@@ -757,3 +757,19 @@ Se incorporó .github/workflows/test-alert1.yml, que se dispara en pushes y pull
 ### Diagnóstico CI — 2026-12-23
 
 El CI automático quedó publicado y GitHub lo disparó. Sin embargo, el run n.º 3 y su segundo intento terminaron en fallo antes de exponer pasos de ejecución: el job reportó cero pasos, runner_id 0 y la descarga de logs devolvió 404 BlobNotFound. No hay evidencia suficiente para atribuir el fallo al código ni para afirmar que npm test se ejecutó. Se detienen los reintentos hasta obtener el mensaje de inicialización desde la vista de GitHub Actions. El estado del CI permanece pendiente, no aprobado.
+
+
+## Estado verificado más reciente — 2026-12-23
+
+Este bloque **prevalece sobre las notas históricas anteriores que indicaban que CI y la evaluación baseline seguían pendientes**. Se conserva el historial previo para trazabilidad.
+
+- Repositorio: público; desarrollo sigue en `feat/nova-professional-experience`; `main` no se fusionó.
+- CI automático: [run 16](https://github.com/joshuaarmandorivasrios-glitch/NOVA-ALERT-1/actions/runs/51358766129) — success. Suite: 49 pruebas contabilizadas, 48 pass, 0 fail, 1 skip condicional; sintaxis y auditoría de bancos aprobadas.
+- Evaluación baseline: [run 7](https://github.com/joshuaarmandorivasrios-glitch/NOVA-ALERT-1/actions/runs/51358766140) — success. Artefacto `alert1-baseline-evaluation` disponible por 30 días con JSON de generalización, JSON OOD y CSV de 119 casos.
+- Generalización piloto: 30/50 correctas, accuracy 0.60, macro-F1 0.5367; ECE top-label 0.0967 (exploratorio).
+- OOD: 2/69 (2.90 %) con confianza ≥0.80. El umbral es exploratorio, no una política validada.
+- CSV: 119 casos pendientes de revisión humana; no se aprobaron automáticamente.
+- Fase 2 sigue abierta: revisión humana, análisis de errores, diseño/validación de abstención multi-señal y entrenamiento limpio de 500 épocas pendientes.
+- Alert 1 sigue siendo un clasificador de intenciones; no es todavía un modelo generativo autónomo.
+
+La evaluación de 50 casos es sintética y contiene un caso por intención, por lo que las métricas son un piloto diagnóstico, no una estimación representativa del rendimiento en conversaciones reales. No promover el baseline ni un candidato nuevo sin evaluación humana y pruebas independientes.
