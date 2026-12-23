@@ -312,3 +312,12 @@ Commits: exportador `dbef0e6`; pruebas `1be5599`; guía `a9eb2f5`; integración 
 Commits de corrección CSV: d440dbd, 3543386. Workflow CI añadido en este bloque.
 
 **Estado:** cambios publicados; la suite ampliada aún no está confirmada como aprobada. La Fase 2 continúa abierta.
+
+
+### Diagnóstico CI — 2026-12-23 (seguimiento)
+
+- El workflow automático sí se disparó en los pushes de esta rama.
+- La ejecución n.º 3 terminó en fallo; el reintento n.º 2 también terminó en fallo.
+- En ambas consultas de trabajo, GitHub devolvió cero pasos y no asignó runner (runner_id 0); la descarga de logs devolvió 404 BlobNotFound.
+- Por tanto, todavía no hay evidencia de que npm test haya comenzado ni de que exista un fallo de código. Tampoco se puede declarar verde el CI.
+- Próximo paso: revisar el detalle visible del run en GitHub Actions para obtener el mensaje de inicialización/runner. No realizar reintentos adicionales a ciegas.
