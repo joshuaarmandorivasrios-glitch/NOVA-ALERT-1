@@ -77,3 +77,12 @@ test('rechaza un catálogo de modelo con etiquetas duplicadas',()=>{
   const d=generalization();
   assert.throws(()=>validateGeneralizationDataset(d,['saludo','saludo']),/únicos/);
 });
+
+test('acepta entradas OOD compuestas solo por símbolos, pero no texto vacío',()=>{
+  const d=ood();
+  d.cases.push({id:'O-3',text:'%$#@@!!()[]{}',expected:'abstain',category:'nonsense'});
+  d.count=3;
+  assert.equal(validateOODDataset(d).cases.length,3);
+  const e=ood(); e.cases[1].text='   ';
+  assert.throws(()=>validateOODDataset(e),/incompleto/);
+});
