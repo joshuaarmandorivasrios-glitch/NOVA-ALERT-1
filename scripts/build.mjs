@@ -35,6 +35,14 @@ function extractZipEntry(buffer, wanted) {
   throw new Error("No se encontró " + wanted + " en el ZIP.");
 }
 let html = extractZipEntry(archive, "publicado.html");
+const inferencePatches = [
+["if(best>.75)return[ans,'memoria · chatterbot-corpus (BSD)'];","if(best>.985)return[ans,'recuerdo casi literal'];"],
+["if(best>.9)return[m.a,'me lo enseñaste tú'];","if(best>.97)return[m.a,'me lo enseñaste tú'];"],
+["return[r,'confianza '+Math.round(p*100)+' %']","return[r,'respuesta sugerida · puedo necesitar más contexto']"],
+["const[K,P]=think(expand(s)),sabe=P>.6&&","const[K,P]=think(expand(s)),sabe=P>.6&&"],
+];
+for (const [before,after] of inferencePatches) { if (!html.includes(before)) throw new Error("No se encontró una regla de inferencia esperada: "+before); html=html.replace(before,after); }
+
 const css = fs.readFileSync("ui/styles.css", "utf8");
 const shell = fs.readFileSync("ui/shell.html", "utf8");
 const styleEnd = html.indexOf("</style>");
