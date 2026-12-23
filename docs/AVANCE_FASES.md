@@ -286,3 +286,15 @@ Commits: exportador `dbef0e6`; pruebas `1be5599`; guía `a9eb2f5`; integración 
 - [ ] Descargar y revisar la plantilla; no marcar casos como aprobados automáticamente.
 
 **Estado:** integración de workflow publicada en la rama; todavía no ejecutada en GitHub Actions. No se afirma que el CSV exista hasta que el workflow termine correctamente. La Fase 2 sigue abierta.
+
+
+### Endurecimiento del CSV para hojas de cálculo — 2026-12-23
+
+- [x] Añadir neutralización de valores que podrían interpretarse como fórmulas al abrir la plantilla en Excel/Sheets.
+- [x] Aplicar la protección a todas las celdas exportadas sin modificar los JSON fuente.
+- [x] Añadir pruebas para prefijos `=`, `+`, `-` y `@`, además de texto normal.
+- [x] Documentar la medida de seguridad en la guía de revisión.
+- [ ] Ejecutar `npm run test:review-export` y después `npm test` completo en el entorno del repositorio.
+- [ ] Ejecutar el workflow actualizado y verificar el artefacto real.
+
+**Estado:** protección añadida al código y publicada; las pruebas nuevas aún no se han ejecutado en el repositorio. No declarar la plantilla oficial generada ni la Fase 2 cerrada.
