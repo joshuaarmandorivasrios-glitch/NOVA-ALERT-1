@@ -834,3 +834,10 @@ Se añadió `tools/validar_triage_benchmark.js` y su suite de pruebas; `npm test
 ## Auditoría de CI y corrección del borrador triage — 2026-12-23
 
 Los workflows de pruebas y evaluación detectaron una colisión normalizada: TRI-017 duplicaba una pregunta de credenciales del benchmark OOD v2. El validador funcionó como estaba previsto y bloqueó la ejecución. Se reformuló únicamente el texto de TRI-017; no se alteró el benchmark OOD ni se cambiaron sus etiquetas. El caso continúa pendiente de revisión humana y el dataset permanece excluido de entrenamiento. Commit correctivo: `1c5aab5ab2ef1e407726dcd87aca9a9cbbe71c3c`. La corrección queda pendiente de confirmación mediante nuevos workflows exitosos.
+
+
+## Addendum — piloto de política de decisión (2026-12-23)
+
+Se añadió `datasets/alert1_triage_benchmark_draft_v0_1.json`, un piloto de 24 casos para separar ANSWER, CLARIFY y ABSTAIN. Cada caso declara un perfil de capacidades, una justificación propuesta y un estado de revisión pendiente. El validador comprueba estructura, distribución de acciones, unicidad y colisiones normalizadas con los bancos existentes.
+
+Este artefacto es solo un borrador sintético: no se utiliza para entrenar, calibrar ni comparar oficialmente el modelo. La etiqueta final requiere revisión humana. La integración de `test:triage` en `npm test` queda como puerta de calidad para detectar daños estructurales, no para aprobar semánticamente las etiquetas.
