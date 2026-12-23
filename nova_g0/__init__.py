@@ -4,6 +4,7 @@ from .attention import causal_attention, causal_mask, stable_softmax
 from .byte_tokenizer import ByteTokenizer
 from .loss import next_token_cross_entropy, next_token_cross_entropy_with_gradient
 from .model import TransformerConfig, TransformerG0
+from .ops import layer_norm_backward, layer_norm_forward, linear_backward, linear_forward
 
 __all__ = [
     "ByteTokenizer",
@@ -13,5 +14,9 @@ __all__ = [
     "causal_mask",
     "next_token_cross_entropy",
     "next_token_cross_entropy_with_gradient",
+    "layer_norm_backward",
+    "layer_norm_forward",
+    "linear_backward",
+    "linear_forward",
     "stable_softmax",
 ]
