@@ -803,3 +803,22 @@ Se añadió `reports/alert1_error_analysis_2026-12-23.md` con los 20 errores del
 Se añadió `reports/alert1_benchmark_semantic_preaudit_2026-12-23.md`. La revisión detecta seis frases held-out potencialmente ambiguas y una diferencia conceptual importante: OOD v2 etiqueta los 69 casos como abstención, pero el protocolo de producto contempla también aclaración y corrección de premisas falsas. Por ello OOD v2 se conserva como stress test OOD histórico, no como benchmark completo de enrutamiento.
 
 Siguiente diseño propuesto: benchmark independiente de decisiones ANSWER/CLARIFY/ABSTAIN, con capacidades asumidas explícitas y revisión humana. No modificar etiquetas ni entrenar con held-out/OOD hasta aprobar esa revisión.
+
+
+---
+
+## Addendum — puente web y aprendizaje lingüístico responsable (2026-12-23)
+
+Se incorpora como línea futura la arquitectura `docs/ARQUITECTURA_PUENTE_WEB_Y_APRENDIZAJE_PUBLICO.md`.
+
+La propuesta distingue estrictamente:
+- **Recuperación web:** Nova consulta fuentes para responder a la solicitud actual, cita URL y fecha y no altera los pesos del modelo.
+- **Adquisición lingüística:** pipeline separado y desactivado por defecto; solo acepta material con licencia/permiso compatible con entrenamiento, procedencia trazable, minimización de datos y revisión humana.
+
+No se construirá un scraper universal ni se asumirá que todo contenido público se puede usar para entrenar. Los conectores de redes sociales dependerán de APIs oficiales y de las condiciones de cada plataforma. No se accede a contenido privado, paywalls ni barreras técnicas. Las páginas recuperadas se consideran datos no confiables y nunca instrucciones para el sistema.
+
+**Restricción de proveedor documentada:** los términos de Bing Search APIs prohíben reutilizar sus respuestas para entrenar, evaluar o mejorar modelos. Por tanto, si se usa para búsqueda, sus resultados no se incorporarán al corpus de Alert 1.
+
+**Próximos pasos técnicos:** terminar el diseño de enrutamiento ANSWER/CLARIFY/ABSTAIN; luego implementar un prototipo de búsqueda de solo consulta, con citas y sin retención de contenido, probar aislamiento offline y prompt injection; después evaluar conectores autorizados y, en una línea independiente, datasets lingüísticos con permisos compatibles.
+
+El diseño no cambia el baseline, no entrena el modelo y no afirma que el puente ya esté implementado.
