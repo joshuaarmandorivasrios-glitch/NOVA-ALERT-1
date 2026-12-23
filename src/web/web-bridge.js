@@ -24,7 +24,9 @@ function createWebBridge({ searchProvider, sourceFetcher, mode = 'offline' } = {
           url: item.url,
           snippet: item.snippet,
           publishedAt: item.publishedAt ?? null,
-          provider: item.provider
+          provider: item.provider,
+          sourceType: item.sourceType || 'web_page',
+          doi: item.doi ?? null
         }))
       };
     },
