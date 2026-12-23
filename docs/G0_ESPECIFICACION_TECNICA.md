@@ -74,7 +74,7 @@ GitHub Actions ejecutará pruebas unitarias y smoke tests pequeños, no entrenam
 
 1. Validar en Termux el primer paso de entrenamiento causal.
 2. Validar evaluación next-token de solo lectura y ponderada por token.
-3. Ejecutar un experimento sintético controlado y medir pérdida inicial/final sin confundir memorización con comprensión.
+3. Ejecutar el script scripts/run_nova_g0_microtraining.py y registrar pérdida inicial/final sin confundir memorización con comprensión.
 4. Diseñar checkpoints reanudables y pruebas de guardar/cargar.
 5. Auditar resultados antes de abrir G1.
 
@@ -111,3 +111,8 @@ Pruebas nuevas en `tests/test_nova_g0_optimizer.py` verifican la fórmula del pr
 **Paso de entrenamiento:** `nova_g0/training.py` implementa `train_step`: desplaza la secuencia para next-token prediction, ejecuta forward, calcula cross-entropy, retropropaga, aplica clipping global opcional y actualiza los parámetros con Adam. Devuelve pérdida, norma del gradiente, cantidad de tokens y número de paso. `train_sequence_steps` permite repetir un número explícito y limitado de pasos sobre secuencias pequeñas, recorriéndolas en orden cíclico y determinista. Cada secuencia actualiza los pesos antes de procesar la siguiente; no es entrenamiento batch paralelo. `evaluate_sequence_loss` calcula la pérdida next-token ponderada por cantidad de tokens sin modificar pesos ni estado de Adam, para comparar evaluación antes y después del microentrenamiento.
 
 **Límites:** aún no hay entrenamiento por batches ni corpus, scheduler, weight decay, checkpoint reanudable ni generación autoregresiva validada. El ejemplo cuadrático y el smoke test del Transformer son pruebas de ingeniería, no evidencia de comprensión o diálogo competente.
+
+
+## 13. Experimento sintético controlado
+
+El script `scripts/run_nova_g0_microtraining.py` crea un Transformer diminuto con semilla fija y una sola secuencia artificial de cinco IDs. Ejecuta 60 pasos secuenciales de Adam por defecto, calcula la pérdida inicial y final con evaluación de solo lectura e informa si hubo descenso. No descarga ni lee corpus, no usa conversaciones y no guarda checkpoints. El resultado solo mide ajuste a esa secuencia; no representa entrenamiento lingüístico ni comprensión. La ejecución y sus cifras deben confirmarse en el entorno local antes de aceptar el criterio de descenso reproducible.
