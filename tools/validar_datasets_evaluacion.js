@@ -42,7 +42,7 @@ function validateOODDataset(dataset) {
   }
   return dataset;
 }
-function validateGeneralizationDataset(dataset) {
+function validateGeneralizationDataset(dataset, modelIntents) {
   if (!dataset || typeof dataset !== 'object' || Array.isArray(dataset) ||
       dataset.purpose !== 'independent_valid_generalization_evaluation') {
     throw new Error('El archivo no está marcado como benchmark de generalización.');
@@ -52,6 +52,13 @@ function validateGeneralizationDataset(dataset) {
   uniqueStrings(dataset.intents, 'Las intenciones de generalización');
   if (dataset.cases.length !== dataset.intents.length) {
     throw new Error('El piloto debe contener exactamente un caso por intención.');
+  }
+  if (modelIntents !== undefined) {
+    uniqueStrings(modelIntents, 'Las intenciones del modelo');
+    const modelSet = new Set(modelIntents);
+    for (const intent of dataset.intents) {
+      if (!modelSet.has(intent)) throw new Error('La intención del benchmark no existe en el modelo: ' + intent);
+    }
   }
   const intentSet = new Set(dataset.intents), counts = new Map(dataset.intents.map(x => [x, 0]));
   for (const item of dataset.cases) {
