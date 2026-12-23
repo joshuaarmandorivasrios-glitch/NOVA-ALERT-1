@@ -1,0 +1,44 @@
+name: Evaluar Alert 1 (baseline independiente)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Extraer el modelo publicado original
+        run: |
+          mkdir -p model-source evaluation-output
+          unzip -q Proyecto_Nova_v3.zip -d model-source
+          test -s model-source/publicado.html
+          test -s model-source/variaciones.txt
+      - name: Validar sintaxis de evaluadores
+        run: |
+          node --check tools/evaluar_ood.js
+          node --check tools/evaluar_generalizacion.js
+      - name: Evaluar generalización válida (50 casos)
+        run: |
+          cd model-source
+          node ../tools/evaluar_generalizacion.js publicado.html ../datasets/alert1_generalization_benchmark_v1.json > ../evaluation-output/generalizacion_baseline.json
+      - name: Evaluar entradas OOD (69 casos)
+        run: |
+          cd model-source
+          node ../tools/evaluar_ood.js publicado.html ../datasets/alert1_ood_benchmark_v2.json > ../evaluation-output/ood_baseline.json
+      - name: Guardar resultados
+        uses: actions/upload-artifact@v4
+        with:
+          name: alert1-baseline-evaluation
+          path: evaluation-output/
+          if-no-files-found: error
+          retention-days: 30
