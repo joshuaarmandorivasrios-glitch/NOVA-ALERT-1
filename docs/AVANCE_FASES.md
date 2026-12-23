@@ -26,7 +26,7 @@ El candidato de 200 épocas **no se promovió**: obtuvo 30/57 en validación y 3
 
 Los bancos OOD y de generalización válida son solo de evaluación y están separados del catálogo de entrenamiento. Los evaluadores miden clasificación/confianza; todavía no implementan una abstención fiable ni demuestran que una respuesta sea verdadera.
 
-- [!] Ejecutar el workflow manual **Evaluar Alert 1 (baseline independiente)** y descargar `alert1-baseline-evaluation`; todavía no hay resultados de esta ejecución.
+- [!] Ejecutar el workflow manual **Evaluar Alert 1 (baseline independiente)** y descargar `alert1-baseline-evaluation`; el archivo ya está publicado en `main` (commit `87fda1d1b79c013f34cbbbc9dbdc5987343ff643`), pero todavía no hay resultados de ejecución.
 - [ ] Ejecutar el workflow de 500 épocas desde GitHub Actions.
 - [ ] Revisar artefactos y métricas completas del candidato.
 - [ ] Comparar contra baseline con exactitud y macro-F1 en conjuntos reservados.
@@ -40,6 +40,7 @@ Los bancos OOD y de generalización válida son solo de evaluación y están sep
 - [x] Comprobar cero colisiones exactas normalizadas con el catálogo de entrenamiento y OOD v1 al crear el benchmark válido.
 - [x] Crear `tools/evaluar_generalizacion.js` con exactitud, macro-F1, matriz de confusión, resultados por intención y ECE top-label exploratorio.
 - [x] Crear workflow manual `.github/workflows/evaluate-alert1.yml` para evaluar baseline en generalización v1 y OOD v2, y guardar ambos JSON como artefactos.
+- [x] Publicar el mismo workflow en `main` para habilitar `workflow_dispatch`, sin fusionar la rama de desarrollo.
 - [ ] Ejecutar ambos bancos ampliados y revisar errores, matriz de confusión y categorías.
 - [x] Documentar diseño preliminar multi-señal: `docs/PROTOCOLO_ABSTENCION_ALERT1.md` (todavía no implementado ni validado).
 - [ ] Diseñar rechazo con señales múltiples; no depender de un umbral softmax simple.
@@ -77,4 +78,5 @@ El baseline publicado se evaluó con los 49 casos. Dos preguntas superaron 0.80 
 
 ## Acción manual pendiente
 
-Abrir **Actions → Entrenar Alert 1 (candidato limpio) → Run workflow** en GitHub. El workflow todavía no tiene una ejecución registrada para el commit de referencia; el artefacto de 500 épocas no está disponible aún.
+- Evaluación baseline: abrir [Evaluar Alert 1 (baseline independiente)](https://github.com/joshuaarmandorivasrios-glitch/NOVA-ALERT-1/actions/workflows/evaluate-alert1.yml) y pulsar **Run workflow**. El workflow ya está disponible en `main`, pero aún no hay ejecución ni artefactos.
+- Entrenamiento 500 épocas: abrir **Actions → Entrenar Alert 1 (candidato limpio) → Run workflow**. El artefacto de 500 épocas no está disponible aún.
