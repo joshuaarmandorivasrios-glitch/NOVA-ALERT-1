@@ -82,7 +82,7 @@ test('OOD vacío no divide por cero y conserva categorías declaradas', () => {
 
 test('rechaza umbral y etiquetas de clasificación inválidos', () => {
   assert.throws(() => summarizeOod([], { threshold: 2 }), /threshold/);
-  assert.throws(() => summarizeClassification([], ['a', 'a']), /etiquetas únicas/);
+  assert.throws(() => summarizeClassification([], ['a', 'a']), /etiquetas de texto únicas/);
 });
 
 
