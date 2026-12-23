@@ -29,6 +29,7 @@ function summarizeClassification(rows, expectedLabels, binCount = 10) {
     matrix[row.expected_intent][row.predicted_intent]++;
   }
 
+  const rawF1 = [];
   const perIntent = expectedLabels.map(intent => {
     const tp = matrix[intent][intent] || 0;
     const fp = rows.filter(row => row.expected_intent !== intent && row.predicted_intent === intent).length;
@@ -36,6 +37,7 @@ function summarizeClassification(rows, expectedLabels, binCount = 10) {
     const precision = tp + fp ? tp / (tp + fp) : 0;
     const recall = tp + fn ? tp / (tp + fn) : 0;
     const f1 = precision + recall ? 2 * precision * recall / (precision + recall) : 0;
+    rawF1.push(f1);
     return { intent, support: tp + fn, correct: tp, precision: round(precision), recall: round(recall), f1: round(f1) };
   });
   const correct = rows.filter(row => row.expected_intent === row.predicted_intent).length;
@@ -54,12 +56,14 @@ function summarizeClassification(rows, expectedLabels, binCount = 10) {
   let ece = 0;
   for (const bin of bins) {
     if (bin.count) {
-      bin.mean_confidence = round(bin.mean_confidence / bin.count);
-      bin.accuracy = round(bin.accuracy / bin.count);
-      ece += bin.count / (rows.length || 1) * Math.abs(bin.accuracy - bin.mean_confidence);
+      const meanConfidence = bin.mean_confidence / bin.count;
+      const binAccuracy = bin.accuracy / bin.count;
+      ece += bin.count / (rows.length || 1) * Math.abs(binAccuracy - meanConfidence);
+      bin.mean_confidence = round(meanConfidence);
+      bin.accuracy = round(binAccuracy);
     }
   }
-  const macroF1 = perIntent.length ? perIntent.reduce((sum, item) => sum + item.f1, 0) / perIntent.length : 0;
+  const macroF1 = rawF1.length ? rawF1.reduce((sum, value) => sum + value, 0) / rawF1.length : 0;
   return {
     total: rows.length,
     correct,
