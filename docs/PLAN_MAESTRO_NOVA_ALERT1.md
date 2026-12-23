@@ -727,3 +727,12 @@ Se añadió una utilidad para convertir los dos bancos actuales en una plantilla
 **Pendiente:** ejecutar `npm test` completo; generar la plantilla con los bancos oficiales; revisar manualmente los 119 casos; ejecutar el workflow baseline y auditar los artefactos.
 
 Este bloque no modifica pesos, benchmarks ni el runtime de Nova. No representa una mejora de precisión ni cierra la Fase 2.
+
+
+## Continuidad — exportación de revisión humana en CI (2026-12-23)
+
+El workflow `.github/workflows/evaluate-alert1.yml` incorpora ahora un paso posterior a las evaluaciones que ejecuta el exportador con los bancos oficiales y escribe `evaluation-output/benchmark_review_template.csv`. El archivo queda incluido en el mismo artefacto `alert1-baseline-evaluation` que contiene los JSON de generalización y OOD.
+
+La plantilla esperada reúne 50 casos de generalización y 69 OOD. El paso usa el validador compartido y debe fallar si los bancos no cumplen el contrato. No etiqueta automáticamente los casos como aprobados ni modifica el entrenamiento.
+
+**Pendiente de ejecución:** repetir manualmente el workflow en la rama `feat/nova-professional-experience`, confirmar que el artefacto incluye ambos resultados y el CSV, descargarlo y realizar la revisión humana. Hasta entonces, no hay evidencia de que el CSV oficial se haya generado. La Fase 2 continúa abierta.
