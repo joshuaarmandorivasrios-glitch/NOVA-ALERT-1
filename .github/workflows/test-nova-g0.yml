@@ -8,6 +8,7 @@ on:
       - "nova_g0/**"
       - "tests/test_nova_g0_*.py"
       - "scripts/run_nova_g0_microtraining.py"
+      - "scripts/run_nova_g0_generalization.py"
       - ".github/workflows/test-nova-g0.yml"
   pull_request:
     branches:
@@ -42,3 +43,5 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_nova_g0_*.py' -v
       - name: Ejecutar microentrenamiento sintético controlado
         run: python scripts/run_nova_g0_microtraining.py
+      - name: Evaluar separación y generalización sintética
+        run: python scripts/run_nova_g0_generalization.py
