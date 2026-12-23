@@ -197,3 +197,11 @@ El 4/4 corresponde únicamente a los fixtures del cargador; no certifica la eval
 - [ ] Obtener y auditar resultados de generalización (50) y OOD (69).
 
 La aprobación 9/9 cubre el cargador y el contrato de inferencia del HTML original; no valida todavía la precisión de las respuestas ni la abstención.
+
+
+### Validación de inferencias y etiquetas por lote — 2026-12-23
+
+- [x] Ambos evaluadores comprueban que el archivo de 57 nombres coincide con el catálogo real de 57 salidas del modelo.
+- [x] Ambos rechazan nombres vacíos o duplicados.
+- [x] Cada resultado debe tener índice dentro del catálogo y confianza finita en [0, 1].
+- [x] Los errores de contrato detienen la evaluación y no se cuentan como predicciones válidas.
