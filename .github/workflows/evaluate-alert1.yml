@@ -59,6 +59,8 @@ jobs:
           set -euo pipefail
           cd "$MODEL_DIR"
           node "$GITHUB_WORKSPACE/tools/evaluar_ood.js" "$MODEL_HTML" "$GITHUB_WORKSPACE/datasets/alert1_ood_benchmark_v2.json" > "$GITHUB_WORKSPACE/evaluation-output/ood_baseline.json"
+      - name: Exportar plantilla de revisión humana (119 casos)
+        run: node tools/exportar_revision_benchmarks.js datasets/alert1_generalization_benchmark_v1.json datasets/alert1_ood_benchmark_v2.json evaluation-output/benchmark_review_template.csv
       - name: Guardar resultados
         uses: actions/upload-artifact@v4
         with:
