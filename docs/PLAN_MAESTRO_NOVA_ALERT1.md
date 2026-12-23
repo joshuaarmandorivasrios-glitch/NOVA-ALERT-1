@@ -538,3 +538,14 @@ No pedir al usuario que repita información que ya esté documentada. No asumir 
 **Estado de ejecución:** los validadores quedaron modificados en GitHub, pero todavía no se ha ejecutado el workflow actualizado en Actions. No se atribuyen resultados de modelo ni se marca la evaluación como superada. La ejecución manual de baseline sigue pendiente.
 
 **Siguiente paso técnico:** ejecutar la validación real de ambos evaluadores en GitHub Actions; después revisar falsos positivos/negativos y convertir el protocolo multi-señal en una implementación gradual, empezando por reglas duras de capacidad y contexto, sin usar softmax como detector único.
+
+
+### Corrección de reproducibilidad del workflow — 2026-12-23
+
+- [x] Corregir el paso de preparación para garantizar que `variaciones.txt` quede junto a `publicado.html`, porque ambos evaluadores leen ese archivo desde el directorio de trabajo del modelo.
+- [x] Exportar rutas absolutas consistentes para el HTML y el directorio del modelo.
+- [x] Actualizar `docs/PROTOCOLO_ABSTENCION_ALERT1.md`: distinguir `ANSWER`, `CLARIFY` y `ABSTAIN`; especificar precedencia de reglas duras y métricas cobertura/riesgo selectivo/rechazo válido/abstención OOD/aclaración útil.
+
+**Commit del workflow:** `52506d1`. **Commit del protocolo:** `312dbbf`.
+
+La ejecución de Actions sigue pendiente. El arreglo reduce un riesgo de ruta detectado por inspección; no se afirma que el workflow ya haya pasado.
