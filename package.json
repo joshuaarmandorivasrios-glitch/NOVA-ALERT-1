@@ -6,6 +6,7 @@
     "build": "node scripts/build.mjs",
     "test:benchmarks": "node --test tools/validar_benchmarks.test.js",
     "test:metrics": "node --test tools/metricas_evaluacion.test.js",
-    "test": "npm run test:benchmarks && npm run test:metrics"
+    "test": "npm run test:benchmarks && npm run test:metrics && npm run test:model-loader",
+    "test:model-loader": "node --test tools/cargar_modelo.test.js"
   }
 }
