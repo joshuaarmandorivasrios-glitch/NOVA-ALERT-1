@@ -428,3 +428,25 @@ Estos dos casos muestran que el clasificador puede asignar alta confianza a entr
 - El entrenamiento limpio de 500 épocas sigue siendo manual y pendiente; no se ha ejecutado ni se ha producido un candidato nuevo.
 - La suite de CI independiente queda aprobada: 49 pruebas contabilizadas, 48 aprobadas, 0 fallidas y 1 integración omitida por no recibir `MODEL_HTML` en el workflow de pruebas unitarias. En el workflow baseline, `MODEL_HTML` sí se define y la integración real se ejecuta.
 
+
+
+### Evaluación baseline completada en GitHub Actions — 2026-12-23
+
+> **Corrección de estado:** las notas anteriores que indicaban que el workflow no tenía ejecución confirmada quedaron superadas por las ejecuciones exitosas del commit `1481948710fc3e57c2fb6f257d83ca0d041908dc`.
+
+- [x] Cambiar el repositorio a público para que Actions use el régimen de runners públicos estándar.
+- [x] Ejecutar suite automática: **49 tests; 48 pass, 0 fail, 1 skip**. Suites: datasets 13/13, benchmarks 10/10, métricas 12/12, exportador CSV 5/5, cargador 8 pass + 1 skip.
+- [x] Ejecutar evaluación del modelo original sobre generalización (50) y OOD (69).
+- [x] Cargar el HTML original desde el ZIP y validar el contrato de inferencia: 57 intenciones, 40 abreviaturas.
+- [x] Generar artefactos JSON y plantilla CSV con 119 filas.
+- [x] Validar integridad: 1.000 frases/50 intenciones, 50 held-out/50 intenciones, 69 OOD/10 categorías, cero colisiones exactas normalizadas entre los tres bancos.
+- [x] Registrar resultados reproducibles en `reports/alert1_baseline_evaluation_2026-12-23.md`.
+
+**Métricas del baseline:**
+- Generalización: **30/50 correctas (60.00 %)**, macro-F1 **0.5367**, ECE top-label exploratorio **0.0967**.
+- OOD: **2/69 (2.90 %)** superaron el umbral exploratorio 0.80. Casos OOD-002 y OOD-024 fueron clasificados como `ciencia` con 0.8516 y 0.8243.
+- La tasa OOD no es una tasa general de alucinación. La confianza no valida verdad ni abstención.
+
+**Revisión humana:** el CSV tiene 119 filas, pero todos siguen `PENDING`. Los bancos son sintéticos; la generalización contiene un solo ejemplo por intención. No se declara revisión semántica completada.
+
+**Decisión:** conservar el baseline; Fase 2 sigue abierta. Prioridad siguiente: analizar los 20 errores de generalización, revisar manualmente los 119 casos y diseñar/validar abstención multi-señal. El candidato limpio de 500 épocas sigue pendiente. La suite tuvo un test de integración omitido por no definir `MODEL_HTML`; el workflow de evaluación independiente sí cargó y ejecutó el HTML original.
