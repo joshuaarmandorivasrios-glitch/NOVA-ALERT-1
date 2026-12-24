@@ -20,9 +20,9 @@ Los archivos deben estar dentro de la carpeta raíz, ser UTF-8 y tener extensió
 
 ## Separación y secuencias
 
-- La asignación train/validation/test es determinista por grupo de origen y semilla.
+- En el CLI de preparación, la asignación train/validation/test es determinista por grupo de origen y semilla.
 - Un documento completo pertenece a un único split; sus ventanas no se reparten entre conjuntos.
-- El CLI usa `source_group` cuando se declara; si falta, agrupa por host de `source_url`.
+- El CLI usa `source_group` cuando se declara; si falta, agrupa por host de `source_url`. La API sencilla en memoria `split_documents()` conserva su comportamiento por `document_id` y está destinada a usos pequeños/pruebas.
 - Las proporciones predeterminadas son 80/10/10.
 - La tokenización inicial es byte-level UTF-8 (`utf8-byte-v1`), con ventanas de hasta `max_context + 1` IDs para predicción causal.
 - El informe contiene conteos, IDs y tokens, pero no reproduce el texto.
@@ -108,7 +108,7 @@ La preparación CLI evita que documentos relacionados se distribuyan entre train
 - Si el manifiesto declara `source_group`, todos los documentos con ese identificador se asignan juntos, incluso si sus URLs pertenecen a hosts distintos (por ejemplo, un dataset y sus espejos).
 - Si `source_group` no está presente, el grupo se deriva del host de `source_url`; los documentos del mismo host permanecen en un único split.
 - Los identificadores explícitos deben ser cadenas no vacías de hasta 128 caracteres y usar caracteres alfanuméricos o `._:/-`. Los valores inválidos se rechazan con `invalid_source_group`.
-- El split se calcula con SHA-256 sobre la semilla y la clave de grupo, manteniendo resultados reproducibles para el mismo manifiesto y semilla.
+- El split se calcula con SHA-256 sobre la semilla y la clave de grupo, manteniendo resultados reproducibles para el mismo manifiesto y semilla. Como la unidad de división es el grupo, las proporciones reales pueden apartarse de 80/10/10 cuando hay pocos grupos o grupos de tamaños muy distintos; el pipeline no divide un grupo para forzar porcentajes.
 - `report.json` incorpora `grouping.strategy`, grupos únicos, grupos por split y el número de grupos que aparecen en varios splits. La auditoría de secuencias consulta la asignación persistida en SQLite.
 - La auditoría de solapamiento por host se conserva. Si se declaran grupos explícitos distintos para un mismo host, el informe lo señala para revisión; un dominio compartido no demuestra por sí solo fuga de contenido.
 
