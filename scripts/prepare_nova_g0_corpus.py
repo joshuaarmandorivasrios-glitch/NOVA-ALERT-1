@@ -26,7 +26,7 @@ from nova_g0.provenance import build_provenance_record, validate_provenance_reco
 from nova_g0.fingerprints import build_fingerprint_record, validate_fingerprint_record
 from nova_g0.reproducibility import build_run_manifest
 from nova_g0.integrity import audit_provenance_ledger
-from nova_g0.privacy import scan_sensitive_text
+from nova_g0.privacy import scan_sensitive_metadata, scan_sensitive_text
 from nova_g0.corpus import (
     ALLOWED_SUFFIXES,
     _validate_record,
@@ -165,6 +165,10 @@ def prepare_corpus(*, root: str | Path, manifest: str | Path,
                 reason = validate_provenance_record(record)
                 if reason:
                     rejected[reason] += 1
+                    continue
+                metadata_findings = scan_sensitive_metadata(record)
+                if metadata_findings:
+                    rejected[metadata_findings[0]] += 1
                     continue
 
                 document_id = record["document_id"]
