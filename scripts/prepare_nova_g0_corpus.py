@@ -182,7 +182,7 @@ def prepare_corpus(*, root: str | Path, manifest: str | Path,
                     not isinstance(raw_group, str)
                     or not raw_group.strip()
                     or len(raw_group.strip()) > 128
-                    or any(not (char.isalnum() or char in "._:/-") for char in raw_group.strip())
+                    or any(not ((char.isascii() and char.isalnum()) or char in "._:-") for char in raw_group.strip())
                 ):
                     rejected["invalid_source_group"] += 1
                     continue
