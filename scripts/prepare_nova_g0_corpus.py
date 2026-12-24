@@ -25,6 +25,7 @@ from nova_g0.byte_tokenizer import ByteTokenizer
 from nova_g0.provenance import build_provenance_record, validate_provenance_record
 from nova_g0.fingerprints import build_fingerprint_record, validate_fingerprint_record
 from nova_g0.reproducibility import build_run_manifest
+from nova_g0.integrity import audit_provenance_ledger
 from nova_g0.corpus import (
     ALLOWED_SUFFIXES,
     EMAIL_RE,
@@ -442,8 +443,19 @@ def prepare_corpus(*, root: str | Path, manifest: str | Path,
         report["fingerprints"]["audit"] = "passed"
         report["fingerprints"]["records_checked"] = fingerprint_count
 
+        provenance_count = audit_provenance_ledger(
+            temporary / "provenance.jsonl", connection, accepted_count
+        )
+        report["provenance"]["audit"] = "passed"
+        report["provenance"]["records_checked"] = provenance_count
+
         # Audita los JSONL ya escritos sin cargar el corpus ni las secuencias completas.
         sequence_counts = {name: 0 for name in ("train", "validation", "test")}
+        sequence_document_counts = {name: 0 for name in ("train", "validation", "test")}
+        connection.execute(
+            "CREATE TEMP TABLE sequence_document_audit ("
+            "document_id TEXT PRIMARY KEY, split_name TEXT NOT NULL)"
+        )
         for split_name in ("train", "validation", "test"):
             with (temporary / f"{split_name}.jsonl").open("r", encoding="utf-8") as sequence_file:
                 for line_number, line in enumerate(sequence_file, 1):
@@ -455,7 +467,8 @@ def prepare_corpus(*, root: str | Path, manifest: str | Path,
                         ) from exc
                     tokens = row.get("tokens") if isinstance(row, dict) else None
                     document_id = row.get("document_id") if isinstance(row, dict) else None
-                    if (not isinstance(document_id, str) or not isinstance(tokens, list)
+                    if (not isinstance(row, dict) or set(row) != {"document_id", "tokens"}
+                            or not isinstance(document_id, str) or not isinstance(tokens, list)
                             or not 2 <= len(tokens) <= max_context + 1
                             or any(type(token) is not int or not 0 <= token <= 255 for token in tokens)):
                         raise ValueError(
@@ -476,11 +489,32 @@ def prepare_corpus(*, root: str | Path, manifest: str | Path,
                         raise ValueError(
                             f"Grupo de origen de {document_id!r} aparece en split incorrecto: {split_name}"
                         )
+                    try:
+                        inserted = connection.execute(
+                            "INSERT OR IGNORE INTO sequence_document_audit(document_id, split_name) "
+                            "VALUES (?, ?)",
+                            (document_id, split_name),
+                        ).rowcount
+                    except sqlite3.Error as exc:
+                        raise ValueError("No se pudo auditar la asignación de secuencias") from exc
+                    if inserted:
+                        sequence_document_counts[split_name] += 1
+                    else:
+                        previous = connection.execute(
+                            "SELECT split_name FROM sequence_document_audit WHERE document_id = ?",
+                            (document_id,),
+                        ).fetchone()
+                        if previous is None or previous[0] != split_name:
+                            raise ValueError(
+                                f"Documento {document_id!r} aparece en más de un split"
+                            )
                     sequence_counts[split_name] += 1
 
         for split_name, count in sequence_counts.items():
             if count != metrics[split_name]["sequences"]:
                 raise ValueError(f"Conteo de secuencias inconsistente en {split_name}")
+            if sequence_document_counts[split_name] != metrics[split_name]["documents"]:
+                raise ValueError(f"Conteo de documentos inconsistente en {split_name}")
         if cross_split_groups != 0:
             raise ValueError("Un grupo de origen aparece en más de un split")
         report["integrity"]["group_assignment_audit"] = "passed"
