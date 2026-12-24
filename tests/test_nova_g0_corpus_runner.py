@@ -203,7 +203,7 @@ class CorpusPreparationRunnerTests(unittest.TestCase):
 
     def test_invalid_source_group_is_rejected(self):
         record = json.loads((self.root / "manifest.jsonl").read_text(encoding="utf-8"))
-        record["source_group"] = "../unsafe group"
+        record["source_group"] = "../unsafe-group"
         (self.root / "manifest.jsonl").write_text(
             json.dumps(record) + "\n", encoding="utf-8"
         )
