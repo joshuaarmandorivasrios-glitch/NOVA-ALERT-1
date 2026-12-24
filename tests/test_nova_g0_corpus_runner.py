@@ -121,7 +121,7 @@ class CorpusPreparationRunnerTests(unittest.TestCase):
         )
         record["source_title"] = "Contacto persona@example.org"
         (self.root / "manifest.jsonl").write_text(
-            json.dumps(record) + "\\n", encoding="utf-8"
+            json.dumps(record) + "\n", encoding="utf-8"
         )
         report = prepare_corpus(
             root=self.root, manifest=self.root / "manifest.jsonl",
