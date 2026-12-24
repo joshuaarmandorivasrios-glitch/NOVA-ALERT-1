@@ -145,3 +145,17 @@ Cada ejecución CLI publica provenance.jsonl, con un registro por documento acep
 report.json identifica el esquema (nova-provenance-v1), el archivo y el número de registros. Los documentos que no aporten metadatos completos se rechazan con un motivo específico y no entran en los splits ni en el ledger.
 
 El esquema avanzado se exige en el CLI de preparación. La API sencilla en memoria load_documents() conserva la validación básica previa para usos pequeños y pruebas; no genera el ledger. Esta entrega cubre únicamente procedencia verificable: fingerprints, reproducibilidad avanzada, auditoría cruzada y endurecimiento de privacidad se desarrollarán en los siguientes bloques G1.4.
+
+
+### G1.4 — Huellas digitales SHA-256 (segunda entrega)
+
+El CLI genera `fingerprints.jsonl`, con un registro por documento aceptado. Cada registro contiene:
+
+- `source_sha256`: SHA-256 de los bytes originales del archivo UTF-8, antes de normalizar.
+- `normalized_content_sha256`: SHA-256 del texto normalizado y convertido a minúsculas mediante `casefold()`; permite detectar duplicados semánticamente idénticos bajo esa normalización.
+- `source_bytes` y `normalized_utf8_bytes`: tamaños medidos en bytes.
+- `schema`, `algorithm` y `document_id`: versión, algoritmo e identificador del documento.
+
+El ledger no contiene texto original ni rutas locales. La preparación compara ambos hashes con los valores guardados temporalmente en SQLite y audita formato, unicidad, correspondencia y cantidad de registros antes de publicar la salida. La auditoría de IDs usa SQLite temporal para no crear una colección en RAM proporcional al número de documentos.
+
+**Interpretación:** cambiar espacios, codificación o cualquier byte del archivo cambia `source_sha256`; cambios que desaparecen durante la normalización pueden conservar `normalized_content_sha256`. Los hashes detectan cambios, pero no prueban autoría, licencia, procedencia legal ni autenticidad de una fuente. SHA-256 tampoco es una firma digital: un atacante que pueda modificar simultáneamente el documento y su ledger puede recalcular ambos. La verificación externa y reproducibilidad se abordan en el siguiente bloque.
