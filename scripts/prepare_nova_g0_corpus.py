@@ -129,6 +129,9 @@ def prepare_corpus(*, root: str | Path, manifest: str | Path,
                 "w", encoding="utf-8", newline="\n"
             )
 
+        streams["provenance"] = (temporary / "provenance.jsonl").open(
+            "w", encoding="utf-8", newline="\\n"
+        )
         rejected = Counter()
         licenses = Counter()
         methods = Counter()
