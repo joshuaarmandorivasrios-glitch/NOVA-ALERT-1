@@ -1,20 +1,36 @@
 # NOVA — objetivo lingüístico y política comercial
 
-**Estado:** decisión de producto registrada; no autoriza corpus ni inicia entrenamiento.
+**Estado:** decisión de producto vigente; no autoriza corpus ni inicia entrenamiento.
 **Rama:** `feat/nova-professional-experience`
 
-## 1. Objetivo lingüístico
+## 1. Estrategia lingüística por etapas
 
-NOVA aprenderá español general, con atención especial al español hondureño y centroamericano.
+La prioridad inicial de NOVA es desarrollar una base funcional sólida en **español general**. Para evitar retrasos y mantener el alcance controlado, el primer ciclo de entrenamiento y evaluación se concentrará en ese idioma y variedad general.
 
-La cobertura buscada incluye:
+### Etapa 1 — Español general (prioridad actual)
 
-- Español general: vocabulario, gramática, comprensión y redacción.
-- Variedades hondureñas y centroamericanas: expresiones coloquiales, regionalismos y diferencias de uso.
-- Escritura informal: abreviaciones, errores tipográficos frecuentes, risas, alargamientos y variaciones ortográficas.
-- Pragmática conversacional: intención, tono, contexto, humor, preguntas, aclaraciones y continuidad entre turnos.
+- Vocabulario y gramática del español general.
+- Comprensión de instrucciones, preguntas y contexto.
+- Redacción clara, resumen, explicación y conversación natural.
+- Coherencia entre turnos, intención comunicativa y adaptación del registro.
+- Capacidad de responder tanto en español formal como informal, sin depender inicialmente de regionalismos específicos.
 
-No se asumirá que una expresión es universal en Honduras ni que una sola fuente representa a toda Centroamérica. Los regionalismos se documentarán con contexto, variantes y procedencia cuando sea posible. NOVA deberá poder cambiar a español neutro/formal cuando la situación lo requiera.
+### Etapa 2 — Variedades regionales del español
+
+Después de validar una base funcional en español general, ampliar con conjuntos de datos y evaluaciones separados para:
+- Español hondureño y centroamericano.
+- Español de otras regiones y países.
+- Regionalismos, expresiones coloquiales, abreviaciones y diferencias de uso, documentados con contexto y procedencia cuando sea posible.
+
+No se asumirá que una expresión es universal en un país o región ni que una sola fuente representa a todos sus hablantes.
+
+### Etapa 3 — Inglés y evaluación multilingüe
+
+Una vez consolidada la etapa inicial, incorporar inglés de forma planificada y evaluar comprensión, generación, cambio de idioma y consistencia. La arquitectura deberá permitir añadir otros idiomas posteriormente sin convertirlos en requisito para completar la primera etapa.
+
+### Regla de alcance
+
+La arquitectura puede prepararse desde ahora para ampliaciones lingüísticas, pero los corpus, objetivos de entrenamiento y pruebas de la primera etapa deben priorizar español general. Las investigaciones regionales ya realizadas se conservan como trabajo preparatorio para etapas futuras; no bloquean el avance de la etapa 1.
 
 ## 2. Objetivo de distribución
 
@@ -31,7 +47,7 @@ Esta intención no equivale a una autorización legal automática. Antes de inco
 - Registrar procedencia, versión, licencia, términos, método de obtención y revisión para cada documento.
 - Mantener validation, test y benchmarks reservados fuera del entrenamiento.
 
-**Caso conocido:** Ameresco-Tegucigalpa se conserva como referencia de investigación, pero CC BY-NC-SA 4.0 no es compatible de forma clara con el objetivo comercial previsto. No descargar ni entrenar con ese corpus bajo la política actual.
+**Caso conocido:** Ameresco-Tegucigalpa se conserva como referencia de investigación para una posible etapa regional, pero CC BY-NC-SA 4.0 no es compatible de forma clara con el objetivo comercial previsto. No descargar ni entrenar con ese corpus bajo la política actual.
 
 ## 3. Acceso del propietario y privacidad
 
@@ -53,21 +69,24 @@ Los datos de usuarios no se usarán para entrenar NOVA por defecto. Cualquier pr
 - NOVA será el asistente completo.
 - El generador lingüístico seguirá siendo un componente independiente y entrenado desde inicialización aleatoria, según la decisión arquitectónica vigente.
 - Alert 1 seguirá siendo el clasificador heredado e independiente.
-- Memoria, autenticación, administración, facturación y herramientas se integrarán como componentes separados, con permisos explícitos.
+- Memoria, contexto, autenticación, administración, facturación y herramientas se integrarán como componentes separados, con permisos explícitos.
+- La arquitectura deberá permitir incorporar nuevas variedades e idiomas en etapas posteriores sin exigirlos para la primera versión en español general.
 
 ## 5. Criterios antes de G3
 
 No iniciar el primer entrenamiento lingüístico real hasta que:
 
-1. Exista un corpus suficiente con uso comercial permitido y procedencia verificable.
+1. Exista un corpus suficiente para español general con uso comercial permitido y procedencia verificable.
 2. Se haya revisado privacidad, atribución y condiciones de cada fuente.
 3. Train, validation y test estén separados por fuente/grupo sin fugas conocidas.
-4. Se documente la composición lingüística, incluyendo español general y cobertura hondureña/centroamericana.
+4. Se documente la composición lingüística y se confirme que el alcance corresponde a español general de la etapa 1.
 5. Se aprueben presupuesto de cómputo, tamaño del modelo y plan de checkpoints.
 6. Se conserve una evaluación reservada independiente del entrenamiento.
 
+La falta de corpus hondureños o centroamericanos no debe bloquear G3 de la etapa 1. Esos corpus se investigarán y aprobarán cuando corresponda a la etapa regional.
+
 ## 6. Alcance y honestidad
 
-Esta decisión registra el objetivo del producto y los criterios de selección. No significa que NOVA ya comprenda jerga hondureña, que exista un corpus aprobado, que se haya entrenado un modelo lingüístico real ni que el producto esté listo para comercializarse.
+Esta decisión registra el objetivo del producto y los criterios de selección. No significa que NOVA ya comprenda español general, que exista un corpus aprobado, que se haya entrenado un modelo lingüístico real ni que el producto esté listo para comercializarse.
 
 El progreso se medirá con pruebas reproducibles y evaluación humana, no por el número de frases sintéticas ni por la caída de pérdida en entrenamiento solamente.
