@@ -134,6 +134,7 @@ class CorpusPreparationRunnerTests(unittest.TestCase):
         self.assertEqual(provenance, "")
 
 
+    def test_runner_rejects_corrupt_sequences_and_cleans_temporary_output(self):
         from scripts import prepare_nova_g0_corpus as runner
         original = runner._write_document
 
