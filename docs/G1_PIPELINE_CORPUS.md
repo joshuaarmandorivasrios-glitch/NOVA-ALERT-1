@@ -38,3 +38,21 @@ report = corpus_report(loaded["documents"], splits, max_context=128)
 ```
 
 Esta primera versión es una base de preparación y auditoría, no un entrenador por lotes. Antes de entrenar se debe revisar manualmente el manifiesto, la procedencia, las licencias, los rechazos y la distribución por fuente/idioma. No usar los datasets de evaluación de Alert 1 como corpus generativo.
+
+
+## Ejecución desde Termux
+
+Desde la raíz del repositorio, crea una carpeta de corpus con los textos y su manifiesto. La carpeta de salida debe ser nueva y estar fuera de la raíz del corpus:
+
+```bash
+python scripts/prepare_nova_g0_corpus.py \
+  --root corpus_local \
+  --manifest corpus_local/manifest.jsonl \
+  --output prepared_nova_g0 \
+  --seed 17 \
+  --max-context 128
+```
+
+El comando produce `train.jsonl`, `validation.jsonl`, `test.jsonl` y `report.json`. Cada línea de los tres primeros archivos contiene el ID del documento y una lista de IDs de bytes; nunca copia texto original al archivo de secuencias. El informe resume rechazos, licencias, métodos de colección y métricas por split.
+
+La salida se construye primero en un directorio temporal y se publica al final; una carpeta de salida existente nunca se sobrescribe. Si el proceso falla, se elimina el temporal. El procesamiento todavía carga los documentos aceptados en memoria: no usar corpus grandes hasta implementar y medir lectura por streaming. Esta herramienta prepara datos; no inicia entrenamiento.
