@@ -25,3 +25,23 @@ python -m unittest discover -s tests -p 'test_nova_g0_*.py' -v
 ```
 
 La aprobación requiere que ambas ejecuciones terminen correctamente en el entorno local y que CI esté en verde. Las pruebas sintéticas validan la mecánica del lote, no la calidad lingüística del modelo.
+
+
+## G2.2 — ciclo determinista por épocas
+
+Se añade `train_epochs`, que recorre el dataset completo en el orden recibido y llama al entrenador por lotes.
+
+- Acepta número de épocas y tamaño máximo del lote.
+- Conserva el último lote parcial cuando el total de ejemplos no es divisible por batch_size.
+- Valida el dataset completo antes de realizar actualizaciones.
+- Devuelve métricas por lote, con época, índice de lote y contador Adam.
+- No baraja los datos; el orden es reproducible.
+
+No incluye todavía checkpoints automáticos, reanudación desde una época, scheduler ni barajado con semilla. Sigue sin consumir corpus real.
+
+Pruebas locales requeridas:
+
+```bash
+python -m unittest discover -s tests -p 'test_nova_g0_batching.py' -v
+python -m unittest discover -s tests -p 'test_nova_g0_*.py' -v
+```
