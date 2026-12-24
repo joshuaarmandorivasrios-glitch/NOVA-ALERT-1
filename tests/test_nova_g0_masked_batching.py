@@ -110,6 +110,24 @@ class MaskedBatchTrainingTests(unittest.TestCase):
         self.assertEqual([item["tokens"] for item in history], [3, 2, 3, 2])
         self.assertEqual(optimizer.step_count, 4)
 
+    def test_epochs_validate_all_masks_before_first_update(self):
+        model = self.make_model()
+        optimizer = Adam()
+        before = {
+            name: value.copy() for name, value in model.parameter_arrays().items()
+        }
+        with self.assertRaises(ValueError):
+            train_epochs(
+                model, optimizer,
+                [[1, 2, 3], [4, 5, 6]],
+                epochs=2,
+                batch_size=1,
+                target_masks=[[True, True], [False, False]],
+            )
+        self.assertEqual(optimizer.step_count, 0)
+        for name, value in model.parameter_arrays().items():
+            np.testing.assert_array_equal(value, before[name])
+
     def test_conversation_serialization_feeds_masked_batch_training(self):
         encoded = encode_conversation([
             {"role": "user", "content": "¿Cuánto es 18 dividido entre 3?"},
