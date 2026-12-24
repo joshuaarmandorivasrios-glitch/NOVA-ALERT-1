@@ -52,6 +52,8 @@ def validate_example(example: object) -> str | None:
             return "empty_message"
         if scan_sensitive_text(message["content"]):
             return "possible_sensitive_content"
+        if "train_target" in message and not isinstance(message["train_target"], bool):
+            return "invalid_train_target"
     context = example.get("context")
     if not isinstance(context, dict) or not _nonempty(context.get("scenario_id")):
         return "missing_scenario_id"
