@@ -20,8 +20,9 @@ Los archivos deben estar dentro de la carpeta raíz, ser UTF-8 y tener extensió
 
 ## Separación y secuencias
 
-- La asignación train/validation/test es determinista por `document_id` y semilla.
+- La asignación train/validation/test es determinista por grupo de origen y semilla.
 - Un documento completo pertenece a un único split; sus ventanas no se reparten entre conjuntos.
+- El CLI usa `source_group` cuando se declara; si falta, agrupa por host de `source_url`.
 - Las proporciones predeterminadas son 80/10/10.
 - La tokenización inicial es byte-level UTF-8 (`utf8-byte-v1`), con ventanas de hasta `max_context + 1` IDs para predicción causal.
 - El informe contiene conteos, IDs y tokens, pero no reproduce el texto.
@@ -98,3 +99,23 @@ El informe `report.json` incorpora métricas calculadas durante la preparación 
 La deduplicación de texto normalizado y la clave primaria de documento se aplican antes de escribir secuencias. Como cada documento se asigna a un único split y cada registro JSONL conserva su `document_id`, las ventanas de un mismo documento no pueden distribuirse entre conjuntos.
 
 **Límites de esta auditoría:** la etiqueta de idioma procede del manifiesto y no se verifica lingüísticamente. La coincidencia de host es una señal de revisión, no una detección semántica de contenido duplicado. Esta fase tampoco detecta paráfrasis ni documentos casi duplicados. Antes de entrenar, se necesitará revisión de contenido y procedencia, además de una política de agrupación por fuente/dataset cuando corresponda.
+
+
+## G1.3 — Separación por grupos de origen
+
+La preparación CLI evita que documentos relacionados se distribuyan entre train, validation y test:
+
+- Si el manifiesto declara `source_group`, todos los documentos con ese identificador se asignan juntos, incluso si sus URLs pertenecen a hosts distintos (por ejemplo, un dataset y sus espejos).
+- Si `source_group` no está presente, el grupo se deriva del host de `source_url`; los documentos del mismo host permanecen en un único split.
+- Los identificadores explícitos deben ser cadenas no vacías de hasta 128 caracteres y usar caracteres alfanuméricos o `._:/-`. Los valores inválidos se rechazan con `invalid_source_group`.
+- El split se calcula con SHA-256 sobre la semilla y la clave de grupo, manteniendo resultados reproducibles para el mismo manifiesto y semilla.
+- `report.json` incorpora `grouping.strategy`, grupos únicos, grupos por split y el número de grupos que aparecen en varios splits. La auditoría de secuencias consulta la asignación persistida en SQLite.
+- La auditoría de solapamiento por host se conserva. Si se declaran grupos explícitos distintos para un mismo host, el informe lo señala para revisión; un dominio compartido no demuestra por sí solo fuga de contenido.
+
+Ejemplo de metadato para unir espejos del mismo dataset:
+
+```json
+{"document_id":"mirror-001","path":"texts/mirror-001.txt","license":"CC0-1.0","collection_method":"licensed_dataset","is_public":true,"terms_reviewed":true,"source_url":"https://mirror.example.net/data/001","source_group":"dataset:collection-v1","language":"es"}
+```
+
+Sin `source_group`, el CLI usa automáticamente `host:mirror.example.net`. No declarar el mismo grupo para fuentes que solo comparten una plataforma pero contienen colecciones independientes. La agrupación reduce una clase de fuga, pero no detecta paráfrasis, contenido casi duplicado ni relaciones semánticas entre datasets.
