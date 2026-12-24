@@ -42,6 +42,9 @@ class CorpusPreparationRunnerTests(unittest.TestCase):
         self.assertEqual(saved["seed"], 7)
         self.assertEqual(saved["documents"], 1)
         self.assertEqual(saved["tokenizer"], "utf8-byte-v1")
+        self.assertEqual(saved["processing"]["mode"], "document_streaming")
+        self.assertEqual(saved["processing"]["deduplication"], "sqlite")
+        self.assertFalse(saved["processing"]["document_ids_in_report"])
         self.assertEqual(report["outputs"]["train.jsonl"]["sequences"],
                          report["splits"]["train"]["sequences"])
         for name in ("train", "validation", "test"):
@@ -49,6 +52,44 @@ class CorpusPreparationRunnerTests(unittest.TestCase):
                 row = json.loads(line)
                 self.assertEqual(set(row), {"document_id", "tokens"})
                 self.assertTrue(all(isinstance(token, int) for token in row["tokens"]))
+
+    def test_duplicate_document_ids_and_text_are_counted_without_loading_corpus(self):
+        original = json.loads((self.root / "manifest.jsonl").read_text(encoding="utf-8"))
+        duplicate_id = dict(original, path="doc.txt")
+        duplicate_text = dict(original, document_id="doc-2", path="copy.txt")
+        (self.root / "copy.txt").write_text(
+            "ESTE DOCUMENTO DE PRUEBA CONTIENE SUFICIENTE TEXTO PARA PREPARAR SECUENCIAS.",
+            encoding="utf-8",
+        )
+        with (self.root / "manifest.jsonl").open("a", encoding="utf-8") as stream:
+            stream.write(json.dumps(duplicate_id) + "\n")
+            stream.write(json.dumps(duplicate_text) + "\n")
+
+        report = prepare_corpus(
+            root=self.root, manifest=self.root / "manifest.jsonl",
+            output=self.output, seed=7, max_context=16,
+        )
+        self.assertEqual(report["documents"], 1)
+        self.assertEqual(report["rejected_documents"], 2)
+        self.assertEqual(report["rejection_reasons"]["duplicate_document_id"], 1)
+        self.assertEqual(report["rejection_reasons"]["duplicate_text"], 1)
+
+    def test_split_assignment_is_stable_for_same_seed(self):
+        first = prepare_corpus(
+            root=self.root, manifest=self.root / "manifest.jsonl",
+            output=self.output, seed=123, max_context=16,
+        )
+        second_output = self.base / "prepared-again"
+        second = prepare_corpus(
+            root=self.root, manifest=self.root / "manifest.jsonl",
+            output=second_output, seed=123, max_context=16,
+        )
+        self.assertEqual(first["splits"], second["splits"])
+        for name in ("train", "validation", "test"):
+            self.assertEqual(
+                (self.output / f"{name}.jsonl").read_bytes(),
+                (second_output / f"{name}.jsonl").read_bytes(),
+            )
 
     def test_refuses_to_overwrite_existing_output(self):
         self.output.mkdir()
@@ -64,6 +105,23 @@ class CorpusPreparationRunnerTests(unittest.TestCase):
                 root=self.root, manifest=self.root / "manifest.jsonl",
                 output=self.root / "prepared",
             )
+
+    def test_rejects_manifest_outside_corpus_root(self):
+        external_manifest = self.base / "outside.jsonl"
+        external_manifest.write_text("", encoding="utf-8")
+        with self.assertRaises(ValueError):
+            prepare_corpus(
+                root=self.root, manifest=external_manifest,
+                output=self.output,
+            )
+
+    def test_invalid_ratios_are_rejected_before_creating_output(self):
+        with self.assertRaises(ValueError):
+            prepare_corpus(
+                root=self.root, manifest=self.root / "manifest.jsonl",
+                output=self.output, train_ratio=0.9, validation_ratio=0.2,
+            )
+        self.assertFalse(self.output.exists())
 
 
 if __name__ == "__main__":
