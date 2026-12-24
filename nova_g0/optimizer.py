@@ -144,4 +144,71 @@ class Adam:
         return gradient_norm
 
 
+    def state_dict(self) -> dict:
+        """Devuelve una copia independiente de hiperparámetros y momentos Adam."""
+        return {
+            "learning_rate": self.learning_rate,
+            "beta1": self.beta1,
+            "beta2": self.beta2,
+            "epsilon": self.epsilon,
+            "step_count": self.step_count,
+            "first_moment": {name: value.copy() for name, value in self._first_moment.items()},
+            "second_moment": {name: value.copy() for name, value in self._second_moment.items()},
+        }
+
+    def load_state_dict(self, state: Mapping, parameters: Mapping[str, np.ndarray]) -> None:
+        """Restaura el estado solo si coincide exactamente con los parámetros."""
+        if not isinstance(state, Mapping) or not isinstance(parameters, Mapping):
+            raise TypeError("state y parameters deben ser mappings")
+        required = {
+            "learning_rate", "beta1", "beta2", "epsilon", "step_count",
+            "first_moment", "second_moment",
+        }
+        if set(state) != required:
+            raise ValueError("state Adam contiene claves incompatibles")
+        candidate = Adam(
+            learning_rate=state["learning_rate"],
+            beta1=state["beta1"],
+            beta2=state["beta2"],
+            epsilon=state["epsilon"],
+        )
+        step_count = state["step_count"]
+        if isinstance(step_count, bool) or not isinstance(step_count, int) or step_count < 0:
+            raise ValueError("step_count debe ser un entero >= 0")
+        first_state = state["first_moment"]
+        second_state = state["second_moment"]
+        if not isinstance(first_state, Mapping) or not isinstance(second_state, Mapping):
+            raise TypeError("los momentos Adam deben ser mappings")
+        if set(first_state) != set(second_state):
+            raise ValueError("los conjuntos de momentos Adam no coinciden")
+        if step_count == 0 and first_state:
+            raise ValueError("un Adam sin pasos no puede contener momentos")
+        if step_count > 0 and set(first_state) != set(parameters):
+            raise ValueError("los momentos no coinciden con los parámetros")
+        first: dict[str, np.ndarray] = {}
+        second: dict[str, np.ndarray] = {}
+        for name, parameter in parameters.items():
+            if not isinstance(name, str) or not isinstance(parameter, np.ndarray):
+                raise TypeError("parámetros inválidos al restaurar Adam")
+            if step_count == 0:
+                continue
+            for source, destination, label in (
+                (first_state[name], first, "primer"),
+                (second_state[name], second, "segundo"),
+            ):
+                value = np.asarray(source)
+                if value.shape != parameter.shape or value.dtype != parameter.dtype:
+                    raise ValueError(f"momento {label} incompatible para {name}")
+                if not np.all(np.isfinite(value)):
+                    raise ValueError(f"momento {label} no finito para {name}")
+                destination[name] = value.copy()
+        self.learning_rate = candidate.learning_rate
+        self.beta1 = candidate.beta1
+        self.beta2 = candidate.beta2
+        self.epsilon = candidate.epsilon
+        self.step_count = step_count
+        self._first_moment = first
+        self._second_moment = second
+
+
 __all__ = ["Adam"]
