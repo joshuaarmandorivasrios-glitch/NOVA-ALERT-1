@@ -20,7 +20,7 @@ Este bloque no incorpora padding ni máscaras para tensores de lote; procesa sec
 Ejecutar en Termux:
 
 ```bash
-python -m unittest tests.test_nova_g0_batching -v
+python -m unittest discover -s tests -p 'test_nova_g0_batching.py' -v
 python -m unittest discover -s tests -p 'test_nova_g0_*.py' -v
 ```
 
