@@ -205,7 +205,7 @@ class CorpusPreparationRunnerTests(unittest.TestCase):
         record = json.loads((self.root / "manifest.jsonl").read_text(encoding="utf-8"))
         record["source_group"] = "../unsafe group"
         (self.root / "manifest.jsonl").write_text(
-            json.dumps(record) + "\\n", encoding="utf-8"
+            json.dumps(record) + "\n", encoding="utf-8"
         )
         report = prepare_corpus(
             root=self.root, manifest=self.root / "manifest.jsonl",
