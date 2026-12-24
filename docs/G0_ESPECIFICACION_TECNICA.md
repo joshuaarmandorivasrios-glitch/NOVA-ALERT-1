@@ -142,3 +142,16 @@ Se puede ajustar con `--steps` y `--seeds`. La referencia uniforme de exactitud 
 La tarea tiene una dificultad estructural importante: cada token inicial aparece en las secuencias de entrenamiento con dos continuaciones posibles (incrementos 1 y 2). El incremento reservado 3 requiere inferir una regla a partir del contexto, y el primer objetivo de cada secuencia no se puede identificar solo con el token inicial. Por eso las métricas deben interpretarse con cautela y no como una evaluación general de inteligencia.
 
 El barrido permite distinguir un resultado aislado dependiente de la semilla de una tendencia más estable. No cambia la arquitectura ni los datos de Alert 1.
+
+
+## 16. Diagnóstico de contexto y control algorítmico
+
+El script `scripts/run_nova_g0_context_diagnostic.py` separa dos cuestiones que el barrido anterior mezclaba parcialmente:
+
+- Exactitud completa: incluye el primer objetivo next-token, que no puede deducirse de un único ID porque el conjunto de entrenamiento contiene incrementos 1 y 2.
+- Exactitud contextual: excluye ese primer objetivo y evalúa las predicciones posteriores, cuando ya existe contexto suficiente para identificar el incremento de la secuencia.
+- Oráculo algorítmico: calcula el incremento modular a partir de los dos primeros IDs y extrapola la regla. Es un control transparente y específico de esta tarea, no una red neuronal ni una comparación de inteligencia general.
+
+Si el oráculo obtiene 100% en el patrón reservado, queda confirmado que la evaluación es resoluble a partir del contexto disponible. La diferencia entre el oráculo y G0 permite medir la dificultad de aprender esa regla con el Transformer diminuto. El resultado no debe generalizarse al lenguaje natural.
+
+Ejecución: `python scripts/run_nova_g0_context_diagnostic.py`. Admite `--steps` y `--seed`.
