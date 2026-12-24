@@ -38,3 +38,38 @@ def scan_sensitive_text(text: str) -> tuple[str, ...]:
     if CREDENTIAL_ASSIGNMENT_RE.search(text) or BEARER_RE.search(text) or KNOWN_TOKEN_RE.search(text):
         findings.append("possible_credential")
     return tuple(findings)
+
+
+
+def scan_sensitive_metadata(record: object) -> tuple[str, ...]:
+    """Revisa metadatos que pueden terminar en reportes/ledgers, sin devolver valores."""
+    if not isinstance(record, dict):
+        raise TypeError("Los metadatos deben ser un objeto.")
+    findings = []
+    fields = (
+        "document_id", "source_title", "source_url", "license_url",
+        "terms_url", "reviewer_id", "source_group", "language",
+    )
+    for field in fields:
+        value = record.get(field)
+        if not isinstance(value, str):
+            continue
+        if EMAIL_RE.search(value):
+            if "possible_personal_contact" not in findings:
+                findings.append("possible_personal_contact")
+        if PRIVATE_KEY_RE.search(value):
+            if "private_key_material" not in findings:
+                findings.append("private_key_material")
+        if (
+            CREDENTIAL_ASSIGNMENT_RE.search(value)
+            or BEARER_RE.search(value)
+            or KNOWN_TOKEN_RE.search(value)
+        ):
+            if "possible_credential" not in findings:
+                findings.append("possible_credential")
+    for field in ("document_id", "source_title", "reviewer_id"):
+        value = record.get(field)
+        if isinstance(value, str) and PHONE_RE.search(value):
+            if "possible_personal_contact" not in findings:
+                findings.append("possible_personal_contact")
+    return tuple(findings)
