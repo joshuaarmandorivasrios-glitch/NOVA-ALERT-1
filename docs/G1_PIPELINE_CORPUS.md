@@ -107,7 +107,7 @@ La preparación CLI evita que documentos relacionados se distribuyan entre train
 
 - Si el manifiesto declara `source_group`, todos los documentos con ese identificador se asignan juntos, incluso si sus URLs pertenecen a hosts distintos (por ejemplo, un dataset y sus espejos).
 - Si `source_group` no está presente, el grupo se deriva del host de `source_url`; los documentos del mismo host permanecen en un único split.
-- Los identificadores explícitos deben ser cadenas no vacías de hasta 128 caracteres y usar caracteres alfanuméricos o `._:/-`. Los valores inválidos se rechazan con `invalid_source_group`.
+- Los identificadores explícitos deben ser cadenas no vacías de hasta 128 caracteres y usar caracteres ASCII alfanuméricos o `._:-`. Los valores inválidos se rechazan con `invalid_source_group`.
 - El split se calcula con SHA-256 sobre la semilla y la clave de grupo, manteniendo resultados reproducibles para el mismo manifiesto y semilla. Como la unidad de división es el grupo, las proporciones reales pueden apartarse de 80/10/10 cuando hay pocos grupos o grupos de tamaños muy distintos; el pipeline no divide un grupo para forzar porcentajes.
 - `report.json` incorpora `grouping.strategy`, grupos únicos, grupos por split y el número de grupos que aparecen en varios splits. La auditoría de secuencias consulta la asignación persistida en SQLite.
 - La auditoría de solapamiento por host se conserva. Si se declaran grupos explícitos distintos para un mismo host, el informe lo señala para revisión; un dominio compartido no demuestra por sí solo fuga de contenido.
