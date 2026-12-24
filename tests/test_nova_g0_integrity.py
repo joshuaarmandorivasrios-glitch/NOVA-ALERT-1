@@ -83,6 +83,8 @@ class ProvenanceLedgerAuditTests(unittest.TestCase):
             dict(self.record, source_host="other.example"),
             dict(self.record, license="UNAPPROVED"),
             dict(self.record, is_public=False),
+            dict(self.record, source_group="../invalid"),
+            dict(self.record, language=7),
         ):
             self.db.execute("DROP TABLE IF EXISTS provenance_audit")
             path = self.write_records([changed])
