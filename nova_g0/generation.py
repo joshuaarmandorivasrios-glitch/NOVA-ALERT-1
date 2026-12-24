@@ -99,7 +99,12 @@ def generate(
         raise TypeError("seed debe ser int o None")
 
     prompt = list(prompt_token_ids)
-    model._validate_ids(prompt)
+    for index, token_id in enumerate(prompt):
+        if isinstance(token_id, bool) or not isinstance(token_id, (int, np.integer)):
+            raise TypeError(f"token_id en posición {index} debe ser int")
+        if not 0 <= int(token_id) < model.config.vocab_size:
+            raise ValueError(f"token_id fuera de rango en posición {index}")
+    prompt = [int(token_id) for token_id in prompt]
     _validate_sampling(temperature, top_k, top_p, eos_token_id, model.config.vocab_size)
     if max_new_tokens == 0:
         return []
