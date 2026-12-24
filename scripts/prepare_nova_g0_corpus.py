@@ -31,10 +31,11 @@ from nova_g0.corpus import (
 )
 
 
-def _split_for(document_id: str, seed: int, train_ratio: float,
+def _split_for(group_key: str, seed: int, train_ratio: float,
                validation_ratio: float) -> str:
+    """Asigna grupos completos de origen, no documentos individuales."""
     value = int.from_bytes(
-        hashlib.sha256(f"{seed}:{document_id}".encode("utf-8")).digest()[:8],
+        hashlib.sha256(f"{seed}:{group_key}".encode("utf-8")).digest()[:8],
         "big",
     ) / 2**64
     if value < train_ratio:
@@ -118,7 +119,7 @@ def prepare_corpus(*, root: str | Path, manifest: str | Path,
         connection.execute(
             "CREATE TABLE accepted (document_id TEXT PRIMARY KEY, "
             "content_hash TEXT UNIQUE, source_host TEXT NOT NULL, "
-            "language TEXT NOT NULL, split_name TEXT NOT NULL)"
+            "language TEXT NOT NULL, group_key TEXT NOT NULL, split_name TEXT NOT NULL)"
         )
         connection.commit()
 
@@ -174,16 +175,30 @@ def prepare_corpus(*, root: str | Path, manifest: str | Path,
                 content_hash = hashlib.sha256(
                     text.casefold().encode("utf-8")
                 ).hexdigest()
-                split_name = _split_for(
-                    document_id, seed, train_ratio, validation_ratio
-                )
                 source_host = (urlparse(record["source_url"]).hostname or "").lower()
                 language = str(record.get("language") or "und").strip().lower() or "und"
+                raw_group = record.get("source_group")
+                if raw_group is not None and (
+                    not isinstance(raw_group, str)
+                    or not raw_group.strip()
+                    or len(raw_group.strip()) > 128
+                    or any(not (char.isalnum() or char in "._:/-") for char in raw_group.strip())
+                ):
+                    rejected["invalid_source_group"] += 1
+                    continue
+                group_key = (
+                    f"group:{raw_group.strip().lower()}"
+                    if isinstance(raw_group, str) and raw_group.strip()
+                    else f"host:{source_host}"
+                )
+                split_name = _split_for(
+                    group_key, seed, train_ratio, validation_ratio
+                )
                 try:
                     connection.execute(
-                        "INSERT INTO accepted(document_id, content_hash, source_host, language, split_name) "
-                        "VALUES (?, ?, ?, ?, ?)",
-                        (document_id, content_hash, source_host, language, split_name),
+                        "INSERT INTO accepted(document_id, content_hash, source_host, language, group_key, split_name) "
+                        "VALUES (?, ?, ?, ?, ?, ?)",
+                        (document_id, content_hash, source_host, language, group_key, split_name),
                     )
                 except sqlite3.IntegrityError:
                     exists_id = connection.execute(
@@ -241,6 +256,21 @@ def prepare_corpus(*, root: str | Path, manifest: str | Path,
             }
             for split in ("train", "validation", "test")
         }
+        unique_groups = connection.execute(
+            "SELECT COUNT(DISTINCT group_key) FROM accepted"
+        ).fetchone()[0]
+        groups_by_split = {
+            split: connection.execute(
+                "SELECT COUNT(DISTINCT group_key) FROM accepted WHERE split_name = ?",
+                (split,),
+            ).fetchone()[0]
+            for split in ("train", "validation", "test")
+        }
+        cross_split_groups = connection.execute(
+            "SELECT COUNT(*) FROM ("
+            "SELECT group_key FROM accepted GROUP BY group_key "
+            "HAVING COUNT(DISTINCT split_name) > 1)"
+        ).fetchone()[0]
         cross_split_sources = connection.execute(
             "SELECT COUNT(*) FROM ("
             "SELECT source_host FROM accepted GROUP BY source_host "
@@ -255,9 +285,6 @@ def prepare_corpus(*, root: str | Path, manifest: str | Path,
                 "ORDER BY source_host LIMIT 20"
             ).fetchall()
         ]
-        connection.close()
-        database_path.unlink()
-
         for stream in streams.values():
             stream.flush()
             os.fsync(stream.fileno())
@@ -278,9 +305,21 @@ def prepare_corpus(*, root: str | Path, manifest: str | Path,
                     "no demuestra por sí solo una fuga de contenido."
                 ),
             },
+            "grouping": {
+                "strategy": "explicit_source_group_else_source_host",
+                "unique_groups": unique_groups,
+                "groups_by_split": groups_by_split,
+                "groups_in_multiple_splits": cross_split_groups,
+                "warning": (
+                    "Declara source_group para reunir un dataset o sus espejos "
+                    "cuando abarque varios hosts. Sin ese campo se agrupa por host."
+                ),
+            },
             "integrity": {
                 "document_ids_unique_across_splits": True,
                 "documents_kept_whole": True,
+                "source_groups_kept_whole": cross_split_groups == 0,
+                "group_assignment_audit": "not_yet_run",
                 "sequence_audit": "not_yet_run",
             },
             "splits": {
@@ -332,19 +371,33 @@ def prepare_corpus(*, root: str | Path, manifest: str | Path,
                         raise ValueError(
                             f"Secuencia inválida en {split_name}.jsonl línea {line_number}"
                         )
-                    # La asignación se valida por el mismo hash estable usado al escribir.
-                    assigned = _split_for(document_id, seed, train_ratio, validation_ratio)
-                    if assigned != split_name:
+                    # Comprueba el grupo persistido en SQLite, no solo el ID del documento.
+                    assignment = connection.execute(
+                        "SELECT group_key, split_name FROM accepted WHERE document_id = ?",
+                        (document_id,),
+                    ).fetchone()
+                    if assignment is None:
                         raise ValueError(
-                            f"Documento {document_id!r} aparece en split incorrecto: {split_name}"
+                            f"Documento desconocido en {split_name}.jsonl línea {line_number}"
+                        )
+                    group_key, stored_split = assignment
+                    assigned = _split_for(group_key, seed, train_ratio, validation_ratio)
+                    if stored_split != split_name or assigned != split_name:
+                        raise ValueError(
+                            f"Grupo de origen de {document_id!r} aparece en split incorrecto: {split_name}"
                         )
                     sequence_counts[split_name] += 1
 
         for split_name, count in sequence_counts.items():
             if count != metrics[split_name]["sequences"]:
                 raise ValueError(f"Conteo de secuencias inconsistente en {split_name}")
+        if cross_split_groups != 0:
+            raise ValueError("Un grupo de origen aparece en más de un split")
+        report["integrity"]["group_assignment_audit"] = "passed"
         report["integrity"]["sequence_audit"] = "passed"
         report["integrity"]["sequences_checked"] = sum(sequence_counts.values())
+        connection.close()
+        database_path.unlink()
 
         report_path = temporary / "report.json"
         with report_path.open("w", encoding="utf-8", newline="\n") as stream:
