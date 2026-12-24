@@ -399,7 +399,9 @@ def prepare_corpus(*, root: str | Path, manifest: str | Path,
         }
         # Audita el ledger de huellas: formato, unicidad y correspondencia de registros.
         fingerprint_count = 0
-        fingerprint_ids = set()
+        connection.execute(
+            "CREATE TEMP TABLE fingerprint_audit (document_id TEXT PRIMARY KEY)"
+        )
         with (temporary / "fingerprints.jsonl").open("r", encoding="utf-8") as fingerprint_file:
             for line_number, line in enumerate(fingerprint_file, 1):
                 try:
@@ -410,9 +412,13 @@ def prepare_corpus(*, root: str | Path, manifest: str | Path,
                 if reason:
                     raise ValueError(f"Fingerprint inválido en línea {line_number}: {reason}")
                 fingerprint_id = fingerprint["document_id"]
-                if fingerprint_id in fingerprint_ids:
-                    raise ValueError(f"Fingerprint duplicado para {fingerprint_id!r}")
-                fingerprint_ids.add(fingerprint_id)
+                try:
+                    connection.execute(
+                        "INSERT INTO fingerprint_audit(document_id) VALUES (?)",
+                        (fingerprint_id,),
+                    )
+                except sqlite3.IntegrityError as exc:
+                    raise ValueError(f"Fingerprint duplicado para {fingerprint_id!r}") from exc
                 stored = connection.execute(
                     "SELECT content_hash, source_sha256 FROM accepted WHERE document_id = ?",
                     (fingerprint_id,),
