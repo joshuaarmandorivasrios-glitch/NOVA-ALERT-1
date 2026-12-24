@@ -23,6 +23,7 @@ if str(REPO_ROOT) not in sys.path:
 
 from nova_g0.byte_tokenizer import ByteTokenizer
 from nova_g0.provenance import build_provenance_record, validate_provenance_record
+from nova_g0.fingerprints import build_fingerprint_record, validate_fingerprint_record
 from nova_g0.corpus import (
     ALLOWED_SUFFIXES,
     EMAIL_RE,
@@ -119,7 +120,7 @@ def prepare_corpus(*, root: str | Path, manifest: str | Path,
         connection.execute("PRAGMA synchronous=FULL")
         connection.execute(
             "CREATE TABLE accepted (document_id TEXT PRIMARY KEY, "
-            "content_hash TEXT UNIQUE, source_host TEXT NOT NULL, "
+            "content_hash TEXT UNIQUE, source_sha256 TEXT NOT NULL, source_host TEXT NOT NULL, "
             "language TEXT NOT NULL, group_key TEXT NOT NULL, split_name TEXT NOT NULL)"
         )
         connection.commit()
@@ -130,6 +131,9 @@ def prepare_corpus(*, root: str | Path, manifest: str | Path,
             )
 
         streams["provenance"] = (temporary / "provenance.jsonl").open(
+            "w", encoding="utf-8", newline="\n"
+        )
+        streams["fingerprints"] = (temporary / "fingerprints.jsonl").open(
             "w", encoding="utf-8", newline="\n"
         )
         rejected = Counter()
@@ -169,7 +173,9 @@ def prepare_corpus(*, root: str | Path, manifest: str | Path,
                     continue
 
                 try:
-                    text = normalize_text(path.read_text(encoding="utf-8"))
+                    source_bytes = path.read_bytes()
+                    raw_text = source_bytes.decode("utf-8")
+                    text = normalize_text(raw_text)
                 except UnicodeDecodeError:
                     rejected["invalid_utf8"] += 1
                     continue
@@ -183,6 +189,7 @@ def prepare_corpus(*, root: str | Path, manifest: str | Path,
                 content_hash = hashlib.sha256(
                     text.casefold().encode("utf-8")
                 ).hexdigest()
+                source_sha256 = hashlib.sha256(source_bytes).hexdigest()
                 source_host = (urlparse(record["source_url"]).hostname or "").lower()
                 language = str(record.get("language") or "und").strip().lower() or "und"
                 raw_group = record.get("source_group")
@@ -204,9 +211,9 @@ def prepare_corpus(*, root: str | Path, manifest: str | Path,
                 )
                 try:
                     connection.execute(
-                        "INSERT INTO accepted(document_id, content_hash, source_host, language, group_key, split_name) "
-                        "VALUES (?, ?, ?, ?, ?, ?)",
-                        (document_id, content_hash, source_host, language, group_key, split_name),
+                        "INSERT INTO accepted(document_id, content_hash, source_sha256, source_host, language, group_key, split_name) "
+                        "VALUES (?, ?, ?, ?, ?, ?, ?)",
+                        (document_id, content_hash, source_sha256, source_host, language, group_key, split_name),
                     )
                 except sqlite3.IntegrityError:
                     exists_id = connection.execute(
@@ -222,6 +229,14 @@ def prepare_corpus(*, root: str | Path, manifest: str | Path,
                 provenance_record = build_provenance_record(record, source_host)
                 streams["provenance"].write(
                     json.dumps(provenance_record, ensure_ascii=False, separators=(",", ":")) + "\n"
+                )
+                fingerprint_record = build_fingerprint_record(
+                    document_id=document_id,
+                    source_bytes=source_bytes,
+                    normalized_text=text,
+                )
+                streams["fingerprints"].write(
+                    json.dumps(fingerprint_record, ensure_ascii=False, separators=(",", ":")) + "\n"
                 )
                 byte_count = len(text.encode("utf-8"))
                 item = metrics[split_name]
@@ -366,12 +381,52 @@ def prepare_corpus(*, root: str | Path, manifest: str | Path,
                 "contains_document_text": False,
                 "contains_local_paths": False,
             },
+            "fingerprints": {
+                "schema": "nova-fingerprint-v1",
+                "file": "fingerprints.jsonl",
+                "records": accepted_count,
+                "algorithm": "sha256",
+                "covers_original_file_bytes": True,
+                "covers_normalized_text": True,
+                "contains_document_text": False,
+                "contains_local_paths": False,
+            },
             "processing": {
                 "mode": "document_streaming",
                 "deduplication": "sqlite",
                 "document_ids_in_report": False,
             },
         }
+        # Audita el ledger de huellas: formato, unicidad y correspondencia de registros.
+        fingerprint_count = 0
+        fingerprint_ids = set()
+        with (temporary / "fingerprints.jsonl").open("r", encoding="utf-8") as fingerprint_file:
+            for line_number, line in enumerate(fingerprint_file, 1):
+                try:
+                    fingerprint = json.loads(line)
+                except json.JSONDecodeError as exc:
+                    raise ValueError(f"Fingerprint JSON inválido en línea {line_number}") from exc
+                reason = validate_fingerprint_record(fingerprint)
+                if reason:
+                    raise ValueError(f"Fingerprint inválido en línea {line_number}: {reason}")
+                fingerprint_id = fingerprint["document_id"]
+                if fingerprint_id in fingerprint_ids:
+                    raise ValueError(f"Fingerprint duplicado para {fingerprint_id!r}")
+                fingerprint_ids.add(fingerprint_id)
+                stored = connection.execute(
+                    "SELECT content_hash, source_sha256 FROM accepted WHERE document_id = ?",
+                    (fingerprint_id,),
+                ).fetchone()
+                if stored is None or stored != (
+                    fingerprint["normalized_content_sha256"], fingerprint["source_sha256"]
+                ):
+                    raise ValueError(f"Fingerprint no coincide con SQLite para {fingerprint_id!r}")
+                fingerprint_count += 1
+        if fingerprint_count != accepted_count:
+            raise ValueError("Conteo de fingerprints inconsistente")
+        report["fingerprints"]["audit"] = "passed"
+        report["fingerprints"]["records_checked"] = fingerprint_count
+
         # Audita los JSONL ya escritos sin cargar el corpus ni las secuencias completas.
         sequence_counts = {name: 0 for name in ("train", "validation", "test")}
         for split_name in ("train", "validation", "test"):
@@ -467,6 +522,7 @@ def main() -> None:
               f"{metrics['tokens']} tokens, {metrics['sequences']} secuencias")
     print(f"Informe: {Path(args.output).resolve() / 'report.json'}")
     print(f"Procedencia: {Path(args.output).resolve() / 'provenance.jsonl'}")
+    print(f"Huellas SHA-256: {Path(args.output).resolve() / 'fingerprints.jsonl'}")
     print("Modo: procesamiento por documento; deduplicación SQLite.")
     print("Revisar licencias, procedencia y rechazos antes de entrenar.")
 
