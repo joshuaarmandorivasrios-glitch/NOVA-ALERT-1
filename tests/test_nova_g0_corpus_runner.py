@@ -109,7 +109,7 @@ class CorpusPreparationRunnerTests(unittest.TestCase):
             output=self.output, seed=7, max_context=16,
         )
         self.assertEqual(report["documents"], 0)
-        self.assertEqual(report["rejected"]["possible_credential"], 1)
+        self.assertEqual(report["rejection_reasons"]["possible_credential"], 1)
         for path in self.output.iterdir():
             if path.is_file():
                 self.assertNotIn(secret, path.read_text(encoding="utf-8"))
@@ -128,7 +128,7 @@ class CorpusPreparationRunnerTests(unittest.TestCase):
             output=self.output, seed=7, max_context=16,
         )
         self.assertEqual(report["documents"], 0)
-        self.assertEqual(report["rejected"]["possible_personal_contact"], 1)
+        self.assertEqual(report["rejection_reasons"]["possible_personal_contact"], 1)
         self.assertNotIn("persona@example.org", json.dumps(report))
         provenance = (self.output / "provenance.jsonl").read_text(encoding="utf-8")
         self.assertEqual(provenance, "")
