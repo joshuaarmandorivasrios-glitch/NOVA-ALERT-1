@@ -115,7 +115,25 @@ class CorpusPreparationRunnerTests(unittest.TestCase):
                 self.assertNotIn(secret, path.read_text(encoding="utf-8"))
         self.assertNotIn(secret, json.dumps(report))
 
-    def test_rejects_corrupted_sequence_before_publishing_output(self):
+    def test_runner_rejects_sensitive_source_metadata(self):
+        record = json.loads(
+            (self.root / "manifest.jsonl").read_text(encoding="utf-8")
+        )
+        record["source_title"] = "Contacto persona@example.org"
+        (self.root / "manifest.jsonl").write_text(
+            json.dumps(record) + "\\n", encoding="utf-8"
+        )
+        report = prepare_corpus(
+            root=self.root, manifest=self.root / "manifest.jsonl",
+            output=self.output, seed=7, max_context=16,
+        )
+        self.assertEqual(report["documents"], 0)
+        self.assertEqual(report["rejected"]["possible_personal_contact"], 1)
+        self.assertNotIn("persona@example.org", json.dumps(report))
+        provenance = (self.output / "provenance.jsonl").read_text(encoding="utf-8")
+        self.assertEqual(provenance, "")
+
+
         from scripts import prepare_nova_g0_corpus as runner
         original = runner._write_document
 
