@@ -12,7 +12,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from .byte_tokenizer import ByteTokenizer
-from .privacy import EMAIL_RE, PHONE_RE, scan_sensitive_text
+from .privacy import EMAIL_RE, PHONE_RE, scan_sensitive_metadata, scan_sensitive_text
 
 ALLOWED_LICENSES = {"CC0-1.0", "CC-BY-4.0", "CC-BY-SA-4.0", "PUBLIC-DOMAIN"}
 ALLOWED_METHODS = {"official_api", "licensed_dataset", "user_provided"}
@@ -78,6 +78,10 @@ def load_documents(root: str | Path, manifest_path: str | Path) -> dict:
             record, reason = _validate_record(record)
             if reason:
                 rejected.append({"line": line_number, "reason": reason})
+                continue
+            metadata_findings = scan_sensitive_metadata(record)
+            if metadata_findings:
+                rejected.append({"line": line_number, "reason": metadata_findings[0]})
                 continue
             if record["document_id"] in seen_ids:
                 rejected.append({"document_id": record["document_id"], "reason": "duplicate_document_id"})
