@@ -22,6 +22,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from nova_g0.byte_tokenizer import ByteTokenizer
+from nova_g0.provenance import build_provenance_record, validate_provenance_record
 from nova_g0.corpus import (
     ALLOWED_SUFFIXES,
     EMAIL_RE,
@@ -153,6 +154,10 @@ def prepare_corpus(*, root: str | Path, manifest: str | Path,
                 if reason:
                     rejected[reason] += 1
                     continue
+                reason = validate_provenance_record(record)
+                if reason:
+                    rejected[reason] += 1
+                    continue
 
                 document_id = record["document_id"]
                 path, reason = _safe_document_path(root_path, record["path"])
@@ -210,6 +215,10 @@ def prepare_corpus(*, root: str | Path, manifest: str | Path,
 
                 token_count, sequence_count = _write_document(
                     streams[split_name], document_id, text, tokenizer, max_context
+                )
+                provenance_record = build_provenance_record(record, source_host)
+                streams["provenance"].write(
+                    json.dumps(provenance_record, ensure_ascii=False, separators=(",", ":")) + "\\n"
                 )
                 byte_count = len(text.encode("utf-8"))
                 item = metrics[split_name]
@@ -346,6 +355,14 @@ def prepare_corpus(*, root: str | Path, manifest: str | Path,
                 f"{name}.jsonl": {"sequences": values["sequences"]}
                 for name, values in metrics.items()
             },
+            "provenance": {
+                "schema": "nova-provenance-v1",
+                "file": "provenance.jsonl",
+                "records": accepted_count,
+                "complete_for_accepted_documents": True,
+                "contains_document_text": False,
+                "contains_local_paths": False,
+            },
             "processing": {
                 "mode": "document_streaming",
                 "deduplication": "sqlite",
@@ -446,6 +463,7 @@ def main() -> None:
         print(f"{name}: {metrics['documents']} documentos, "
               f"{metrics['tokens']} tokens, {metrics['sequences']} secuencias")
     print(f"Informe: {Path(args.output).resolve() / 'report.json'}")
+    print(f"Procedencia: {Path(args.output).resolve() / 'provenance.jsonl'}")
     print("Modo: procesamiento por documento; deduplicación SQLite.")
     print("Revisar licencias, procedencia y rechazos antes de entrenar.")
 
