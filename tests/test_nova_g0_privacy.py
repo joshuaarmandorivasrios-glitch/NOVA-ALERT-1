@@ -1,6 +1,6 @@
 import unittest
 
-from nova_g0.privacy import scan_sensitive_text
+from nova_g0.privacy import scan_sensitive_metadata, scan_sensitive_text
 
 
 class SensitiveTextScanTests(unittest.TestCase):
@@ -46,6 +46,20 @@ class SensitiveTextScanTests(unittest.TestCase):
             scan_sensitive_text("La inteligencia artificial aprende patrones del lenguaje."),
             (),
         )
+
+    def test_metadata_scan_rejects_embedded_contact_and_credentials(self):
+        findings = scan_sensitive_metadata({
+            "document_id": "safe-id",
+            "source_title": "Contacto persona@example.org",
+            "source_url": "https://example.org/data?access_token=secret-token-value-123",
+            "reviewer_id": "reviewer:qa-01",
+        })
+        self.assertEqual(
+            findings,
+            ("possible_personal_contact", "possible_credential"),
+        )
+        self.assertNotIn("persona@example.org", str(findings))
+        self.assertNotIn("secret-token-value-123", str(findings))
 
     def test_rejects_non_string_input(self):
         with self.assertRaises(TypeError):
