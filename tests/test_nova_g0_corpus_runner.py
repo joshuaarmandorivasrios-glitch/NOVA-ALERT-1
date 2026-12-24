@@ -155,7 +155,7 @@ class CorpusPreparationRunnerTests(unittest.TestCase):
                 source_url=f"https://same.example.org/docs/{index}",
             ))
         (self.root / "manifest.jsonl").write_text(
-            "".join(json.dumps(row) + "\\n" for row in records), encoding="utf-8"
+            "".join(json.dumps(row) + "\n" for row in records), encoding="utf-8"
         )
         report = prepare_corpus(
             root=self.root, manifest=self.root / "manifest.jsonl",
@@ -187,7 +187,7 @@ class CorpusPreparationRunnerTests(unittest.TestCase):
                 source_url=f"https://{host}/collection/{index}",
             ))
         (self.root / "manifest.jsonl").write_text(
-            "".join(json.dumps(row) + "\\n" for row in records), encoding="utf-8"
+            "".join(json.dumps(row) + "\n" for row in records), encoding="utf-8"
         )
         report = prepare_corpus(
             root=self.root, manifest=self.root / "manifest.jsonl",
