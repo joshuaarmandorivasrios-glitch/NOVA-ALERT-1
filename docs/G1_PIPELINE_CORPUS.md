@@ -83,3 +83,18 @@ python -m unittest discover -s tests -p 'test_nova_g0_*.py' -v
 ```
 
 Las pruebas del runner comprueban escritura de los tres splits, ausencia de IDs completos en el informe, duplicados de ID y contenido, determinismo de la semilla, rutas de manifiesto y protección contra sobrescritura. El CLI prepara datos únicamente: no inicia entrenamiento.
+
+
+## G1.2 — Auditoría de distribución e integridad
+
+El informe `report.json` incorpora métricas calculadas durante la preparación y una pasada de validación de los JSONL generados:
+
+- `language_distribution`: conteo de documentos por etiqueta de idioma y split. Si el manifiesto no declara idioma, se registra como `und`; la etiqueta es metadato declarado, no detección automática del idioma.
+- `source_distribution`: cantidad de hosts únicos por split y hasta 20 hosts con más documentos por split. Se reportan hosts, no URLs completas.
+- `source_overlap`: número de hosts presentes en más de un split y hasta 20 ejemplos. Compartir dominio no prueba una fuga: puede ser una colección legítima con documentos independientes; requiere revisión.
+- `integrity`: confirma que cada ID aceptado tiene una sola asignación determinista, que las ventanas se escribieron en el split calculado para su documento y que cada secuencia contiene entre 2 y `max_context + 1` IDs enteros de byte UTF-8 (0–255).
+- `sequences_checked`: total de registros JSONL validados durante la auditoría posterior a la escritura.
+
+La deduplicación de texto normalizado y la clave primaria de documento se aplican antes de escribir secuencias. Como cada documento se asigna a un único split y cada registro JSONL conserva su `document_id`, las ventanas de un mismo documento no pueden distribuirse entre conjuntos.
+
+**Límites de esta auditoría:** la etiqueta de idioma procede del manifiesto y no se verifica lingüísticamente. La coincidencia de host es una señal de revisión, no una detección semántica de contenido duplicado. Esta fase tampoco detecta paráfrasis ni documentos casi duplicados. Antes de entrenar, se necesitará revisión de contenido y procedencia, además de una política de agrupación por fuente/dataset cuando corresponda.
