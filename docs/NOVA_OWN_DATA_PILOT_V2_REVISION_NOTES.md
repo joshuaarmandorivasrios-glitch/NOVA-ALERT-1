@@ -15,7 +15,7 @@ Todos los candidatos conservan `review_status=needs_revision` y `license_review=
 | ID | Ajuste |
 |---|---|
 | 000026 | Entrega el mensaje formal solicitado, con extensión hasta el viernes y sin inventar un motivo. |
-| 000030 | Pregunta si las 10:00 son de la mañana o de la noche antes de cerrar la invitación. |
+| 000030 | Incorpora el patio del colegio en la invitación y pregunta si las 10:00 son de la mañana o de la noche antes de cerrarla. |
 | 000033 | Solicita el texto fuente después de acordar priorizar la cobertura de los diez apartados. |
 | 000034 | Mantiene el tono amable y menciona la fecha de entrega sin inventar un día concreto. |
 | 000039 | Conserva la respuesta incorrecta como contexto con `train_target=false`; la respuesta corregida permanece como objetivo de entrenamiento. |
