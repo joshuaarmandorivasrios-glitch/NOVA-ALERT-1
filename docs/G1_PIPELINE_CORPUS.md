@@ -1,0 +1,40 @@
+# G1 — Pipeline local de preparación de corpus
+
+**Estado:** primera implementación técnica; no autoriza por sí misma ninguna fuente ni inicia entrenamiento.
+
+## Alcance
+
+`nova_g0/corpus.py` prepara documentos locales declarados en un manifiesto JSONL. No descarga datos, no hace scraping, no consulta benchmarks y no incorpora conversaciones privadas. Cada documento debe declarar procedencia, URL HTTPS, método de colección, licencia aprobada, carácter explícitamente público y revisión de términos.
+
+Licencias aceptadas inicialmente: `CC0-1.0`, `CC-BY-4.0`, `CC-BY-SA-4.0` y `PUBLIC-DOMAIN`. No ampliar esta lista automáticamente. Una licencia en allowlist no sustituye la revisión de derechos, privacidad, atribución ni condiciones específicas del dataset.
+
+## Formato del manifiesto
+
+Una entrada JSON por línea:
+
+```json
+{"document_id":"doc-001","path":"textos/doc-001.txt","license":"CC0-1.0","collection_method":"licensed_dataset","is_public":true,"terms_reviewed":true,"source_url":"https://example.org/dataset","language":"es"}
+```
+
+Los archivos deben estar dentro de la carpeta raíz, ser UTF-8 y tener extensión `.txt` o `.md`. El pipeline rechaza rutas inseguras, archivos ausentes, UTF-8 inválido, documentos muy cortos, duplicados exactos normalizados y posibles datos personales de contacto. Los rechazos se reportan con motivo; no se corrigen silenciosamente.
+
+## Separación y secuencias
+
+- La asignación train/validation/test es determinista por `document_id` y semilla.
+- Un documento completo pertenece a un único split; sus ventanas no se reparten entre conjuntos.
+- Las proporciones predeterminadas son 80/10/10.
+- La tokenización inicial es byte-level UTF-8 (`utf8-byte-v1`), con ventanas de hasta `max_context + 1` IDs para predicción causal.
+- El informe contiene conteos, IDs y tokens, pero no reproduce el texto.
+
+## Uso desde Python
+
+```python
+from nova_g0.corpus import load_documents, split_documents, build_sequences, corpus_report
+
+loaded = load_documents("corpus_local", "corpus_local/manifest.jsonl")
+splits = split_documents(loaded["documents"], seed=17)
+train_sequences = build_sequences(splits["train"], max_context=128)
+report = corpus_report(loaded["documents"], splits, max_context=128)
+```
+
+Esta primera versión es una base de preparación y auditoría, no un entrenador por lotes. Antes de entrenar se debe revisar manualmente el manifiesto, la procedencia, las licencias, los rechazos y la distribución por fuente/idioma. No usar los datasets de evaluación de Alert 1 como corpus generativo.
