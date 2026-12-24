@@ -2,6 +2,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from scripts.prepare_nova_g0_corpus import _split_for, prepare_corpus
 
@@ -96,6 +97,29 @@ class CorpusPreparationRunnerTests(unittest.TestCase):
                 self.assertEqual(set(row), {"document_id", "tokens"})
                 self.assertTrue(all(isinstance(token, int) for token in row["tokens"]))
 
+
+    def test_rejects_corrupted_sequence_before_publishing_output(self):
+        from scripts import prepare_nova_g0_corpus as runner
+        original = runner._write_document
+
+        def write_corrupt_sequence(stream, document_id, text, tokenizer, max_context):
+            result = original(stream, document_id, text, tokenizer, max_context)
+            stream.write(json.dumps({
+                "document_id": document_id,
+                "tokens": [256, 0],
+            }) + "\\n")
+            return result
+
+        with patch(
+            "scripts.prepare_nova_g0_corpus._write_document",
+            side_effect=write_corrupt_sequence,
+        ):
+            with self.assertRaisesRegex(ValueError, "Secuencia inválida"):
+                prepare_corpus(
+                    root=self.root, manifest=self.root / "manifest.jsonl",
+                    output=self.output, seed=7, max_context=16,
+                )
+        self.assertFalse(self.output.exists())
 
     def test_fingerprint_changes_when_source_bytes_change(self):
         original = (self.root / "doc.txt").read_bytes()
