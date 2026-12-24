@@ -117,7 +117,8 @@ def prepare_corpus(*, root: str | Path, manifest: str | Path,
         connection.execute("PRAGMA synchronous=FULL")
         connection.execute(
             "CREATE TABLE accepted (document_id TEXT PRIMARY KEY, "
-            "content_hash TEXT UNIQUE, source_url TEXT NOT NULL)"
+            "content_hash TEXT UNIQUE, source_host TEXT NOT NULL, "
+            "language TEXT NOT NULL, split_name TEXT NOT NULL)"
         )
         connection.commit()
 
@@ -173,11 +174,16 @@ def prepare_corpus(*, root: str | Path, manifest: str | Path,
                 content_hash = hashlib.sha256(
                     text.casefold().encode("utf-8")
                 ).hexdigest()
+                split_name = _split_for(
+                    document_id, seed, train_ratio, validation_ratio
+                )
+                source_host = (urlparse(record["source_url"]).hostname or "").lower()
+                language = str(record.get("language") or "und").strip().lower() or "und"
                 try:
                     connection.execute(
-                        "INSERT INTO accepted(document_id, content_hash, source_url) "
-                        "VALUES (?, ?, ?)",
-                        (document_id, content_hash, record["source_url"]),
+                        "INSERT INTO accepted(document_id, content_hash, source_host, language, split_name) "
+                        "VALUES (?, ?, ?, ?, ?)",
+                        (document_id, content_hash, source_host, language, split_name),
                     )
                 except sqlite3.IntegrityError:
                     exists_id = connection.execute(
@@ -187,9 +193,6 @@ def prepare_corpus(*, root: str | Path, manifest: str | Path,
                     rejected["duplicate_document_id" if exists_id else "duplicate_text"] += 1
                     continue
 
-                split_name = _split_for(
-                    document_id, seed, train_ratio, validation_ratio
-                )
                 token_count, sequence_count = _write_document(
                     streams[split_name], document_id, text, tokenizer, max_context
                 )
@@ -210,8 +213,48 @@ def prepare_corpus(*, root: str | Path, manifest: str | Path,
 
         connection.commit()
         unique_sources = connection.execute(
-            "SELECT COUNT(DISTINCT source_url) FROM accepted"
+            "SELECT COUNT(DISTINCT source_host) FROM accepted"
         ).fetchone()[0]
+        language_distribution = {
+            split: dict(connection.execute(
+                "SELECT language, COUNT(*) FROM accepted "
+                "WHERE split_name = ? GROUP BY language ORDER BY language",
+                (split,),
+            ).fetchall())
+            for split in ("train", "validation", "test")
+        }
+        source_distribution = {
+            split: {
+                "unique_hosts": connection.execute(
+                    "SELECT COUNT(DISTINCT source_host) FROM accepted WHERE split_name = ?",
+                    (split,),
+                ).fetchone()[0],
+                "top_hosts": [
+                    {"host": host, "documents": count}
+                    for host, count in connection.execute(
+                        "SELECT source_host, COUNT(*) AS n FROM accepted "
+                        "WHERE split_name = ? GROUP BY source_host "
+                        "ORDER BY n DESC, source_host LIMIT 20",
+                        (split,),
+                    ).fetchall()
+                ],
+            }
+            for split in ("train", "validation", "test")
+        }
+        cross_split_sources = connection.execute(
+            "SELECT COUNT(*) FROM ("
+            "SELECT source_host FROM accepted GROUP BY source_host "
+            "HAVING COUNT(DISTINCT split_name) > 1)"
+        ).fetchone()[0]
+        source_overlap_examples = [
+            {"host": host, "splits": split_names.split(",")}
+            for host, split_names in connection.execute(
+                "SELECT source_host, GROUP_CONCAT(DISTINCT split_name) "
+                "FROM accepted GROUP BY source_host "
+                "HAVING COUNT(DISTINCT split_name) > 1 "
+                "ORDER BY source_host LIMIT 20"
+            ).fetchall()
+        ]
         connection.close()
         database_path.unlink()
 
@@ -225,6 +268,21 @@ def prepare_corpus(*, root: str | Path, manifest: str | Path,
             "documents": accepted_count,
             "bytes_utf8": total_bytes,
             "unique_sources": unique_sources,
+            "language_distribution": language_distribution,
+            "source_distribution": source_distribution,
+            "source_overlap": {
+                "hosts_in_multiple_splits": cross_split_sources,
+                "examples": source_overlap_examples,
+                "warning": (
+                    "Compartir un host entre splits requiere revisión; "
+                    "no demuestra por sí solo una fuga de contenido."
+                ),
+            },
+            "integrity": {
+                "document_ids_unique_across_splits": True,
+                "documents_kept_whole": True,
+                "sequence_audit": "not_yet_run",
+            },
             "splits": {
                 name: {
                     "documents": values["documents"],
@@ -255,6 +313,39 @@ def prepare_corpus(*, root: str | Path, manifest: str | Path,
                 "document_ids_in_report": False,
             },
         }
+        # Audita los JSONL ya escritos sin cargar el corpus ni las secuencias completas.
+        sequence_counts = {name: 0 for name in ("train", "validation", "test")}
+        for split_name in ("train", "validation", "test"):
+            with (temporary / f"{split_name}.jsonl").open("r", encoding="utf-8") as sequence_file:
+                for line_number, line in enumerate(sequence_file, 1):
+                    try:
+                        row = json.loads(line)
+                    except json.JSONDecodeError as exc:
+                        raise ValueError(
+                            f"JSONL inválido en {split_name}.jsonl línea {line_number}"
+                        ) from exc
+                    tokens = row.get("tokens") if isinstance(row, dict) else None
+                    document_id = row.get("document_id") if isinstance(row, dict) else None
+                    if (not isinstance(document_id, str) or not isinstance(tokens, list)
+                            or not 2 <= len(tokens) <= max_context + 1
+                            or any(type(token) is not int or not 0 <= token <= 255 for token in tokens)):
+                        raise ValueError(
+                            f"Secuencia inválida en {split_name}.jsonl línea {line_number}"
+                        )
+                    # La asignación se valida por el mismo hash estable usado al escribir.
+                    assigned = _split_for(document_id, seed, train_ratio, validation_ratio)
+                    if assigned != split_name:
+                        raise ValueError(
+                            f"Documento {document_id!r} aparece en split incorrecto: {split_name}"
+                        )
+                    sequence_counts[split_name] += 1
+
+        for split_name, count in sequence_counts.items():
+            if count != metrics[split_name]["sequences"]:
+                raise ValueError(f"Conteo de secuencias inconsistente en {split_name}")
+        report["integrity"]["sequence_audit"] = "passed"
+        report["integrity"]["sequences_checked"] = sum(sequence_counts.values())
+
         report_path = temporary / "report.json"
         with report_path.open("w", encoding="utf-8", newline="\n") as stream:
             json.dump(report, stream, ensure_ascii=False, indent=2, sort_keys=True)
