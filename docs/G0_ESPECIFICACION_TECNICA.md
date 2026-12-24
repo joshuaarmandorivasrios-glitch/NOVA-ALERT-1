@@ -232,4 +232,13 @@ Se añadió `nova_g0/generation.py` y la función pública `generate(...)`:
 
 **Limitaciones explícitas:** el modelo actual tiene inicialización aleatoria y todavía no ha sido entrenado con un corpus lingüístico autorizado. Por tanto, generar IDs no significa que produzca texto útil o comprensible. El tokenizador byte-level actual no define BOS ni EOS; la parada EOS solo funciona si quien llama proporciona un ID que tenga ese significado en su vocabulario. La implementación recalcula el forward completo en cada token y todavía no usa KV cache, por lo que es una ruta funcional de referencia, no una ruta optimizada.
 
-Se añadieron pruebas de greedy contra pasos manuales, reproducibilidad por semilla, top-k, top-p, EOS, truncamiento de contexto y validación de parámetros. La validación local y CI quedan pendientes de confirmación.
+Se añadieron pruebas de greedy contra pasos manuales, reproducibilidad por semilla, top-k, top-p, EOS, truncamiento de contexto y validación de parámetros. La primera validación local confirmada ejecutó **94 pruebas G0 y todas pasaron**; GitHub Actions también pasó para el commit que contiene esta implementación.
+
+
+## 22. Robustez numérica del muestreo
+
+La ruta de muestreo centra los logits restando el máximo **antes** de dividir por temperatura. Esto evita overflow positivo al escalar valores grandes. Si una diferencia negativa excede el rango de float64, puede convertirse en `-inf` de forma controlada, lo que equivale a probabilidad cero en softmax. También se rechazan vectores de logits vacíos, no finitos o con dimensiones incorrectas.
+
+Se añadieron regresiones para logits finitos extremos con temperatura positiva muy pequeña, y para logits vacíos, NaN e infinito. Estas pruebas verifican que la generación no produzca distribuciones inválidas ni selecciones fuera de vocabulario.
+
+**Criterio de aceptación:** ejecutar toda la suite G0 localmente y confirmar el workflow G0 de GitHub Actions sobre el commit de este cambio. Esta mejora estabiliza el muestreo; no cambia los pesos, el entrenamiento ni la calidad lingüística del modelo.
