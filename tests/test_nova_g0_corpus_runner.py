@@ -20,6 +20,12 @@ class CorpusPreparationRunnerTests(unittest.TestCase):
             "document_id": "doc-1", "path": "doc.txt", "license": "CC0-1.0",
             "collection_method": "user_provided", "is_public": True,
             "terms_reviewed": True, "source_url": "https://example.org/doc",
+            "source_title": "Colección de prueba",
+            "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "terms_url": "https://example.org/terms",
+            "collected_at": "2026-12-23T10:00:00Z",
+            "reviewed_at": "2026-12-23T11:00:00Z",
+            "reviewer_id": "reviewer:test-01",
             "language": "es",
         }
         (self.root / "manifest.jsonl").write_text(
@@ -45,6 +51,16 @@ class CorpusPreparationRunnerTests(unittest.TestCase):
         self.assertEqual(saved["processing"]["mode"], "document_streaming")
         self.assertEqual(saved["processing"]["deduplication"], "sqlite")
         self.assertFalse(saved["processing"]["document_ids_in_report"])
+        self.assertEqual(saved["provenance"]["schema"], "nova-provenance-v1")
+        self.assertEqual(saved["provenance"]["records"], 1)
+        provenance = json.loads((self.output / "provenance.jsonl").read_text(encoding="utf-8"))
+        self.assertEqual(provenance["document_id"], "doc-1")
+        self.assertEqual(provenance["source_title"], "Colección de prueba")
+        self.assertEqual(provenance["license"], "CC0-1.0")
+        self.assertEqual(provenance["collection_method"], "user_provided")
+        self.assertEqual(provenance["reviewer_id"], "reviewer:test-01")
+        self.assertNotIn("text", provenance)
+        self.assertNotIn("path", provenance)
         self.assertEqual(report["outputs"]["train.jsonl"]["sequences"],
                          report["splits"]["train"]["sequences"])
         for name in ("train", "validation", "test"):
