@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.prepare_nova_g0_corpus import prepare_corpus
+from scripts.prepare_nova_g0_corpus import _split_for, prepare_corpus
 
 
 class CorpusPreparationRunnerTests(unittest.TestCase):
@@ -90,6 +90,51 @@ class CorpusPreparationRunnerTests(unittest.TestCase):
                 (self.output / f"{name}.jsonl").read_bytes(),
                 (second_output / f"{name}.jsonl").read_bytes(),
             )
+
+
+    def test_report_audits_language_source_overlap_and_sequence_integrity(self):
+        base = json.loads((self.root / "manifest.jsonl").read_text(encoding="utf-8"))
+        ids_by_split = {}
+        candidate = 0
+        while len(ids_by_split) < 2:
+            document_id = f"source-doc-{candidate}"
+            split = _split_for(document_id, 17, 0.8, 0.1)
+            ids_by_split.setdefault(split, document_id)
+            candidate += 1
+        records = []
+        for index, (split, document_id) in enumerate(ids_by_split.items()):
+            filename = f"source-{index}.txt"
+            (self.root / filename).write_text(
+                f"Documento de auditoría de idioma y procedencia número {index}, "
+                "con contenido suficientemente extenso para generar secuencias.",
+                encoding="utf-8",
+            )
+            record = dict(
+                base, document_id=document_id, path=filename,
+                language="es" if index == 0 else "en",
+                source_url=f"https://shared.example.org/dataset/{index}",
+            )
+            records.append(record)
+        (self.root / "manifest.jsonl").write_text(
+            "".join(json.dumps(record) + "\\n" for record in records),
+            encoding="utf-8",
+        )
+        report = prepare_corpus(
+            root=self.root, manifest=self.root / "manifest.jsonl",
+            output=self.output, seed=17, max_context=16,
+        )
+        self.assertEqual(sum(
+            sum(counts.values())
+            for counts in report["language_distribution"].values()
+        ), 2)
+        self.assertEqual(report["source_overlap"]["hosts_in_multiple_splits"], 1)
+        self.assertTrue(report["integrity"]["document_ids_unique_across_splits"])
+        self.assertTrue(report["integrity"]["documents_kept_whole"])
+        self.assertEqual(report["integrity"]["sequence_audit"], "passed")
+        self.assertEqual(
+            report["integrity"]["sequences_checked"],
+            sum(item["sequences"] for item in report["splits"].values()),
+        )
 
     def test_refuses_to_overwrite_existing_output(self):
         self.output.mkdir()
