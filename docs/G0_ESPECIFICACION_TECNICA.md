@@ -203,3 +203,17 @@ Resumen media ± desviación estándar:
 **Interpretación limitada:** el ajuste del conjunto de entrenamiento es estable; la transferencia a inicios reservados es muy sensible a la inicialización; y la extrapolación al incremento no visto es baja en las cinco semillas. La desviación de transferencia es suficientemente grande para no describir el 64% como una capacidad estable. Estos resultados pertenecen exclusivamente al microbenchmark modular de ocho IDs. No miden comprensión lingüística ni razonamiento general, y la prueba de regla vista no reserva IDs/transiciones independientes.
 
 **Decisión de ingeniería:** cerrar este barrido como diagnóstico de referencia, no seguir ajustando hiperparámetros para optimizar este pequeño benchmark. El siguiente hito de G0 será implementar checkpoints reanudables y pruebas de guardar/cargar que verifiquen configuración, pesos y estado de Adam, antes de avanzar a generación autoregresiva.
+
+
+## 20. Checkpoints reanudables: primera implementación
+
+Se añadió `nova_g0/checkpoint.py` con dos operaciones:
+
+- `save_checkpoint(model, optimizer, path, metadata=None)`: guarda configuración, semilla, todos los parámetros, hiperparámetros de Adam, contador de pasos y sus dos momentos. El archivo se escribe primero en un temporal, se sincroniza y se reemplaza atómicamente.
+- `load_checkpoint(path)`: reconstruye el Transformer y Adam, valida nombres, formas, tipos y finitud de arrays, y devuelve también los metadatos de usuario.
+
+El formato usa un archivo NumPy NPZ y metadatos JSON; la carga establece explícitamente `allow_pickle=False`. El formato tiene versión para permitir migraciones futuras. Los metadatos adicionales deben ser serializables como JSON y no deben contener secretos.
+
+Adam incorpora `state_dict()` y `load_state_dict(...)` para copiar/restaurar momentos y configuración con validación de compatibilidad. Se añadieron pruebas para reproducir logits, restaurar un optimizador recién inicializado, rechazar archivos corruptos y demostrar que continuar desde un checkpoint produce los mismos parámetros que continuar sin interrupción.
+
+**Estado de validación:** implementación y pruebas añadidas al repositorio; pendiente el resultado de GitHub Actions y la ejecución local en Termux. No marcar todavía el criterio de aceptación como completado hasta que ambas validaciones se confirmen.
