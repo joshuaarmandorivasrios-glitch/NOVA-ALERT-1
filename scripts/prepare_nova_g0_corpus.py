@@ -26,10 +26,9 @@ from nova_g0.provenance import build_provenance_record, validate_provenance_reco
 from nova_g0.fingerprints import build_fingerprint_record, validate_fingerprint_record
 from nova_g0.reproducibility import build_run_manifest
 from nova_g0.integrity import audit_provenance_ledger
+from nova_g0.privacy import scan_sensitive_text
 from nova_g0.corpus import (
     ALLOWED_SUFFIXES,
-    EMAIL_RE,
-    PHONE_RE,
     _validate_record,
     normalize_text,
 )
@@ -184,8 +183,9 @@ def prepare_corpus(*, root: str | Path, manifest: str | Path,
                 if len(text) < 20:
                     rejected["text_too_short"] += 1
                     continue
-                if EMAIL_RE.search(text) or PHONE_RE.search(text):
-                    rejected["possible_personal_contact"] += 1
+                privacy_findings = scan_sensitive_text(text)
+                if privacy_findings:
+                    rejected[privacy_findings[0]] += 1
                     continue
 
                 content_hash = hashlib.sha256(
