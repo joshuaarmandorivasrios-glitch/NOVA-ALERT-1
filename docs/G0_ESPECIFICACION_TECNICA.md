@@ -155,3 +155,17 @@ El script `scripts/run_nova_g0_context_diagnostic.py` separa dos cuestiones que 
 Si el oráculo obtiene 100% en el patrón reservado, queda confirmado que la evaluación es resoluble a partir del contexto disponible. La diferencia entre el oráculo y G0 permite medir la dificultad de aprender esa regla con el Transformer diminuto. El resultado no debe generalizarse al lenguaje natural.
 
 Ejecución: `python scripts/run_nova_g0_context_diagnostic.py`. Admite `--steps` y `--seed`.
+
+
+## 17. Generalización separada por tipo de reserva
+
+El script `scripts/run_nova_g0_split_generalization.py` separa dos pruebas que antes estaban mezcladas:
+
+- **A — regla vista, inicios reservados:** entrena con incrementos 1 y 2 desde los inicios 0–5 y evalúa los mismos incrementos desde los inicios 6–7. Mide transferencia a condiciones iniciales no usadas como inicio de secuencia.
+- **B — regla no vista:** conserva el incremento 3 como evaluación reservada, sin entregarlo al entrenamiento. Mide extrapolación a una regla distinta.
+
+Ambas pruebas reportan pérdida next-token, exactitud contextual (excluye el primer objetivo ambiguo) y un oráculo algorítmico. El oráculo debe obtener 100% y sirve como control de que las secuencias son resolubles con el contexto disponible.
+
+**Límite de la prueba A:** los IDs y transiciones pueden aparecer en otras posiciones de las secuencias de entrenamiento. Por tanto, A no representa vocabulario nuevo ni una separación estricta por documentos; únicamente reserva los estados iniciales. B sigue siendo una extrapolación de regla. Ninguna de las dos pruebas representa comprensión lingüística.
+
+Ejecución: `python scripts/run_nova_g0_split_generalization.py`. Admite `--steps` y `--seed`.
