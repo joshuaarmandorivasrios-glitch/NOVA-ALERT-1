@@ -178,3 +178,28 @@ El script `scripts/run_nova_g0_split_generalization_sweep.py` repite la comparac
 Reporta exactitud contextual y pérdida para entrenamiento, regla conocida con inicios reservados y regla nueva, además de la variabilidad entre inicializaciones. Incluye el oráculo algorítmico como control. Admite `--steps` y `--seeds`.
 
 Este barrido permite comprobar si el 70% observado en la semilla 73 es estable o sensible a inicialización. No corrige las limitaciones del diseño: la reserva de inicios no equivale a reservar IDs o transiciones independientes, y la tarea no mide lenguaje natural.
+
+
+## 19. Resultado confirmado del barrido multi-semilla separado
+
+Ejecución local confirmada por Termux con cinco semillas (11, 29, 41, 73 y 101) y 240 actualizaciones Adam por semilla:
+
+| Semilla | Train contextual | Regla vista | Regla nueva | Pérdida regla nueva |
+|---:|---:|---:|---:|---:|
+| 11 | 100.00% | 35.00% | 10.00% | 5.55539 |
+| 29 | 100.00% | 50.00% | 5.00% | 5.21065 |
+| 41 | 100.00% | 95.00% | 0.00% | 6.18982 |
+| 73 | 100.00% | 70.00% | 10.00% | 5.94759 |
+| 101 | 100.00% | 70.00% | 2.50% | 5.96219 |
+
+Resumen media ± desviación estándar:
+
+- Entrenamiento contextual: **100.00% ± 0.00%**.
+- Transferencia a regla vista/inicios reservados: **64.00% ± 22.75%**.
+- Extrapolación a regla nueva: **5.50% ± 4.47%**.
+- Pérdida de regla nueva: **5.77313 ± 0.38846**.
+- El oráculo algorítmico obtuvo **100.00%** en los tres conjuntos para todas las semillas.
+
+**Interpretación limitada:** el ajuste del conjunto de entrenamiento es estable; la transferencia a inicios reservados es muy sensible a la inicialización; y la extrapolación al incremento no visto es baja en las cinco semillas. La desviación de transferencia es suficientemente grande para no describir el 64% como una capacidad estable. Estos resultados pertenecen exclusivamente al microbenchmark modular de ocho IDs. No miden comprensión lingüística ni razonamiento general, y la prueba de regla vista no reserva IDs/transiciones independientes.
+
+**Decisión de ingeniería:** cerrar este barrido como diagnóstico de referencia, no seguir ajustando hiperparámetros para optimizar este pequeño benchmark. El siguiente hito de G0 será implementar checkpoints reanudables y pruebas de guardar/cargar que verifiquen configuración, pesos y estado de Adam, antes de avanzar a generación autoregresiva.
