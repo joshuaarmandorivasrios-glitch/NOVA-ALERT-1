@@ -68,9 +68,22 @@ def audit_provenance_ledger(
                 raise ValueError(f"Método de colección inválido para {document_id!r}")
             if record.get("is_public") is not True or record.get("terms_reviewed") is not True:
                 raise ValueError(f"Revisión pública/términos inválida para {document_id!r}")
+            source_group = record.get("source_group")
+            if source_group is not None and (
+                not isinstance(source_group, str)
+                or not source_group.strip()
+                or len(source_group.strip()) > 128
+                or any(
+                    not ((char.isascii() and char.isalnum()) or char in "._:-")
+                    for char in source_group.strip()
+                )
+            ):
+                raise ValueError(f"Grupo de procedencia inválido para {document_id!r}")
+            if "language" in record and not isinstance(record["language"], str):
+                raise ValueError(f"Idioma de procedencia inválido para {document_id!r}")
             expected_group = (
-                f"group:{record['source_group'].strip().lower()}"
-                if isinstance(record.get("source_group"), str) and record["source_group"].strip()
+                f"group:{source_group.strip().lower()}"
+                if isinstance(source_group, str)
                 else f"host:{source_host}"
             )
             if group_key != expected_group:
