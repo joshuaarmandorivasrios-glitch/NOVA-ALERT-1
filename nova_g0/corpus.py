@@ -12,6 +12,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from .byte_tokenizer import ByteTokenizer
+from .privacy import EMAIL_RE, PHONE_RE, scan_sensitive_text
 
 ALLOWED_LICENSES = {"CC0-1.0", "CC-BY-4.0", "CC-BY-SA-4.0", "PUBLIC-DOMAIN"}
 ALLOWED_METHODS = {"official_api", "licensed_dataset", "user_provided"}
@@ -102,8 +103,9 @@ def load_documents(root: str | Path, manifest_path: str | Path) -> dict:
             if len(text) < 20:
                 rejected.append({"document_id": record["document_id"], "reason": "text_too_short"})
                 continue
-            if EMAIL_RE.search(text) or PHONE_RE.search(text):
-                rejected.append({"document_id": record["document_id"], "reason": "possible_personal_contact"})
+            privacy_findings = scan_sensitive_text(text)
+            if privacy_findings:
+                rejected.append({"document_id": record["document_id"], "reason": privacy_findings[0]})
                 continue
             digest = hashlib.sha256(text.casefold().encode("utf-8")).hexdigest()
             if digest in seen_hashes:
