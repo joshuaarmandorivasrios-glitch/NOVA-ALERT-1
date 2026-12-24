@@ -71,6 +71,7 @@ class ProvenanceLedgerAuditTests(unittest.TestCase):
             dict(self.record, path="/private/source.txt"),
             dict(self.record, schema="wrong"),
         ):
+            self.db.execute("DROP TABLE IF EXISTS provenance_audit")
             path = self.write_records([changed])
             with self.subTest(changed=changed):
                 with self.assertRaises(ValueError):
