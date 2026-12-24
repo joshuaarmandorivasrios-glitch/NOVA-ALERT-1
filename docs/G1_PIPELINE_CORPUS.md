@@ -197,3 +197,18 @@ report.json registra provenance.audit, integrity.provenance_audit, integrity.doc
 Las pruebas de tests/test_nova_g0_integrity.py comprueban IDs duplicados, desconocidos, esquemas incorrectos, campos de contenido/rutas no permitidos y ledgers incompletos. Las pruebas del runner comprueban que la preparación completa incluye los resultados de auditoría en el informe.
 
 **Límites:** esta auditoría verifica estructura, correspondencia de IDs, asignaciones y consistencia de los artefactos generados. No demuestra que las licencias sean legalmente aplicables, no detecta paráfrasis ni similitud semántica entre documentos y no protege contra alguien que pueda modificar tanto los artefactos como sus hashes. La revisión humana de fuentes y el endurecimiento de privacidad siguen siendo obligatorios.
+
+
+### G1.4 — Endurecimiento de privacidad (quinta entrega)
+
+El pipeline ahora aplica un escáner local antes de aceptar el texto y antes de exportar metadatos:
+
+- **Contacto personal:** detecta correos y patrones telefónicos.
+- **Credenciales:** detecta asignaciones habituales de API keys, contraseñas, secretos y tokens, encabezados Bearer y formatos reconocibles de algunos proveedores.
+- **Material de claves privadas:** detecta encabezados PEM/OpenSSH de claves privadas.
+- **Metadatos exportables:** revisa identificadores, título de fuente, URLs de fuente/licencia/términos, revisor, grupo e idioma para evitar exportar correos, secretos o material de clave privada. En identificadores, títulos y revisor también busca patrones telefónicos.
+- **Rechazo sin filtración:** los resultados contienen únicamente categorías estables (por ejemplo, possible_credential); nunca incluyen el fragmento detectado ni su valor. Los documentos rechazados no se escriben en los splits. El ledger y los fingerprints no reciben el texto original.
+
+El escáner se utiliza tanto en la API sencilla `load_documents()` como en el CLI de preparación. Las pruebas cubren contacto, credenciales, tokens, claves privadas, metadatos con secretos, texto normal y la ausencia de valores detectados en los resultados.
+
+**Límites importantes:** son patrones heurísticos, no un sistema completo de prevención de pérdida de datos. Pueden existir falsos positivos y falsos negativos; no identifican de forma fiable nombres, domicilios, datos demográficos, información médica/financiera ni todas las formas de secretos. Tampoco sustituyen una revisión humana de los documentos y sus fuentes. No incorporar información privada, confidencial o de terceros sin autorización, aunque el escáner no la detecte. La salida debe revisarse antes de cualquier entrenamiento o distribución.
