@@ -12,7 +12,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from .byte_tokenizer import ByteTokenizer
-from .privacy import EMAIL_RE, PHONE_RE, scan_sensitive_metadata, scan_sensitive_text
+from .privacy import scan_sensitive_metadata, scan_sensitive_text
 
 ALLOWED_LICENSES = {"CC0-1.0", "CC-BY-4.0", "CC-BY-SA-4.0", "PUBLIC-DOMAIN"}
 ALLOWED_METHODS = {"official_api", "licensed_dataset", "user_provided"}
