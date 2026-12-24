@@ -1,5 +1,7 @@
 # G-1 — Inventario preliminar de corpus en español
 
+> **Nota de corrección y alcance (2026-12-24):** Este inventario es preliminar y no constituye aprobación. La consulta posterior de la página oficial de CORMA encontró condiciones de uso académico y una prohibición de distribuir, publicar, transferir o vender públicamente los datos sin permiso escrito; aunque la ficha institucional UGent declara CC BY 4.0, la discrepancia debe aclararse por escrito antes de cualquier uso comercial o entrenamiento. Por tanto, CORMA queda bloqueado/pendiente de aclaración, no aprobado. También debe distinguirse **esCorpius** de **esCorpiusDialog**: son recursos diferentes. En esCorpiusDialog, CC BY 4.0 se aplica a metadatos estructurales y derechos de compilación, mientras que el texto reconstruido sigue sujeto a derechos y términos de sus fuentes originales. Véase la matriz de aprobación `docs/G1_MATRIZ_APROBACION_CORPUS.md`, que prevalece para el estado operativo de cada candidato.
+
 **Fecha de revisión:** 2026-12-23  
 **Estado:** investigación documental inicial; ninguna fuente descargada ni incorporada al entrenamiento.  
 **Propósito:** identificar recursos con texto español y condiciones de reutilización potencialmente compatibles.
