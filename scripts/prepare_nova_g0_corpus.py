@@ -511,9 +511,9 @@ def prepare_corpus(*, root: str | Path, manifest: str | Path,
             },
         )
         run_manifest_path = temporary / "run_manifest.json"
-        with run_manifest_path.open("w", encoding="utf-8", newline="\\n") as stream:
+        with run_manifest_path.open("w", encoding="utf-8", newline="\n") as stream:
             json.dump(run_manifest, stream, ensure_ascii=False, indent=2, sort_keys=True)
-            stream.write("\\n")
+            stream.write("\n")
             stream.flush()
             os.fsync(stream.fileno())
 
