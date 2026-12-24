@@ -6,6 +6,7 @@ import sqlite3
 from pathlib import Path
 
 from nova_g0.provenance import PROVENANCE_SCHEMA, validate_provenance_record
+from nova_g0.corpus import ALLOWED_LICENSES, ALLOWED_METHODS
 
 
 def audit_provenance_ledger(
@@ -48,12 +49,34 @@ def audit_provenance_ledger(
                 raise ValueError(
                     f"ID de procedencia inválido en línea {line_number}"
                 )
-            if connection.execute(
-                "SELECT 1 FROM accepted WHERE document_id = ?", (document_id,)
-            ).fetchone() is None:
+            accepted = connection.execute(
+                "SELECT source_host, group_key, language FROM accepted WHERE document_id = ?",
+                (document_id,),
+            ).fetchone()
+            if accepted is None:
                 raise ValueError(
                     f"Procedencia de documento desconocido: {document_id!r}"
                 )
+            source_host, group_key, language = accepted
+            if record.get("source_host") != source_host:
+                raise ValueError(
+                    f"Host de procedencia no coincide para {document_id!r}"
+                )
+            if record.get("license") not in ALLOWED_LICENSES:
+                raise ValueError(f"Licencia no aprobada en procedencia para {document_id!r}")
+            if record.get("collection_method") not in ALLOWED_METHODS:
+                raise ValueError(f"Método de colección inválido para {document_id!r}")
+            if record.get("is_public") is not True or record.get("terms_reviewed") is not True:
+                raise ValueError(f"Revisión pública/términos inválida para {document_id!r}")
+            expected_group = (
+                f"group:{record['source_group'].strip().lower()}"
+                if isinstance(record.get("source_group"), str) and record["source_group"].strip()
+                else f"host:{source_host}"
+            )
+            if group_key != expected_group:
+                raise ValueError(f"Grupo de procedencia no coincide para {document_id!r}")
+            if (record.get("language") or "und").strip().lower() != language:
+                raise ValueError(f"Idioma de procedencia no coincide para {document_id!r}")
             try:
                 connection.execute(
                     "INSERT INTO provenance_audit(document_id) VALUES (?)",
