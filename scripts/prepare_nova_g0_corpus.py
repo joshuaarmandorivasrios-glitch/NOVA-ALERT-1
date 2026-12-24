@@ -130,7 +130,7 @@ def prepare_corpus(*, root: str | Path, manifest: str | Path,
             )
 
         streams["provenance"] = (temporary / "provenance.jsonl").open(
-            "w", encoding="utf-8", newline="\\n"
+            "w", encoding="utf-8", newline="\n"
         )
         rejected = Counter()
         licenses = Counter()
@@ -221,7 +221,7 @@ def prepare_corpus(*, root: str | Path, manifest: str | Path,
                 )
                 provenance_record = build_provenance_record(record, source_host)
                 streams["provenance"].write(
-                    json.dumps(provenance_record, ensure_ascii=False, separators=(",", ":")) + "\\n"
+                    json.dumps(provenance_record, ensure_ascii=False, separators=(",", ":")) + "\n"
                 )
                 byte_count = len(text.encode("utf-8"))
                 item = metrics[split_name]
