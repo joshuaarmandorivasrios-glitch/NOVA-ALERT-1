@@ -49,6 +49,28 @@ class GenerationTests(unittest.TestCase):
         self.assertEqual(len(output), 12)
         self.assertTrue(all(0 <= token < model.config.vocab_size for token in output))
 
+    def test_extreme_finite_logits_and_tiny_temperature_remain_stable(self):
+        model = self.make_model()
+        logits = np.array([1e308, -1e308, 0.0, -1.0, -2.0, -3.0, -4.0, -5.0])
+        with patch.object(model, "next_token_logits", return_value=logits):
+            output = generate(
+                model, [1], max_new_tokens=3,
+                temperature=1e-300, top_p=0.9, seed=17,
+            )
+        self.assertEqual(output, [0, 0, 0])
+
+    def test_rejects_empty_or_non_finite_logits(self):
+        model = self.make_model()
+        for logits in (
+            np.array([], dtype=np.float64),
+            np.array([0.0, np.nan, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]),
+            np.array([0.0, np.inf, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]),
+        ):
+            with self.subTest(logits=logits):
+                with patch.object(model, "next_token_logits", return_value=logits):
+                    with self.assertRaises(ValueError):
+                        generate(model, [1], max_new_tokens=1)
+
     def test_eos_stops_generation_and_is_included(self):
         model = self.make_model()
         logits = np.zeros(model.config.vocab_size, dtype=np.float32)
