@@ -22,6 +22,8 @@ on:
       - "scripts/run_nova_g0_microtraining.py"
       - "scripts/run_nova_g0_generalization.py"
       - "scripts/run_nova_g0_generalization_sweep.py"
+      - "scripts/run_nova_g0_context_diagnostic.py"
+      - "scripts/run_nova_g0_split_generalization.py"
       - ".github/workflows/test-nova-g0.yml"
   workflow_dispatch:
 
