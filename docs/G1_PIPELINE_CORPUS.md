@@ -180,3 +180,20 @@ python scripts/verify_nova_g0_run.py --output /ruta/a/prepared --input-manifest 
 El comando devuelve `valid: true` solo si todos los artefactos y, cuando se proporciona, el manifiesto de entrada coinciden con sus huellas registradas. Devuelve código de salida distinto de cero si encuentra archivos ausentes, alterados o una entrada diferente.
 
 **Límites:** el manifiesto demuestra consistencia con los hashes registrados, no quién creó la ejecución ni que el origen sea legítimo. Si alguien puede modificar los artefactos y el propio `run_manifest.json`, puede recalcular hashes; para una cadena de custodia resistente a manipulación se necesitarían firmas o almacenamiento externo inmutable. La reproducibilidad también depende de conservar exactamente los bytes del manifiesto y los documentos fuente.
+
+
+### G1.4 — Auditoría cruzada de integridad (cuarta entrega)
+
+La preparación no publica el directorio final hasta completar las comprobaciones de todos los artefactos:
+
+- **Procedencia:** provenance.jsonl se vuelve a leer línea por línea. Se valida el esquema, los campos permitidos, las URLs y fechas, el identificador de documento y la ausencia de texto o rutas locales. Cada ID debe existir en la tabla temporal de documentos aceptados, no puede repetirse y el total debe coincidir exactamente.
+- **Fingerprints:** se conserva la comprobación SHA-256 previa: formato, unicidad, correspondencia con los hashes calculados durante la lectura y coincidencia del número de registros.
+- **Secuencias:** cada línea debe ser un objeto con exactamente document_id y tokens; los tokens deben ser enteros de byte UTF-8 y estar dentro del contexto permitido. Cada documento debe pertenecer al split guardado y calculado por su grupo. Un mismo ID no puede aparecer en más de un split.
+- **Conteos:** el número de secuencias y documentos únicos observados se compara con las métricas acumuladas durante la escritura. Los grupos de origen deben permanecer completos en un único split.
+- **Publicación:** cualquier error detiene la preparación y elimina el directorio temporal; no se presenta una salida parcial como válida.
+
+report.json registra provenance.audit, integrity.provenance_audit, integrity.document_membership_audit, los registros/documentos revisados y las secuencias comprobadas. Los estados passed solo se escriben después de completar las respectivas verificaciones.
+
+Las pruebas de tests/test_nova_g0_integrity.py comprueban IDs duplicados, desconocidos, esquemas incorrectos, campos de contenido/rutas no permitidos y ledgers incompletos. Las pruebas del runner comprueban que la preparación completa incluye los resultados de auditoría en el informe.
+
+**Límites:** esta auditoría verifica estructura, correspondencia de IDs, asignaciones y consistencia de los artefactos generados. No demuestra que las licencias sean legalmente aplicables, no detecta paráfrasis ni similitud semántica entre documentos y no protege contra alguien que pueda modificar tanto los artefactos como sus hashes. La revisión humana de fuentes y el endurecimiento de privacidad siguen siendo obligatorios.
