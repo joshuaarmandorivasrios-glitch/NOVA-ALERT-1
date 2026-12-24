@@ -14,11 +14,12 @@ class ProvenanceLedgerAuditTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.db = sqlite3.connect(":memory:")
         self.db.execute(
-            "CREATE TABLE accepted (document_id TEXT PRIMARY KEY)"
+            "CREATE TABLE accepted (document_id TEXT PRIMARY KEY, source_host TEXT, group_key TEXT, language TEXT)"
         )
         self.db.executemany(
-            "INSERT INTO accepted(document_id) VALUES (?)",
-            [("doc-1",), ("doc-2",)],
+            "INSERT INTO accepted(document_id, source_host, group_key, language) VALUES (?, ?, ?, ?)",
+            [("doc-1", "example.org", "host:example.org", "und"),
+             ("doc-2", "example.org", "host:example.org", "und")],
         )
         self.record = {
             "schema": "nova-provenance-v1",
@@ -70,6 +71,18 @@ class ProvenanceLedgerAuditTests(unittest.TestCase):
             dict(self.record, text="private document"),
             dict(self.record, path="/private/source.txt"),
             dict(self.record, schema="wrong"),
+        ):
+            self.db.execute("DROP TABLE IF EXISTS provenance_audit")
+            path = self.write_records([changed])
+            with self.subTest(changed=changed):
+                with self.assertRaises(ValueError):
+                    audit_provenance_ledger(path, self.db, 1)
+
+    def test_rejects_metadata_that_disagrees_with_accepted_document(self):
+        for changed in (
+            dict(self.record, source_host="other.example"),
+            dict(self.record, license="UNAPPROVED"),
+            dict(self.record, is_public=False),
         ):
             self.db.execute("DROP TABLE IF EXISTS provenance_audit")
             path = self.write_records([changed])
