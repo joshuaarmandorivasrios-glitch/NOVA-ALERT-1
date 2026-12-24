@@ -56,3 +56,30 @@ python scripts/prepare_nova_g0_corpus.py \
 El comando produce `train.jsonl`, `validation.jsonl`, `test.jsonl` y `report.json`. Cada línea de los tres primeros archivos contiene el ID del documento y una lista de IDs de bytes; nunca copia texto original al archivo de secuencias. El informe resume rechazos, licencias, métodos de colección y métricas por split.
 
 La salida se construye primero en un directorio temporal y se publica al final; una carpeta de salida existente nunca se sobrescribe. Si el proceso falla, se elimina el temporal. El procesamiento todavía carga los documentos aceptados en memoria: no usar corpus grandes hasta implementar y medir lectura por streaming. Esta herramienta prepara datos; no inicia entrenamiento.
+
+
+## G1.1 — Preparación por streaming de documentos
+
+El comando `scripts/prepare_nova_g0_corpus.py` usa ahora una ruta de preparación distinta de la API sencilla `load_documents()`:
+
+- Lee el manifiesto JSONL línea por línea.
+- Valida y procesa un documento cada vez; no conserva una lista global de documentos.
+- Usa SQLite temporal con restricciones únicas para detectar IDs y hashes duplicados sin mantener conjuntos crecientes en RAM.
+- Calcula el split determinista por ID y semilla y escribe las ventanas directamente al JSONL correspondiente.
+- Actualiza contadores durante la escritura; no vuelve a tokenizar el corpus para construir el informe.
+- El informe no incluye la lista completa de IDs, evitando que esa lista vuelva a crecer con el corpus.
+- Conserva los archivos temporales hasta completar la escritura y publica el directorio final mediante renombrado; no sobrescribe una salida existente.
+
+**Límite de memoria:** el modo procesa un documento a la vez, pero todavía lee el texto completo y crea sus IDs de bytes en memoria. Por tanto, la memoria depende principalmente del tamaño del documento individual, no del número total de documentos. No es todavía streaming por fragmentos dentro de un documento gigantesco. La API `load_documents()` sigue siendo una utilidad en memoria para pruebas y usos pequeños; el CLI es la ruta escalable por documento.
+
+La base SQLite es temporal y se elimina antes de publicar el resultado. Solo se mantienen en ella los identificadores, hashes y URL de origen necesarios para la deduplicación y el conteo de fuentes. No almacena el texto del corpus.
+
+### Verificación
+
+Ejecutar las pruebas G0:
+
+```bash
+python -m unittest discover -s tests -p 'test_nova_g0_*.py' -v
+```
+
+Las pruebas del runner comprueban escritura de los tres splits, ausencia de IDs completos en el informe, duplicados de ID y contenido, determinismo de la semilla, rutas de manifiesto y protección contra sobrescritura. El CLI prepara datos únicamente: no inicia entrenamiento.
