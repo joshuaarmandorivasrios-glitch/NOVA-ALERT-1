@@ -3,6 +3,7 @@
 from .attention import causal_attention, causal_attention_backward, causal_mask, stable_softmax
 from .byte_tokenizer import ByteTokenizer
 from .checkpoint import load_checkpoint, save_checkpoint
+from .generation import generate
 from .loss import next_token_cross_entropy, next_token_cross_entropy_with_gradient
 from .model import TransformerConfig, TransformerG0
 from .optimizer import Adam
@@ -14,6 +15,7 @@ __all__ = [
     "Adam",
     "ByteTokenizer",
     "load_checkpoint",
+    "generate",
     "save_checkpoint",
     "TransformerConfig",
     "TransformerG0",
