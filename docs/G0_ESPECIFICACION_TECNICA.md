@@ -169,3 +169,12 @@ Ambas pruebas reportan pérdida next-token, exactitud contextual (excluye el pri
 **Límite de la prueba A:** los IDs y transiciones pueden aparecer en otras posiciones de las secuencias de entrenamiento. Por tanto, A no representa vocabulario nuevo ni una separación estricta por documentos; únicamente reserva los estados iniciales. B sigue siendo una extrapolación de regla. Ninguna de las dos pruebas representa comprensión lingüística.
 
 Ejecución: `python scripts/run_nova_g0_split_generalization.py`. Admite `--steps` y `--seed`.
+
+
+## 18. Barrido multi-semilla de generalización separada
+
+El script `scripts/run_nova_g0_split_generalization_sweep.py` repite la comparación entre transferencia a inicios reservados y extrapolación a una regla nueva con cinco semillas (11, 29, 41, 73 y 101), usando 240 actualizaciones por semilla por defecto.
+
+Reporta exactitud contextual y pérdida para entrenamiento, regla conocida con inicios reservados y regla nueva, además de la variabilidad entre inicializaciones. Incluye el oráculo algorítmico como control. Admite `--steps` y `--seeds`.
+
+Este barrido permite comprobar si el 70% observado en la semilla 73 es estable o sensible a inicialización. No corrige las limitaciones del diseño: la reserva de inicios no equivale a reservar IDs o transiciones independientes, y la tarea no mide lenguaje natural.
