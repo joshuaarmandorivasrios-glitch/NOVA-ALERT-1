@@ -1,0 +1,73 @@
+# NOVA — objetivo lingüístico y política comercial
+
+**Estado:** decisión de producto registrada; no autoriza corpus ni inicia entrenamiento.
+**Rama:** `feat/nova-professional-experience`
+
+## 1. Objetivo lingüístico
+
+NOVA aprenderá español general, con atención especial al español hondureño y centroamericano.
+
+La cobertura buscada incluye:
+
+- Español general: vocabulario, gramática, comprensión y redacción.
+- Variedades hondureñas y centroamericanas: expresiones coloquiales, regionalismos y diferencias de uso.
+- Escritura informal: abreviaciones, errores tipográficos frecuentes, risas, alargamientos y variaciones ortográficas.
+- Pragmática conversacional: intención, tono, contexto, humor, preguntas, aclaraciones y continuidad entre turnos.
+
+No se asumirá que una expresión es universal en Honduras ni que una sola fuente representa a toda Centroamérica. Los regionalismos se documentarán con contexto, variantes y procedencia cuando sea posible. NOVA deberá poder cambiar a español neutro/formal cuando la situación lo requiera.
+
+## 2. Objetivo de distribución
+
+El proyecto contempla la posibilidad de publicar NOVA y generar ingresos en el futuro. Por ello, la selección de corpus, código, herramientas y dependencias debe priorizar compatibilidad con uso comercial, redistribución y adaptación del modelo.
+
+Esta intención no equivale a una autorización legal automática. Antes de incorporar cualquier fuente se revisarán la licencia concreta, términos del dataset, derechos sobre las transcripciones, privacidad, atribución, obligaciones de compartir adaptaciones y restricciones sobre modelos entrenados.
+
+### Política conservadora de corpus
+
+- Mantener la allowlist actual del pipeline: CC0-1.0, CC-BY-4.0, CC-BY-SA-4.0 y PUBLIC-DOMAIN.
+- La presencia de una licencia en la allowlist no sustituye la revisión humana de cada fuente y sus condiciones.
+- No incorporar material con cláusulas NoComercial mientras el proyecto contemple monetización, salvo revisión específica y decisión documentada que demuestre compatibilidad.
+- No usar conversaciones privadas, contenido cerrado, credenciales, datos personales innecesarios ni scraping indiscriminado.
+- Registrar procedencia, versión, licencia, términos, método de obtención y revisión para cada documento.
+- Mantener validation, test y benchmarks reservados fuera del entrenamiento.
+
+**Caso conocido:** Ameresco-Tegucigalpa se conserva como referencia de investigación, pero CC BY-NC-SA 4.0 no es compatible de forma clara con el objetivo comercial previsto. No descargar ni entrenar con ese corpus bajo la política actual.
+
+## 3. Acceso del propietario y privacidad
+
+NOVA debe contemplar un rol de propietario/administrador con control técnico del proyecto: versiones del modelo, configuración, despliegues, permisos, métricas operativas, checkpoints y gestión del servicio.
+
+Ese control administrativo no debe convertirse en acceso indiscriminado al contenido privado de los usuarios. Las conversaciones se tratarán como datos privados; cualquier revisión de soporte o seguridad deberá tener una finalidad legítima, permisos restringidos, registro de acceso, retención definida y mecanismos de consentimiento o reporte cuando corresponda.
+
+Separar desde el diseño:
+- Administración de infraestructura y modelos.
+- Datos de cuenta y facturación.
+- Conversaciones privadas.
+- Métricas agregadas y telemetría minimizada.
+- Datos de entrenamiento, que no recibirán conversaciones de usuarios automáticamente.
+
+Los datos de usuarios no se usarán para entrenar NOVA por defecto. Cualquier programa futuro de mejora con conversaciones requerirá información clara, consentimiento válido, controles de exclusión y revisión de privacidad.
+
+## 4. Separación técnica
+
+- NOVA será el asistente completo.
+- El generador lingüístico seguirá siendo un componente independiente y entrenado desde inicialización aleatoria, según la decisión arquitectónica vigente.
+- Alert 1 seguirá siendo el clasificador heredado e independiente.
+- Memoria, autenticación, administración, facturación y herramientas se integrarán como componentes separados, con permisos explícitos.
+
+## 5. Criterios antes de G3
+
+No iniciar el primer entrenamiento lingüístico real hasta que:
+
+1. Exista un corpus suficiente con uso comercial permitido y procedencia verificable.
+2. Se haya revisado privacidad, atribución y condiciones de cada fuente.
+3. Train, validation y test estén separados por fuente/grupo sin fugas conocidas.
+4. Se documente la composición lingüística, incluyendo español general y cobertura hondureña/centroamericana.
+5. Se aprueben presupuesto de cómputo, tamaño del modelo y plan de checkpoints.
+6. Se conserve una evaluación reservada independiente del entrenamiento.
+
+## 6. Alcance y honestidad
+
+Esta decisión registra el objetivo del producto y los criterios de selección. No significa que NOVA ya comprenda jerga hondureña, que exista un corpus aprobado, que se haya entrenado un modelo lingüístico real ni que el producto esté listo para comercializarse.
+
+El progreso se medirá con pruebas reproducibles y evaluación humana, no por el número de frases sintéticas ni por la caída de pérdida en entrenamiento solamente.
