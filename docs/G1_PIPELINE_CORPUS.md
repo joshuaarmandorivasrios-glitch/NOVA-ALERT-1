@@ -13,7 +13,7 @@ Licencias aceptadas inicialmente: `CC0-1.0`, `CC-BY-4.0`, `CC-BY-SA-4.0` y `PUBL
 Una entrada JSON por línea:
 
 ```json
-{"document_id":"doc-001","path":"textos/doc-001.txt","license":"CC0-1.0","collection_method":"licensed_dataset","is_public":true,"terms_reviewed":true,"source_url":"https://example.org/dataset","language":"es"}
+{"document_id":"doc-001","path":"textos/doc-001.txt","license":"CC0-1.0","license_url":"https://creativecommons.org/publicdomain/zero/1.0/","collection_method":"licensed_dataset","is_public":true,"terms_reviewed":true,"terms_url":"https://example.org/terms","source_url":"https://example.org/dataset/doc-001","source_title":"Colección pública de ejemplo","collected_at":"2026-12-20T10:30:00Z","reviewed_at":"2026-12-21T12:00:00Z","reviewer_id":"reviewer:qa-01","language":"es"}
 ```
 
 Los archivos deben estar dentro de la carpeta raíz, ser UTF-8 y tener extensión `.txt` o `.md`. El pipeline rechaza rutas inseguras, archivos ausentes, UTF-8 inválido, documentos muy cortos, duplicados exactos normalizados y posibles datos personales de contacto. Los rechazos se reportan con motivo; no se corrigen silenciosamente.
@@ -119,3 +119,29 @@ Ejemplo de metadato para unir espejos del mismo dataset:
 ```
 
 Sin `source_group`, el CLI usa automáticamente `host:mirror.example.net`. No declarar el mismo grupo para fuentes que solo comparten una plataforma pero contienen colecciones independientes. La agrupación reduce una clase de fuga, pero no detecta paráfrasis, contenido casi duplicado ni relaciones semánticas entre datasets.
+
+
+## G1.4 — Procedencia verificable (primera entrega)
+
+El CLI exige ahora metadatos de procedencia adicionales antes de aceptar un documento:
+
+- source_title: nombre legible de la obra, página o colección de origen.
+- source_url: URL HTTPS de la fuente concreta.
+- license y license_url: identificador de licencia de la allowlist y enlace HTTPS a su evidencia.
+- collection_method: método declarado y permitido (official_api, licensed_dataset o user_provided).
+- is_public y terms_reviewed: confirmaciones explícitas; deben ser booleanos true.
+- terms_url: enlace HTTPS a los términos aplicables.
+- collected_at: fecha/hora de incorporación del documento.
+- reviewed_at: fecha/hora de revisión de procedencia y términos.
+- reviewer_id: identificador pseudónimo estable de quien hizo la revisión; no usar nombres, correos ni datos personales.
+- source_group y language siguen siendo opcionales, con las reglas descritas en G1.3.
+
+Las fechas deben ser ISO 8601 con zona horaria (por ejemplo, 2026-12-21T12:00:00Z). Las URLs deben usar HTTPS y no pueden incluir credenciales. La validación comprueba estructura y presencia de evidencias; **no certifica que la licencia sea aplicable, que el contenido sea realmente público ni que la revisión legal sea correcta**. Eso sigue requiriendo revisión humana.
+
+### Ledger de procedencia
+
+Cada ejecución CLI publica provenance.jsonl, con un registro por documento aceptado. Conserva fuente, host, título, licencia y enlace de licencia, método de colección, estado público, enlace a términos, fechas de colección/revisión e identificador pseudónimo del revisor. No copia el texto original ni la ruta local del archivo.
+
+report.json identifica el esquema (nova-provenance-v1), el archivo y el número de registros. Los documentos que no aporten metadatos completos se rechazan con un motivo específico y no entran en los splits ni en el ledger.
+
+El esquema avanzado se exige en el CLI de preparación. La API sencilla en memoria load_documents() conserva la validación básica previa para usos pequeños y pruebas; no genera el ledger. Esta entrega cubre únicamente procedencia verificable: fingerprints, reproducibilidad avanzada, auditoría cruzada y endurecimiento de privacidad se desarrollarán en los siguientes bloques G1.4.
