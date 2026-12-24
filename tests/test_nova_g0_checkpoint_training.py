@@ -4,6 +4,7 @@ from pathlib import Path
 
 import numpy as np
 
+from nova_g0.checkpoint import load_checkpoint
 from nova_g0.checkpoint_training import train_epochs_checkpointed
 from nova_g0.model import TransformerConfig, TransformerG0
 from nova_g0.optimizer import Adam
@@ -31,7 +32,6 @@ class CheckpointTrainingTests(unittest.TestCase):
                 model, optimizer, self.make_data(),
                 epochs=2, batch_size=2, checkpoint_path=path,
             )
-            from nova_g0.checkpoint import load_checkpoint
             _, loaded_optimizer, metadata = load_checkpoint(path)
 
         self.assertEqual(len(history), 4)
@@ -41,13 +41,6 @@ class CheckpointTrainingTests(unittest.TestCase):
 
     def test_resume_matches_uninterrupted_training(self):
         data = self.make_data()
-        uninterrupted = self.make_model()
-        uninterrupted_optimizer = Adam(learning_rate=0.004)
-        train_epochs_checkpointed(
-            uninterrupted, uninterrupted_optimizer, data,
-            epochs=3, batch_size=2, checkpoint_path=Path(tempfile.gettempdir()) / "unused",
-        )
-        # Re-run with an isolated checkpoint path to avoid shared filesystem state.
         with tempfile.TemporaryDirectory() as directory:
             full_path = Path(directory) / "full.npz"
             split_path = Path(directory) / "split.npz"
@@ -79,9 +72,8 @@ class CheckpointTrainingTests(unittest.TestCase):
     def test_resume_rejects_changed_dataset_without_mutating_model(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "nova.npz"
-            source_model = self.make_model()
             train_epochs_checkpointed(
-                source_model, Adam(), self.make_data(),
+                self.make_model(), Adam(), self.make_data(),
                 epochs=1, batch_size=2, checkpoint_path=path,
             )
             candidate = self.make_model()
