@@ -98,6 +98,23 @@ class CorpusPreparationRunnerTests(unittest.TestCase):
                 self.assertTrue(all(isinstance(token, int) for token in row["tokens"]))
 
 
+    def test_runner_rejects_secrets_and_never_writes_them_to_outputs(self):
+        secret = "api_key=super-secret-value-12345"
+        (self.root / "doc.txt").write_text(
+            "Documento con una credencial privada: " + secret,
+            encoding="utf-8",
+        )
+        report = prepare_corpus(
+            root=self.root, manifest=self.root / "manifest.jsonl",
+            output=self.output, seed=7, max_context=16,
+        )
+        self.assertEqual(report["documents"], 0)
+        self.assertEqual(report["rejected"]["possible_credential"], 1)
+        for path in self.output.iterdir():
+            if path.is_file():
+                self.assertNotIn(secret, path.read_text(encoding="utf-8"))
+        self.assertNotIn(secret, json.dumps(report))
+
     def test_rejects_corrupted_sequence_before_publishing_output(self):
         from scripts import prepare_nova_g0_corpus as runner
         original = runner._write_document
