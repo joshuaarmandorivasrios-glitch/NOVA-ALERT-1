@@ -63,6 +63,23 @@ class CorpusPipelineTests(unittest.TestCase):
         self.assertEqual([x["reason"] for x in result["rejected"]],
                          ["duplicate_text", "possible_personal_contact"])
 
+    def test_rejects_credentials_and_private_keys(self):
+        secret_text = "Configuración interna: api_key=super-secret-value-12345"
+        key_text = "-----BEGIN PRIVATE KEY-----\nredacted-material\n"
+        (self.root / "secret.txt").write_text(secret_text, encoding="utf-8")
+        (self.root / "key.txt").write_text(key_text, encoding="utf-8")
+        secret = dict(self.records[0], document_id="secret", path="secret.txt")
+        private_key = dict(self.records[1], document_id="private-key", path="key.txt")
+        self.write_manifest([secret, private_key])
+        result = load_documents(self.root, self.manifest)
+        self.assertEqual(result["documents"], [])
+        self.assertEqual(
+            [item["reason"] for item in result["rejected"]],
+            ["possible_credential", "private_key_material"],
+        )
+        self.assertNotIn("super-secret-value-12345", json.dumps(result))
+        self.assertNotIn("redacted-material", json.dumps(result))
+
     def test_split_is_deterministic_and_keeps_documents_whole(self):
         docs = load_documents(self.root, self.manifest)["documents"]
         first = split_documents(docs, seed=29)
