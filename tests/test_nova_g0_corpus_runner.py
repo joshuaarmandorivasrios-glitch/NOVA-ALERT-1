@@ -98,7 +98,7 @@ class CorpusPreparationRunnerTests(unittest.TestCase):
         candidate = 0
         while len(ids_by_split) < 2:
             document_id = f"source-doc-{candidate}"
-            split = _split_for(document_id, 17, 0.8, 0.1)
+            split = _split_for(f"group:{document_id}", 17, 0.8, 0.1)
             ids_by_split.setdefault(split, document_id)
             candidate += 1
         records = []
