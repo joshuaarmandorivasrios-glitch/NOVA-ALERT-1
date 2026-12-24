@@ -116,7 +116,7 @@ class CorpusPreparationRunnerTests(unittest.TestCase):
             )
             records.append(record)
         (self.root / "manifest.jsonl").write_text(
-            "".join(json.dumps(record) + "\\n" for record in records),
+            "".join(json.dumps(record) + "\n" for record in records),
             encoding="utf-8",
         )
         report = prepare_corpus(
