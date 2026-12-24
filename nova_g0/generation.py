@@ -45,12 +45,18 @@ def _sample_token(
     top_p: float,
 ) -> int:
     scores = np.asarray(logits, dtype=np.float64)
-    if scores.ndim != 1 or not np.all(np.isfinite(scores)):
-        raise ValueError("logits deben ser un vector finito")
+    if scores.ndim != 1 or scores.size == 0 or not np.all(np.isfinite(scores)):
+        raise ValueError("logits deben ser un vector no vacío y finito")
     if temperature == 0:
         return int(np.argmax(scores))
 
-    scores = scores / temperature
+    # Centrar antes de dividir evita overflow positivo al escalar logits
+    # grandes. Diferencias negativas que excedan float64 pueden convertirse
+    # en -inf de forma segura: su probabilidad softmax es exactamente cero.
+    with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+        scores = scores - np.max(scores)
+        scores = scores / temperature
+
     if top_k is not None and top_k < scores.size:
         keep = np.argpartition(scores, -top_k)[-top_k:]
         filtered = np.full(scores.shape, -np.inf, dtype=np.float64)
