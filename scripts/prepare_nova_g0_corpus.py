@@ -1,54 +1,104 @@
-"""Prepara un corpus local de Nova G0 y escribe secuencias e informe auditables.
+"""Prepara corpus de Nova G0 por documento, con deduplicación SQLite y salida atómica.
 
-Uso:
-  python scripts/prepare_nova_g0_corpus.py --root corpus_local \
-      --manifest corpus_local/manifest.jsonl --output prepared_nova_g0
+El uso de memoria depende principalmente del tamaño del documento actual,
+no del número total de documentos del corpus. No inicia entrenamiento.
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import shutil
+import sqlite3
 import sys
 import tempfile
 from collections import Counter
 from pathlib import Path
+from urllib.parse import urlparse
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from nova_g0.byte_tokenizer import ByteTokenizer
 from nova_g0.corpus import (
-    build_sequences,
-    corpus_report,
-    load_documents,
-    split_documents,
+    ALLOWED_SUFFIXES,
+    EMAIL_RE,
+    PHONE_RE,
+    _validate_record,
+    normalize_text,
 )
 
 
-def _write_jsonl(path: Path, documents: list[dict], *, max_context: int) -> int:
-    count = 0
-    with path.open("w", encoding="utf-8", newline="\n") as stream:
-        for document in documents:
-            for tokens in build_sequences([document], max_context=max_context):
-                stream.write(json.dumps(
-                    {"document_id": document["document_id"], "tokens": tokens},
-                    ensure_ascii=False, separators=(",", ":"),
-                ) + "\n")
-                count += 1
-        stream.flush()
-        os.fsync(stream.fileno())
-    return count
+def _split_for(document_id: str, seed: int, train_ratio: float,
+               validation_ratio: float) -> str:
+    value = int.from_bytes(
+        hashlib.sha256(f"{seed}:{document_id}".encode("utf-8")).digest()[:8],
+        "big",
+    ) / 2**64
+    if value < train_ratio:
+        return "train"
+    if value < train_ratio + validation_ratio:
+        return "validation"
+    return "test"
+
+
+def _safe_document_path(root: Path, raw_path: str) -> tuple[Path | None, str | None]:
+    relative = Path(raw_path)
+    if relative.is_absolute() or ".." in relative.parts or relative.suffix.lower() not in ALLOWED_SUFFIXES:
+        return None, "unsafe_or_unsupported_path"
+    path = (root / relative).resolve()
+    try:
+        path.relative_to(root)
+    except ValueError:
+        return None, "path_outside_root"
+    if not path.is_file():
+        return None, "file_not_found"
+    return path, None
+
+
+def _write_document(stream, document_id: str, text: str,
+                    tokenizer: ByteTokenizer, max_context: int) -> tuple[int, int]:
+    """Escribe ventanas de un documento; solo conserva sus bytes tokenizados."""
+    token_ids = tokenizer.encode(text)
+    sequences = 0
+    for start in range(0, len(token_ids) - 1, max_context):
+        chunk = token_ids[start:start + max_context + 1]
+        if len(chunk) < 2:
+            continue
+        stream.write(json.dumps(
+            {"document_id": document_id, "tokens": chunk},
+            ensure_ascii=False, separators=(",", ":"),
+        ) + "\n")
+        sequences += 1
+    return len(token_ids), sequences
 
 
 def prepare_corpus(*, root: str | Path, manifest: str | Path,
                    output: str | Path, seed: int = 17,
                    max_context: int = 128, train_ratio: float = 0.8,
                    validation_ratio: float = 0.1) -> dict:
-    """Genera tres JSONL de secuencias y un informe, sin sobrescribir resultados."""
+    """Procesa el manifiesto línea a línea y publica tres splits sin sobrescribir."""
+    if not isinstance(seed, int) or isinstance(seed, bool):
+        raise TypeError("seed debe ser int.")
+    if not isinstance(max_context, int) or isinstance(max_context, bool) or max_context < 1:
+        raise ValueError("max_context debe ser un entero positivo.")
+    if (not 0 < train_ratio < 1 or not 0 < validation_ratio < 1
+            or train_ratio + validation_ratio >= 1):
+        raise ValueError("Las proporciones deben ser positivas y sumar menos de 1.")
+
     root_path = Path(root).resolve()
+    manifest_path = Path(manifest).resolve()
     output_path = Path(output).resolve()
+    if not root_path.is_dir():
+        raise FileNotFoundError(f"No existe la raíz del corpus: {root_path}")
+    try:
+        manifest_path.relative_to(root_path)
+    except ValueError as exc:
+        raise ValueError("El manifiesto debe estar dentro del directorio raíz.") from exc
+    if not manifest_path.is_file():
+        raise FileNotFoundError(f"No existe el manifiesto: {manifest_path}")
     if output_path == root_path or root_path in output_path.parents:
         raise ValueError("La salida debe estar fuera de la carpeta del corpus.")
     if output_path.exists():
@@ -56,53 +106,173 @@ def prepare_corpus(*, root: str | Path, manifest: str | Path,
     if not output_path.parent.is_dir():
         raise FileNotFoundError(f"No existe la carpeta padre de salida: {output_path.parent}")
 
-    loaded = load_documents(root_path, manifest)
-    documents = loaded["documents"]
-    splits = split_documents(
-        documents, seed=seed, train_ratio=train_ratio,
-        validation_ratio=validation_ratio,
-    )
-    report = corpus_report(documents, splits, max_context=max_context)
-    report.update({
-        "seed": seed,
-        "ratios": {
-            "train": train_ratio,
-            "validation": validation_ratio,
-            "test": 1.0 - train_ratio - validation_ratio,
-        },
-        "rejected_documents": len(loaded["rejected"]),
-        "rejection_reasons": dict(sorted(Counter(
-            item["reason"] for item in loaded["rejected"]
-        ).items())),
-        "licenses": dict(sorted(Counter(d["license"] for d in documents).items())),
-        "collection_methods": dict(sorted(Counter(
-            d["collection_method"] for d in documents
-        ).items())),
-        "outputs": {},
-    })
-
     temporary = Path(tempfile.mkdtemp(
         prefix=f".{output_path.name}.tmp-", dir=str(output_path.parent)
     ))
+    streams = {}
     try:
-        for split_name in ("train", "validation", "test"):
-            count = _write_jsonl(
-                temporary / f"{split_name}.jsonl",
-                splits[split_name], max_context=max_context,
+        database_path = temporary / ".dedupe.sqlite3"
+        connection = sqlite3.connect(database_path)
+        connection.execute("PRAGMA journal_mode=DELETE")
+        connection.execute("PRAGMA synchronous=FULL")
+        connection.execute(
+            "CREATE TABLE accepted (document_id TEXT PRIMARY KEY, "
+            "content_hash TEXT UNIQUE, source_url TEXT NOT NULL)"
+        )
+        connection.commit()
+
+        for name in ("train", "validation", "test"):
+            streams[name] = (temporary / f"{name}.jsonl").open(
+                "w", encoding="utf-8", newline="\n"
             )
-            report["outputs"][f"{split_name}.jsonl"] = {"sequences": count}
+
+        rejected = Counter()
+        licenses = Counter()
+        methods = Counter()
+        metrics = {
+            name: {"documents": 0, "tokens": 0, "sequences": 0, "bytes_utf8": 0}
+            for name in ("train", "validation", "test")
+        }
+        accepted_count = 0
+        total_bytes = 0
+        tokenizer = ByteTokenizer()
+
+        with manifest_path.open("r", encoding="utf-8") as manifest_stream:
+            for line_number, line in enumerate(manifest_stream, 1):
+                if not line.strip():
+                    continue
+                try:
+                    record = json.loads(line)
+                except json.JSONDecodeError:
+                    rejected["invalid_json"] += 1
+                    continue
+
+                record, reason = _validate_record(record)
+                if reason:
+                    rejected[reason] += 1
+                    continue
+
+                document_id = record["document_id"]
+                path, reason = _safe_document_path(root_path, record["path"])
+                if reason:
+                    rejected[reason] += 1
+                    continue
+
+                try:
+                    text = normalize_text(path.read_text(encoding="utf-8"))
+                except UnicodeDecodeError:
+                    rejected["invalid_utf8"] += 1
+                    continue
+                if len(text) < 20:
+                    rejected["text_too_short"] += 1
+                    continue
+                if EMAIL_RE.search(text) or PHONE_RE.search(text):
+                    rejected["possible_personal_contact"] += 1
+                    continue
+
+                content_hash = hashlib.sha256(
+                    text.casefold().encode("utf-8")
+                ).hexdigest()
+                try:
+                    connection.execute(
+                        "INSERT INTO accepted(document_id, content_hash, source_url) "
+                        "VALUES (?, ?, ?)",
+                        (document_id, content_hash, record["source_url"]),
+                    )
+                except sqlite3.IntegrityError:
+                    exists_id = connection.execute(
+                        "SELECT 1 FROM accepted WHERE document_id = ?",
+                        (document_id,),
+                    ).fetchone()
+                    rejected["duplicate_document_id" if exists_id else "duplicate_text"] += 1
+                    continue
+
+                split_name = _split_for(
+                    document_id, seed, train_ratio, validation_ratio
+                )
+                token_count, sequence_count = _write_document(
+                    streams[split_name], document_id, text, tokenizer, max_context
+                )
+                byte_count = len(text.encode("utf-8"))
+                item = metrics[split_name]
+                item["documents"] += 1
+                item["tokens"] += token_count
+                item["sequences"] += sequence_count
+                item["bytes_utf8"] += byte_count
+                total_bytes += byte_count
+                accepted_count += 1
+                licenses[record["license"]] += 1
+                methods[record["collection_method"]] += 1
+
+                # Mantiene transacciones pequeñas y reduce el journal pendiente.
+                if accepted_count % 500 == 0:
+                    connection.commit()
+
+        connection.commit()
+        unique_sources = connection.execute(
+            "SELECT COUNT(DISTINCT source_url) FROM accepted"
+        ).fetchone()[0]
+        connection.close()
+        database_path.unlink()
+
+        for stream in streams.values():
+            stream.flush()
+            os.fsync(stream.fileno())
+            stream.close()
+        streams.clear()
+
+        report = {
+            "documents": accepted_count,
+            "bytes_utf8": total_bytes,
+            "unique_sources": unique_sources,
+            "splits": {
+                name: {
+                    "documents": values["documents"],
+                    "tokens": values["tokens"],
+                    "sequences": values["sequences"],
+                }
+                for name, values in metrics.items()
+            },
+            "max_context": max_context,
+            "tokenizer": "utf8-byte-v1",
+            "seed": seed,
+            "ratios": {
+                "train": train_ratio,
+                "validation": validation_ratio,
+                "test": 1.0 - train_ratio - validation_ratio,
+            },
+            "rejected_documents": sum(rejected.values()),
+            "rejection_reasons": dict(sorted(rejected.items())),
+            "licenses": dict(sorted(licenses.items())),
+            "collection_methods": dict(sorted(methods.items())),
+            "outputs": {
+                f"{name}.jsonl": {"sequences": values["sequences"]}
+                for name, values in metrics.items()
+            },
+            "processing": {
+                "mode": "document_streaming",
+                "deduplication": "sqlite",
+                "document_ids_in_report": False,
+            },
+        }
         report_path = temporary / "report.json"
         with report_path.open("w", encoding="utf-8", newline="\n") as stream:
             json.dump(report, stream, ensure_ascii=False, indent=2, sort_keys=True)
             stream.write("\n")
             stream.flush()
             os.fsync(stream.fileno())
-        # mkdir is atomic and refuses to replace a concurrently-created target.
+
+        # mkdir/rename atómico: nunca reemplaza un destino existente.
         os.rename(temporary, output_path)
+        return report
     except Exception:
+        for stream in streams.values():
+            try:
+                stream.close()
+            except OSError:
+                pass
         shutil.rmtree(temporary, ignore_errors=True)
         raise
-    return report
 
 
 def main() -> None:
@@ -115,8 +285,6 @@ def main() -> None:
     parser.add_argument("--train-ratio", type=float, default=0.8)
     parser.add_argument("--validation-ratio", type=float, default=0.1)
     args = parser.parse_args()
-    if args.max_context < 1:
-        parser.error("--max-context debe ser positivo")
     try:
         report = prepare_corpus(
             root=args.root, manifest=args.manifest, output=args.output,
@@ -124,7 +292,7 @@ def main() -> None:
             train_ratio=args.train_ratio,
             validation_ratio=args.validation_ratio,
         )
-    except (OSError, ValueError, TypeError) as exc:
+    except (OSError, ValueError, TypeError, sqlite3.Error) as exc:
         parser.exit(2, f"Error: {exc}\n")
     print("NOVA G0 — PREPARACIÓN DE CORPUS COMPLETADA")
     print(f"Documentos aceptados: {report['documents']}")
@@ -134,7 +302,8 @@ def main() -> None:
         print(f"{name}: {metrics['documents']} documentos, "
               f"{metrics['tokens']} tokens, {metrics['sequences']} secuencias")
     print(f"Informe: {Path(args.output).resolve() / 'report.json'}")
-    print("Nota: revisar licencias, procedencia y rechazos antes de cualquier entrenamiento.")
+    print("Modo: procesamiento por documento; deduplicación SQLite.")
+    print("Revisar licencias, procedencia y rechazos antes de entrenar.")
 
 
 if __name__ == "__main__":
