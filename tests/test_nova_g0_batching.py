@@ -2,7 +2,7 @@ import unittest
 
 import numpy as np
 
-from nova_g0.batching import train_batch_step
+from nova_g0.batching import train_batch_step, train_epochs
 from nova_g0.model import TransformerConfig, TransformerG0
 from nova_g0.optimizer import Adam
 from nova_g0.training import train_step
@@ -97,6 +97,48 @@ class BatchTrainingTests(unittest.TestCase):
     def test_rejects_wrong_component_types(self):
         with self.assertRaises(TypeError):
             train_batch_step(object(), Adam(), [[1, 2]])
+
+
+    def test_epoch_runner_uses_partial_final_batches_and_counts_updates(self):
+        model = self.make_model()
+        optimizer = Adam()
+        history = train_epochs(
+            model, optimizer,
+            [[1, 2, 3], [3, 4, 5], [5, 6, 7, 8]],
+            epochs=2, batch_size=2,
+        )
+        self.assertEqual(len(history), 4)
+        self.assertEqual(optimizer.step_count, 4)
+        self.assertEqual(
+            [(item["epoch"], item["batch_index"], item["sequences"]) for item in history],
+            [(1, 1, 2), (1, 2, 1), (2, 1, 2), (2, 2, 1)],
+        )
+        self.assertEqual([item["optimizer_step"] for item in history], [1, 2, 3, 4])
+
+    def test_epoch_runner_validates_entire_dataset_before_first_update(self):
+        model = self.make_model()
+        optimizer = Adam()
+        before = {
+            name: value.copy() for name, value in model.parameter_arrays().items()
+        }
+        with self.assertRaises(ValueError):
+            train_epochs(
+                model, optimizer, [[1, 2, 3], [1, 99]],
+                epochs=2, batch_size=1,
+            )
+        self.assertEqual(optimizer.step_count, 0)
+        for name, value in model.parameter_arrays().items():
+            np.testing.assert_array_equal(value, before[name])
+
+    def test_epoch_runner_rejects_invalid_epoch_and_batch_counts(self):
+        model = self.make_model()
+        optimizer = Adam()
+        with self.assertRaises(ValueError):
+            train_epochs(model, optimizer, [[1, 2]], epochs=0, batch_size=1)
+        with self.assertRaises(ValueError):
+            train_epochs(model, optimizer, [[1, 2]], epochs=1, batch_size=0)
+        with self.assertRaises(TypeError):
+            train_epochs(model, optimizer, [[1, 2]], epochs=True, batch_size=1)
 
 
 if __name__ == "__main__":
