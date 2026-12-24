@@ -112,6 +112,7 @@ class CorpusPreparationRunnerTests(unittest.TestCase):
             record = dict(
                 base, document_id=document_id, path=filename,
                 language="es" if index == 0 else "en",
+                source_group=document_id,
                 source_url=f"https://shared.example.org/dataset/{index}",
             )
             records.append(record)
@@ -128,6 +129,9 @@ class CorpusPreparationRunnerTests(unittest.TestCase):
             for counts in report["language_distribution"].values()
         ), 2)
         self.assertEqual(report["source_overlap"]["hosts_in_multiple_splits"], 1)
+        self.assertEqual(report["grouping"]["groups_in_multiple_splits"], 0)
+        self.assertEqual(report["integrity"]["group_assignment_audit"], "passed")
+        self.assertTrue(report["integrity"]["source_groups_kept_whole"])
         self.assertTrue(report["integrity"]["document_ids_unique_across_splits"])
         self.assertTrue(report["integrity"]["documents_kept_whole"])
         self.assertEqual(report["integrity"]["sequence_audit"], "passed")
@@ -135,6 +139,80 @@ class CorpusPreparationRunnerTests(unittest.TestCase):
             report["integrity"]["sequences_checked"],
             sum(item["sequences"] for item in report["splits"].values()),
         )
+
+    def test_same_host_documents_are_kept_in_one_split_by_default(self):
+        base = json.loads((self.root / "manifest.jsonl").read_text(encoding="utf-8"))
+        records = []
+        for index in range(2):
+            filename = f"host-{index}.txt"
+            (self.root / filename).write_text(
+                f"Contenido independiente del mismo dominio, documento {index}, "
+                "con longitud suficiente para generar ventanas de entrenamiento.",
+                encoding="utf-8",
+            )
+            records.append(dict(
+                base, document_id=f"host-doc-{index}", path=filename,
+                source_url=f"https://same.example.org/docs/{index}",
+            ))
+        (self.root / "manifest.jsonl").write_text(
+            "".join(json.dumps(row) + "\\n" for row in records), encoding="utf-8"
+        )
+        report = prepare_corpus(
+            root=self.root, manifest=self.root / "manifest.jsonl",
+            output=self.output, seed=31, max_context=16,
+        )
+        populated = [
+            name for name, values in report["splits"].items()
+            if values["documents"] == 2
+        ]
+        self.assertEqual(len(populated), 1)
+        self.assertEqual(report["grouping"]["unique_groups"], 1)
+        self.assertEqual(report["grouping"]["groups_in_multiple_splits"], 0)
+        self.assertEqual(report["source_overlap"]["hosts_in_multiple_splits"], 0)
+        self.assertEqual(report["integrity"]["group_assignment_audit"], "passed")
+
+    def test_explicit_source_group_keeps_mirrored_hosts_together(self):
+        base = json.loads((self.root / "manifest.jsonl").read_text(encoding="utf-8"))
+        records = []
+        for index, host in enumerate(("origin.example.org", "mirror.example.net")):
+            filename = f"mirror-{index}.txt"
+            (self.root / filename).write_text(
+                f"Dataset replicado, documento distinto número {index}, "
+                "con suficiente contenido para producir secuencias causales.",
+                encoding="utf-8",
+            )
+            records.append(dict(
+                base, document_id=f"mirror-doc-{index}", path=filename,
+                source_group="dataset:mirrorable-v1",
+                source_url=f"https://{host}/collection/{index}",
+            ))
+        (self.root / "manifest.jsonl").write_text(
+            "".join(json.dumps(row) + "\\n" for row in records), encoding="utf-8"
+        )
+        report = prepare_corpus(
+            root=self.root, manifest=self.root / "manifest.jsonl",
+            output=self.output, seed=53, max_context=16,
+        )
+        self.assertEqual(report["documents"], 2)
+        self.assertEqual(report["grouping"]["unique_groups"], 1)
+        self.assertEqual(report["grouping"]["groups_in_multiple_splits"], 0)
+        self.assertEqual(report["source_overlap"]["hosts_in_multiple_splits"], 0)
+        self.assertEqual(
+            sum(item["documents"] for item in report["splits"].values()), 2
+        )
+
+    def test_invalid_source_group_is_rejected(self):
+        record = json.loads((self.root / "manifest.jsonl").read_text(encoding="utf-8"))
+        record["source_group"] = "../unsafe group"
+        (self.root / "manifest.jsonl").write_text(
+            json.dumps(record) + "\\n", encoding="utf-8"
+        )
+        report = prepare_corpus(
+            root=self.root, manifest=self.root / "manifest.jsonl",
+            output=self.output, seed=17, max_context=16,
+        )
+        self.assertEqual(report["documents"], 0)
+        self.assertEqual(report["rejection_reasons"]["invalid_source_group"], 1)
 
     def test_refuses_to_overwrite_existing_output(self):
         self.output.mkdir()
