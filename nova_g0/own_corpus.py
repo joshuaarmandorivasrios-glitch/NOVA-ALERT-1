@@ -81,7 +81,7 @@ def validate_example(example: object) -> str | None:
         return "invalid_authoring_method"
     created_at = provenance.get("created_at")
     if not _nonempty(created_at) or not re.match(
-        r"^\\d{4}-\\d{2}-\\d{2}T.*(?:Z|[+]\\d{2}:\\d{2})$", created_at
+        r"^\d{4}-\d{2}-\d{2}T.*(?:Z|[+]\d{2}:\d{2})$", created_at
     ):
         return "invalid_created_at"
     return None
@@ -154,7 +154,7 @@ def export_approved_jsonl(examples: Iterable[dict], destination: str | Path) -> 
         ready.append(item)
     target = Path(destination)
     target.parent.mkdir(parents=True, exist_ok=True)
-    with target.open("w", encoding="utf-8", newline="\\n") as stream:
+    with target.open("w", encoding="utf-8", newline="\n") as stream:
         for item in ready:
-            stream.write(json.dumps(item, ensure_ascii=False, sort_keys=True) + "\\n")
+            stream.write(json.dumps(item, ensure_ascii=False, sort_keys=True) + "\n")
     return len(ready)
