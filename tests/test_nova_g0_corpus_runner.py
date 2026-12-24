@@ -107,7 +107,7 @@ class CorpusPreparationRunnerTests(unittest.TestCase):
             stream.write(json.dumps({
                 "document_id": document_id,
                 "tokens": [256, 0],
-            }) + "\\n")
+            }) + "\n")
             return result
 
         with patch(
