@@ -53,6 +53,19 @@ class CorpusPreparationRunnerTests(unittest.TestCase):
         self.assertFalse(saved["processing"]["document_ids_in_report"])
         self.assertEqual(saved["provenance"]["schema"], "nova-provenance-v1")
         self.assertEqual(saved["provenance"]["records"], 1)
+        self.assertEqual(saved["fingerprints"]["schema"], "nova-fingerprint-v1")
+        self.assertEqual(saved["fingerprints"]["records"], 1)
+        self.assertEqual(saved["fingerprints"]["algorithm"], "sha256")
+        self.assertEqual(saved["fingerprints"]["audit"], "passed")
+        fingerprint = json.loads((self.output / "fingerprints.jsonl").read_text(encoding="utf-8"))
+        self.assertEqual(fingerprint["document_id"], "doc-1")
+        self.assertEqual(fingerprint["algorithm"], "sha256")
+        self.assertEqual(len(fingerprint["source_sha256"]), 64)
+        self.assertEqual(len(fingerprint["normalized_content_sha256"]), 64)
+        self.assertGreater(fingerprint["source_bytes"], 0)
+        self.assertGreater(fingerprint["normalized_utf8_bytes"], 0)
+        self.assertNotIn("text", fingerprint)
+        self.assertNotIn("path", fingerprint)
         provenance = json.loads((self.output / "provenance.jsonl").read_text(encoding="utf-8"))
         self.assertEqual(provenance["document_id"], "doc-1")
         self.assertEqual(provenance["source_title"], "Colección de prueba")
@@ -68,6 +81,22 @@ class CorpusPreparationRunnerTests(unittest.TestCase):
                 row = json.loads(line)
                 self.assertEqual(set(row), {"document_id", "tokens"})
                 self.assertTrue(all(isinstance(token, int) for token in row["tokens"]))
+
+
+    def test_fingerprint_changes_when_source_bytes_change(self):
+        original = (self.root / "doc.txt").read_bytes()
+        changed = original + b" "
+        (self.root / "doc.txt").write_bytes(changed)
+        report = prepare_corpus(
+            root=self.root, manifest=self.root / "manifest.jsonl",
+            output=self.output, seed=7, max_context=16,
+        )
+        fingerprint = json.loads(
+            (self.output / "fingerprints.jsonl").read_text(encoding="utf-8")
+        )
+        import hashlib
+        self.assertEqual(fingerprint["source_sha256"], hashlib.sha256(changed).hexdigest())
+        self.assertEqual(report["fingerprints"]["audit"], "passed")
 
     def test_duplicate_document_ids_and_text_are_counted_without_loading_corpus(self):
         original = json.loads((self.root / "manifest.jsonl").read_text(encoding="utf-8"))
