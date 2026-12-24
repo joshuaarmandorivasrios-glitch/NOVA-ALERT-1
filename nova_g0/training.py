@@ -11,18 +11,28 @@ from .model import TransformerG0
 from .optimizer import Adam
 
 
+IGNORE_INDEX = -100
+
+
 def train_step(
     model: TransformerG0,
     optimizer: Adam,
     token_ids: Sequence[int] | np.ndarray,
     *,
+    target_mask: Sequence[bool] | np.ndarray | None = None,
     max_grad_norm: float | None = 1.0,
 ) -> dict[str, float | int]:
-    """Entrena un paso sobre una secuencia, prediciendo cada token siguiente.
+    """Entrena un paso causal; target_mask selecciona objetivos, no contexto.
 
     token_ids contiene la secuencia completa. El modelo recibe token_ids[:-1]
-    y cada posición se compara con token_ids[1:]. El clipping, si se activa,
-    se aplica globalmente antes de entregar los gradientes a Adam.
+    y predice token_ids[1:]. Si target_mask se proporciona, debe ser un vector
+    booleano de longitud len(token_ids)-1; True incluye ese objetivo en la
+    pérdida y False lo ignora. Los tokens ignorados siguen disponibles como
+    contexto causal, pero no reciben señal directa como objetivo.
+
+    Esta máscara permite prototipar entrenamiento solo sobre respuestas del
+    asistente. La construcción/alineación de máscaras desde conversaciones
+    serializadas debe realizarse y probarse en una capa de datos separada.
     """
     if not isinstance(model, TransformerG0):
         raise TypeError("model debe ser TransformerG0")
@@ -47,9 +57,24 @@ def train_step(
         raise ValueError("token_id fuera del vocabulario")
 
     inputs = ids[:-1].astype(np.int64, copy=False)
-    targets = ids[1:].astype(np.int64, copy=False)
+    targets = ids[1:].astype(np.int64, copy=True)
+    if target_mask is None:
+        valid_targets = int(targets.size)
+    else:
+        mask = np.asarray(target_mask)
+        if mask.ndim != 1 or mask.shape[0] != targets.size:
+            raise ValueError("target_mask debe tener forma [len(token_ids)-1]")
+        if not np.issubdtype(mask.dtype, np.bool_):
+            raise TypeError("target_mask debe contener valores booleanos")
+        if not np.any(mask):
+            raise ValueError("target_mask debe seleccionar al menos un objetivo")
+        valid_targets = int(np.count_nonzero(mask))
+        targets[~mask] = IGNORE_INDEX
+
     logits, cache = model.forward_with_cache(inputs)
-    loss, logits_gradient = next_token_cross_entropy_with_gradient(logits, targets)
+    loss, logits_gradient = next_token_cross_entropy_with_gradient(
+        logits, targets, ignore_index=IGNORE_INDEX
+    )
     gradients = model.backward(logits_gradient, cache)
 
     squared_norm = sum(
@@ -70,12 +95,10 @@ def train_step(
     return {
         "loss": float(loss),
         "gradient_norm": gradient_norm,
-        "tokens": int(targets.size),
+        "tokens": valid_targets,
         "optimizer_step": int(optimizer.step_count),
         "gradient_clipped": int(clipped),
     }
-
-
 
 
 def train_sequence_steps(
@@ -86,13 +109,7 @@ def train_sequence_steps(
     steps: int,
     max_grad_norm: float | None = 1.0,
 ) -> list[dict[str, float | int]]:
-    """Ejecuta pasos SGD secuenciales sobre un conjunto pequeño y fijo.
-
-    Las secuencias se recorren en orden determinista y cíclico. Cada llamada
-    a train_step actualiza los pesos antes de procesar la siguiente secuencia;
-    esto NO es un batch paralelo ni mezcla ejemplos. Está pensado para
-    microexperimentos reproducibles y limitados.
-    """
+    """Ejecuta pasos SGD secuenciales sobre un conjunto pequeño y fijo."""
     if isinstance(steps, bool) or not isinstance(steps, int):
         raise TypeError("steps debe ser un entero")
     if steps <= 0:
@@ -139,7 +156,7 @@ def evaluate_sequence_loss(
         if ids.size - 1 > model.config.max_context:
             raise ValueError("una secuencia supera el contexto máximo del modelo")
         if np.any(ids < 0) or np.any(ids >= model.config.vocab_size):
-            raise ValueError("token_id fuera del vocabulario")
+            raise ValueError("una secuencia contiene token_id fuera del vocabulario")
 
         inputs = ids[:-1].astype(np.int64, copy=False)
         targets = ids[1:].astype(np.int64, copy=False)
@@ -155,5 +172,6 @@ def evaluate_sequence_loss(
     return float(result)
 
 
-__all__ = ["train_step", "train_sequence_steps", "evaluate_sequence_loss"]
-
+__all__ = [
+    "IGNORE_INDEX", "train_step", "train_sequence_steps", "evaluate_sequence_loss"
+]
