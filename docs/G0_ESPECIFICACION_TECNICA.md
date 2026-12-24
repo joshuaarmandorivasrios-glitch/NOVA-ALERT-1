@@ -217,3 +217,19 @@ El formato usa un archivo NumPy NPZ y metadatos JSON; la carga establece explíc
 Adam incorpora `state_dict()` y `load_state_dict(...)` para copiar/restaurar momentos y configuración con validación de compatibilidad. Se añadieron pruebas para reproducir logits, restaurar un optimizador recién inicializado, rechazar archivos corruptos y demostrar que continuar desde un checkpoint produce los mismos parámetros que continuar sin interrupción.
 
 **Estado de validación:** implementación y pruebas añadidas al repositorio; pendiente el resultado de GitHub Actions y la ejecución local en Termux. No marcar todavía el criterio de aceptación como completado hasta que ambas validaciones se confirmen.
+
+
+## 21. Generación autoregresiva básica
+
+Se añadió `nova_g0/generation.py` y la función pública `generate(...)`:
+
+- Predice un token por iteración usando los logits de la última posición.
+- Soporta greedy con `temperature=0`, muestreo por temperatura, `top_k` y `top_p`.
+- Acepta semilla para reproducir el muestreo.
+- Permite detenerse en un ID EOS opcional.
+- Acepta prompts más largos que `max_context` y conserva la ventana final permitida.
+- Devuelve únicamente los IDs nuevos; el prompt original no se incluye.
+
+**Limitaciones explícitas:** el modelo actual tiene inicialización aleatoria y todavía no ha sido entrenado con un corpus lingüístico autorizado. Por tanto, generar IDs no significa que produzca texto útil o comprensible. El tokenizador byte-level actual no define BOS ni EOS; la parada EOS solo funciona si quien llama proporciona un ID que tenga ese significado en su vocabulario. La implementación recalcula el forward completo en cada token y todavía no usa KV cache, por lo que es una ruta funcional de referencia, no una ruta optimizada.
+
+Se añadieron pruebas de greedy contra pasos manuales, reproducibilidad por semilla, top-k, top-p, EOS, truncamiento de contexto y validación de parámetros. La validación local y CI quedan pendientes de confirmación.
