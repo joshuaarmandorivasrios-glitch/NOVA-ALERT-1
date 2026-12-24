@@ -159,3 +159,24 @@ El CLI genera `fingerprints.jsonl`, con un registro por documento aceptado. Cada
 El ledger no contiene texto original ni rutas locales. La preparación compara ambos hashes con los valores guardados temporalmente en SQLite y audita formato, unicidad, correspondencia y cantidad de registros antes de publicar la salida. La auditoría de IDs usa SQLite temporal para no crear una colección en RAM proporcional al número de documentos.
 
 **Interpretación:** cambiar espacios, codificación o cualquier byte del archivo cambia `source_sha256`; cambios que desaparecen durante la normalización pueden conservar `normalized_content_sha256`. Los hashes detectan cambios, pero no prueban autoría, licencia, procedencia legal ni autenticidad de una fuente. SHA-256 tampoco es una firma digital: un atacante que pueda modificar simultáneamente el documento y su ledger puede recalcular ambos. La verificación externa y reproducibilidad se abordan en el siguiente bloque.
+
+
+### G1.4 — Reproducibilidad (tercera entrega)
+
+Cada preparación produce `run_manifest.json` con esquema `nova-reproducibility-v1`. El registro contiene:
+
+- SHA-256 y tamaño en bytes del manifiesto de entrada original.
+- Configuración completa que afecta la preparación: semilla, longitud de contexto, proporciones de train/validation/test y versiones de tokenizer, procedencia y fingerprints.
+- SHA-256 y tamaño de cada artefacto: los tres splits, `provenance.jsonl`, `fingerprints.jsonl` y `report.json`.
+
+El manifiesto se serializa de forma estable (claves ordenadas, UTF-8 y saltos LF). No registra rutas locales ni copia contenido documental. Los artefactos de una misma entrada y configuración deben producir los mismos bytes; una diferencia se detecta al comparar sus hashes.
+
+Para verificar una ejecución después de moverla o copiarla:
+
+```bash
+python scripts/verify_nova_g0_run.py --output /ruta/a/prepared --input-manifest /ruta/al/corpus/manifest.jsonl
+```
+
+El comando devuelve `valid: true` solo si todos los artefactos y, cuando se proporciona, el manifiesto de entrada coinciden con sus huellas registradas. Devuelve código de salida distinto de cero si encuentra archivos ausentes, alterados o una entrada diferente.
+
+**Límites:** el manifiesto demuestra consistencia con los hashes registrados, no quién creó la ejecución ni que el origen sea legítimo. Si alguien puede modificar los artefactos y el propio `run_manifest.json`, puede recalcular hashes; para una cadena de custodia resistente a manipulación se necesitarían firmas o almacenamiento externo inmutable. La reproducibilidad también depende de conservar exactamente los bytes del manifiesto y los documentos fuente.
