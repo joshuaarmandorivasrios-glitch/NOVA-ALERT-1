@@ -448,6 +448,7 @@ def prepare_corpus(*, root: str | Path, manifest: str | Path,
         )
         report["provenance"]["audit"] = "passed"
         report["provenance"]["records_checked"] = provenance_count
+        report["integrity"]["provenance_audit"] = "passed"
 
         # Audita los JSONL ya escritos sin cargar el corpus ni las secuencias completas.
         sequence_counts = {name: 0 for name in ("train", "validation", "test")}
@@ -519,6 +520,8 @@ def prepare_corpus(*, root: str | Path, manifest: str | Path,
             raise ValueError("Un grupo de origen aparece en más de un split")
         report["integrity"]["group_assignment_audit"] = "passed"
         report["integrity"]["sequence_audit"] = "passed"
+        report["integrity"]["document_membership_audit"] = "passed"
+        report["integrity"]["documents_checked"] = sum(sequence_document_counts.values())
         report["integrity"]["sequences_checked"] = sum(sequence_counts.values())
         connection.close()
         database_path.unlink()
