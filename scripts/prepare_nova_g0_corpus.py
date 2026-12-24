@@ -24,6 +24,7 @@ if str(REPO_ROOT) not in sys.path:
 from nova_g0.byte_tokenizer import ByteTokenizer
 from nova_g0.provenance import build_provenance_record, validate_provenance_record
 from nova_g0.fingerprints import build_fingerprint_record, validate_fingerprint_record
+from nova_g0.reproducibility import build_run_manifest
 from nova_g0.corpus import (
     ALLOWED_SUFFIXES,
     EMAIL_RE,
@@ -396,6 +397,14 @@ def prepare_corpus(*, root: str | Path, manifest: str | Path,
                 "deduplication": "sqlite",
                 "document_ids_in_report": False,
             },
+            "reproducibility": {
+                "schema": "nova-reproducibility-v1",
+                "manifest_file": "run_manifest.json",
+                "algorithm": "sha256",
+                "records_input_manifest_hash": True,
+                "records_configuration": True,
+                "records_output_hashes": True,
+            },
         }
         # Audita el ledger de huellas: formato, unicidad y correspondencia de registros.
         fingerprint_count = 0
@@ -484,6 +493,27 @@ def prepare_corpus(*, root: str | Path, manifest: str | Path,
         with report_path.open("w", encoding="utf-8", newline="\n") as stream:
             json.dump(report, stream, ensure_ascii=False, indent=2, sort_keys=True)
             stream.write("\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+
+        run_manifest = build_run_manifest(
+            input_manifest=manifest_path,
+            output_dir=temporary,
+            config={
+                "seed": seed,
+                "max_context": max_context,
+                "train_ratio": train_ratio,
+                "validation_ratio": validation_ratio,
+                "test_ratio": 1.0 - train_ratio - validation_ratio,
+                "tokenizer": "utf8-byte-v1",
+                "provenance_schema": "nova-provenance-v1",
+                "fingerprint_schema": "nova-fingerprint-v1",
+            },
+        )
+        run_manifest_path = temporary / "run_manifest.json"
+        with run_manifest_path.open("w", encoding="utf-8", newline="\\n") as stream:
+            json.dump(run_manifest, stream, ensure_ascii=False, indent=2, sort_keys=True)
+            stream.write("\\n")
             stream.flush()
             os.fsync(stream.fileno())
 
