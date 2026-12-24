@@ -5,7 +5,7 @@ on:
     branches:
       - feat/nova-professional-experience
     paths:
-      - "nova_g0/**"\n      - "tests/test_nova_g0_corpus.py"\n      - "tests/test_nova_g0_corpus.py"
+      - "nova_g0/**"
       - "tests/test_nova_g0_*.py"
       - "scripts/run_nova_g0_microtraining.py"
       - "scripts/run_nova_g0_generalization.py"
