@@ -80,6 +80,21 @@ class CorpusPipelineTests(unittest.TestCase):
         self.assertNotIn("super-secret-value-12345", json.dumps(result))
         self.assertNotIn("redacted-material", json.dumps(result))
 
+    def test_rejects_credentials_embedded_in_exportable_metadata(self):
+        private_source = dict(
+            self.records[0],
+            document_id="metadata-secret",
+            source_url="https://example.org/data?access_token=secret-token-value-123",
+        )
+        self.write_manifest([private_source])
+        result = load_documents(self.root, self.manifest)
+        self.assertEqual(result["documents"], [])
+        self.assertEqual(
+            [item["reason"] for item in result["rejected"]],
+            ["possible_credential"],
+        )
+        self.assertNotIn("secret-token-value-123", json.dumps(result))
+
     def test_split_is_deterministic_and_keeps_documents_whole(self):
         docs = load_documents(self.root, self.manifest)["documents"]
         first = split_documents(docs, seed=29)
