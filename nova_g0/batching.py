@@ -114,4 +114,67 @@ def train_batch_step(
     }
 
 
-__all__ = ["train_batch_step"]
+def train_epochs(
+    model: TransformerG0,
+    optimizer: Adam,
+    sequences: Sequence[Sequence[int] | np.ndarray],
+    *,
+    epochs: int,
+    batch_size: int,
+    max_grad_norm: float | None = 1.0,
+) -> list[dict[str, float | int]]:
+    """Recorre un dataset en lotes deterministas y devuelve métricas por lote.
+
+    No baraja los ejemplos. El último lote de cada época puede ser menor que
+    batch_size. Todo el dataset se valida antes de la primera actualización,
+    evitando entrenamientos parciales por un ejemplo inválido al final.
+    """
+    if not isinstance(model, TransformerG0):
+        raise TypeError("model debe ser TransformerG0")
+    if not isinstance(optimizer, Adam):
+        raise TypeError("optimizer debe ser Adam")
+    if not isinstance(sequences, Sequence) or isinstance(sequences, (str, bytes)):
+        raise TypeError("sequences debe ser una secuencia no vacía de secuencias de tokens")
+    if len(sequences) == 0:
+        raise ValueError("sequences no puede estar vacío")
+    if isinstance(epochs, bool) or not isinstance(epochs, int):
+        raise TypeError("epochs debe ser un entero")
+    if epochs <= 0:
+        raise ValueError("epochs debe ser > 0")
+    if isinstance(batch_size, bool) or not isinstance(batch_size, int):
+        raise TypeError("batch_size debe ser un entero")
+    if batch_size <= 0:
+        raise ValueError("batch_size debe ser > 0")
+
+    prepared: list[np.ndarray] = []
+    for index, token_ids in enumerate(sequences):
+        ids = np.asarray(token_ids)
+        if ids.ndim != 1:
+            raise ValueError(f"secuencia {index} debe tener forma [sequence]")
+        if not np.issubdtype(ids.dtype, np.integer) or np.issubdtype(ids.dtype, np.bool_):
+            raise TypeError(f"secuencia {index} debe contener enteros")
+        if ids.size < 2:
+            raise ValueError(f"secuencia {index} necesita al menos dos tokens")
+        if ids.size - 1 > model.config.max_context:
+            raise ValueError(f"secuencia {index} supera el contexto máximo del modelo")
+        if np.any(ids < 0) or np.any(ids >= model.config.vocab_size):
+            raise ValueError(f"secuencia {index} contiene token_id fuera del vocabulario")
+        prepared.append(ids.astype(np.int64, copy=False))
+
+    history: list[dict[str, float | int]] = []
+    for epoch in range(1, epochs + 1):
+        for start in range(0, len(prepared), batch_size):
+            batch_index = (start // batch_size) + 1
+            metrics = train_batch_step(
+                model,
+                optimizer,
+                prepared[start:start + batch_size],
+                max_grad_norm=max_grad_norm,
+            )
+            metrics["epoch"] = epoch
+            metrics["batch_index"] = batch_index
+            history.append(metrics)
+    return history
+
+
+__all__ = ["train_batch_step", "train_epochs"]
