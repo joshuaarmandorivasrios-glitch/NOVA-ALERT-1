@@ -57,6 +57,15 @@ class CorpusPreparationRunnerTests(unittest.TestCase):
         self.assertEqual(saved["fingerprints"]["records"], 1)
         self.assertEqual(saved["fingerprints"]["algorithm"], "sha256")
         self.assertEqual(saved["fingerprints"]["audit"], "passed")
+        self.assertEqual(saved["reproducibility"]["schema"], "nova-reproducibility-v1")
+        run_manifest = json.loads((self.output / "run_manifest.json").read_text(encoding="utf-8"))
+        self.assertTrue(run_manifest["deterministic"])
+        self.assertEqual(set(run_manifest["artifacts"]), {
+            "train.jsonl", "validation.jsonl", "test.jsonl",
+            "provenance.jsonl", "fingerprints.jsonl", "report.json",
+        })
+        from nova_g0.reproducibility import verify_run_manifest
+        self.assertTrue(verify_run_manifest(self.output, self.root / "manifest.jsonl")["valid"])
         fingerprint = json.loads((self.output / "fingerprints.jsonl").read_text(encoding="utf-8"))
         self.assertEqual(fingerprint["document_id"], "doc-1")
         self.assertEqual(fingerprint["algorithm"], "sha256")
@@ -118,6 +127,43 @@ class CorpusPreparationRunnerTests(unittest.TestCase):
         self.assertEqual(report["rejected_documents"], 2)
         self.assertEqual(report["rejection_reasons"]["duplicate_document_id"], 1)
         self.assertEqual(report["rejection_reasons"]["duplicate_text"], 1)
+
+    def test_run_manifest_is_byte_identical_for_same_inputs_and_config(self):
+        prepare_corpus(
+            root=self.root, manifest=self.root / "manifest.jsonl",
+            output=self.output, seed=123, max_context=16,
+        )
+        second_output = self.base / "prepared-reproducible"
+        prepare_corpus(
+            root=self.root, manifest=self.root / "manifest.jsonl",
+            output=second_output, seed=123, max_context=16,
+        )
+        self.assertEqual(
+            (self.output / "run_manifest.json").read_bytes(),
+            (second_output / "run_manifest.json").read_bytes(),
+        )
+
+    def test_run_manifest_detects_modified_artifact_and_input(self):
+        from nova_g0.reproducibility import verify_run_manifest
+        prepare_corpus(
+            root=self.root, manifest=self.root / "manifest.jsonl",
+            output=self.output, seed=123, max_context=16,
+        )
+        self.assertTrue(verify_run_manifest(
+            self.output, self.root / "manifest.jsonl"
+        )["valid"])
+        with (self.output / "train.jsonl").open("ab") as stream:
+            stream.write(b" ")
+        result = verify_run_manifest(self.output, self.root / "manifest.jsonl")
+        self.assertFalse(result["valid"])
+        self.assertIn("artifact_mismatch:train.jsonl", result["errors"])
+        changed_input = self.base / "changed-manifest.jsonl"
+        changed_input.write_text(
+            (self.root / "manifest.jsonl").read_text(encoding="utf-8") + "\\n",
+            encoding="utf-8",
+        )
+        result = verify_run_manifest(self.output, changed_input)
+        self.assertIn("input_manifest_mismatch", result["errors"])
 
     def test_split_assignment_is_stable_for_same_seed(self):
         first = prepare_corpus(
