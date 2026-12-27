@@ -840,3 +840,21 @@ Límites: valida estructura, IDs, URLs y coincidencias léxicas; no demuestra re
 **Estado real:** el borrador y sus documentos están publicados en GitHub. La validación local del usuario aún no se ha ejecutado/confirmado. El evaluador automático no comprueba factualidad ni calidad semántica completa. V3 no es corpus suficiente para preentrenar un LLM.
 
 **Siguiente paso:** sincronizar la rama y ejecutar los comandos de validación indicados en `README_v3.md`.
+
+
+## NOVA Personal tipo JARVIS — decisión de producto (2026-12-26)
+
+- [x] Confirmar prioridad inmediata: asistente personal privado para computadora y Android.
+- [x] Definir experiencia: órdenes en lenguaje natural, planificación, herramientas autorizadas, observación y verificación de resultados.
+- [x] Separar núcleo generativo propio, gestor de contexto/memoria, planificador, permisos, adaptadores de dispositivo, voz y verificador.
+- [x] Documentar privacidad local-first, memoria separada del entrenamiento, permisos mínimos, confirmación de acciones sensibles y ejecución aislada.
+- [x] Separar la posible versión pública/monetización como horizonte futuro, no objetivo inmediato.
+- [ ] Diseñar contratos tipados para herramientas iniciales de inspección de proyectos, lectura, propuesta de parches, pruebas aisladas, Git y verificación.
+- [ ] Probar el runtime del agente con tareas simuladas y permisos restrictivos.
+- [ ] Implementar adaptador de computadora con lectura y borradores antes de permitir cambios.
+- [ ] Investigar e implementar solo capacidades Android que las APIs y permisos del sistema permitan.
+- [ ] Añadir voz con controles visibles de micrófono, cancelación y privacidad.
+
+**Estado real:** decisión de producto y hoja de ruta documentadas; no se ha implementado todavía el agente personal, control de computadora, control Android ni voz. No afirmar que NOVA ya puede operar dispositivos.
+
+Documento: `docs/NOVA_PERSONAL_AGENT_JARVIS_ROADMAP.md`.
