@@ -25,6 +25,17 @@ class CorpusQualityTests(unittest.TestCase):
         finding = next(x for x in report["findings"] if x["code"] == "very_short_assistant_response")
         self.assertEqual(finding["severity"], "info")
 
+    def test_ignores_short_non_target_assistant_context(self):
+        report = evaluate_examples([
+            example("case-002b", [
+                {"role": "user", "content": "¿Cuánto es 18 dividido entre 3?"},
+                {"role": "assistant", "content": "Es 5.", "train_target": False},
+                {"role": "user", "content": "Creo que te equivocaste."},
+                {"role": "assistant", "content": "Tienes razón: es 6.", "train_target": True},
+            ])
+        ])
+        self.assertNotIn("very_short_assistant_response", report["findings_by_code"])
+
     def test_flags_repeated_assistant_message(self):
         report = evaluate_examples([
             example("case-003", [
