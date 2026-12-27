@@ -819,3 +819,24 @@ Límites: valida estructura, IDs, URLs y coincidencias léxicas; no demuestra re
 - [ ] Implementar y validar gradientes/backward y un paso de optimizador.
 
 **Límite:** calcular la pérdida no actualiza parámetros. Nova todavía no está entrenando.
+
+
+
+
+## NOVA OWN DATA V3 — primer borrador (2026-12-26)
+
+- [x] Revisar en GitHub el plan maestro, registro de avance, auditorías V1/V2, borradores de revisión V2 y esquema/validadores actuales.
+- [x] Confirmar la auditoría editorial V1: conservar como base 000001, 000005, 000006, 000008, 000010, 000011, 000013, 000014, 000019 y 000020; revisar 000002, 000003, 000004, 000007, 000009, 000012, 000015, 000016, 000017 y 000018.
+- [x] Confirmar la auditoría V2: conservar como base 000021–000025, 000027–000029, 000031–000032, 000035–000038 y 000040; revisar 000026, 000030, 000033, 000034 y 000039.
+- [x] Crear 12 ejemplos V3 independientes, IDs 000041–000052, en `data/own_data/pilot/nova_es_general_pilot_v3_draft.jsonl`.
+- [x] Cubrir referencias, restricciones compuestas, información faltante, correcciones, cambio de tema, explicaciones adaptativas, incertidumbre, aclaración, cierres naturales y autocorrección.
+- [x] Crear `data/own_data/pilot/README_v3.md` y `docs/NOVA_OWN_DATA_PILOT_V3_AUDIT.md`.
+- [x] Mantener todos los ejemplos en `needs_revision` y `license_review=pending`; no exportar ni entrenar.
+- [ ] Ejecutar `load_jsonl` en Termux y confirmar 12 aceptados / 0 rechazados.
+- [ ] Ejecutar `evaluate_examples` y revisar cada hallazgo.
+- [ ] Hacer revisión editorial manual y comparación semántica con V1/V2.
+- [ ] Corregir en un archivo separado; no modificar V1/V2 ni promover automáticamente estados.
+
+**Estado real:** el borrador y sus documentos están publicados en GitHub. La validación local del usuario aún no se ha ejecutado/confirmado. El evaluador automático no comprueba factualidad ni calidad semántica completa. V3 no es corpus suficiente para preentrenar un LLM.
+
+**Siguiente paso:** sincronizar la rama y ejecutar los comandos de validación indicados en `README_v3.md`.
