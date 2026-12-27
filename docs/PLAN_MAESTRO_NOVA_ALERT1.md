@@ -897,3 +897,20 @@ El conteo calculado desde los arrays implementados es **108.288 parámetros** pa
 Se añadieron pruebas para dimensiones, finitud, semilla reproducible, causalidad extremo a extremo, validación de entradas y extracción de logits de la última posición. La validación pendiente es ejecutar la suite ampliada en Termux y revisar GitHub Actions. Alert 1 y sus pesos no se modificaron.
 
 **Siguiente paso:** ejecutar pruebas locales; corregir cualquier fallo; después diseñar y probar pérdida next-token, backward/gradientes y un optimizador diminuto antes de afirmar que G0 puede entrenarse.
+
+
+
+
+## Addendum — NOVA OWN DATA V3 (2026-12-26)
+
+Se creó un borrador separado de 12 ejemplos sintéticos originales (IDs 000041–000052) para ampliar habilidades conversacionales que V1/V2 cubrían de forma limitada: resolución de referencias, restricciones compuestas, datos faltantes, correcciones del usuario, cambios de tema, explicación en varios registros, incertidumbre, aclaración antes de acciones ambiguas y cierres naturales. Los archivos son:
+
+- `data/own_data/pilot/nova_es_general_pilot_v3_draft.jsonl`
+- `data/own_data/pilot/README_v3.md`
+- `docs/NOVA_OWN_DATA_PILOT_V3_AUDIT.md`
+
+Los doce registros permanecen en `review_status=needs_revision` y `license_review=pending`. No están aprobados, no se exportan y no se usan para entrenamiento. El borrador fue creado directamente en GitHub, pero todavía requiere validación local en Termux, evaluación heurística y revisión editorial humana. El hecho de que un registro pase el esquema o no produzca hallazgos automáticos no demuestra factualidad, naturalidad ni derechos comerciales.
+
+V3 es un lote de conversación general; no representa aún ejemplos especializados suficientes de programación o 3D. Esos dominios tendrán colecciones y benchmarks separados. La visión de producto de conversación, programación y creación 3D queda documentada en `docs/NOVA_CAPABILITY_ROADMAP_CONVERSATION_CODE_3D.md`.
+
+**Siguiente puerta:** validar V3 localmente (12 aceptados, 0 rechazados como resultado esperado), inspeccionar hallazgos, corregir en un borrador separado y comparar contra V1/V2 antes de decidir cualquier aprobación.
