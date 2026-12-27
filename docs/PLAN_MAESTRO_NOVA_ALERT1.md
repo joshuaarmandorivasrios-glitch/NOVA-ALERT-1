@@ -914,3 +914,18 @@ Los doce registros permanecen en `review_status=needs_revision` y `license_revie
 V3 es un lote de conversación general; no representa aún ejemplos especializados suficientes de programación o 3D. Esos dominios tendrán colecciones y benchmarks separados. La visión de producto de conversación, programación y creación 3D queda documentada en `docs/NOVA_CAPABILITY_ROADMAP_CONVERSATION_CODE_3D.md`.
 
 **Siguiente puerta:** validar V3 localmente (12 aceptados, 0 rechazados como resultado esperado), inspeccionar hallazgos, corregir en un borrador separado y comparar contra V1/V2 antes de decidir cualquier aprobación.
+
+
+## Addendum — NOVA Personal tipo JARVIS (2026-12-26)
+
+Se establece como prioridad de producto inmediata construir **NOVA Personal**, un asistente privado para el propietario que pueda trabajar tanto en computadora como en Android. La experiencia objetivo es recibir órdenes en lenguaje natural, planificar tareas, utilizar herramientas autorizadas, observar resultados y verificar que el trabajo se completó. La referencia es un asistente tipo JARVIS, pero con capacidades reales y límites explícitos, no autonomía ilimitada.
+
+La visión separa el núcleo generativo propio, gestor de conversación/memoria, planificador, evaluador de permisos, adaptadores por dispositivo, voz, herramientas y verificador. Computadora: archivos, terminal aislada, Git, aplicaciones autorizadas y Blender. Android: interfaz, voz y acciones mediante APIs/intents/permisos que el sistema operativo permita; no se asume root ni control universal de otras apps. Voz, sincronización cifrada opt-in y funciones offline se desarrollarán por etapas.
+
+**Privacidad y seguridad:** prioridad local-first; memoria personal separada del corpus de entrenamiento; no enviar audio, pantalla ni documentos a servicios externos sin autorización; permisos mínimos; confirmación para acciones sensibles o irreversibles; ejecución aislada; opción de detener tareas y revisar registros. Nunca afirmar que una acción terminó sin verificación observable.
+
+La posible distribución pública o monetización queda fuera del alcance inmediato. Solo se reconsiderará después de que NOVA Personal sea útil, segura, privada y evaluada, y existan hardware y recursos suficientes. No cambia la decisión de construir la línea generativa principal desde inicialización aleatoria.
+
+Documento de arquitectura: `docs/NOVA_PERSONAL_AGENT_JARVIS_ROADMAP.md`.
+
+**Siguiente paso:** después de validar el piloto de programación, diseñar contratos tipados para herramientas iniciales de lectura de proyectos, lectura de archivos, propuesta de parches, ejecución aislada de pruebas, estado Git y verificación de resultados. Empezar con lectura y borradores; no habilitar ejecución irrestricta.
