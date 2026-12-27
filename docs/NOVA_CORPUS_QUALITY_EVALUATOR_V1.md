@@ -40,7 +40,8 @@ for finding in report["findings"]:
 - No aprueba ni rechaza ejemplos.
 - No exporta datos ni inicia entrenamiento.
 - Los duplicados cercanos son candidatos a revisión, no duplicados confirmados.
-- Las comprobaciones de brevedad y repetición se aplican solo a mensajes assistant con `train_target=true` (o sin el campo, cuyo valor predeterminado es true). Los mensajes `train_target=false` se conservan como contexto y no generan estas dos señales.\n- Una respuesta breve puede ser correcta; el hallazgo informativo no la invalida.
+- Las comprobaciones de brevedad y repetición se aplican solo a mensajes assistant con `train_target=true` (o sin el campo, cuyo valor predeterminado es true). Los mensajes `train_target=false` se conservan como contexto y no generan estas dos señales.
+- Una respuesta breve puede ser correcta; el hallazgo informativo no la invalida.
 - No se afirma detectar contradicciones semánticas ni errores factuales. Eso requiere evaluación más avanzada y evidencia contextual.
 
 ## Pruebas
