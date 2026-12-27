@@ -27,8 +27,8 @@ for finding in report["findings"]:
 | Código | Nivel | Qué señala |
 |---|---|---|
 | `incomplete_final_turn` | warning | El último mensaje es del usuario. |
-| `very_short_assistant_response` | info | Respuesta de ocho caracteres normalizados o menos; puede ser válida según el contexto. |
-| `repeated_assistant_message` | warning | El asistente repite el mismo contenido dentro del diálogo. |
+| `very_short_assistant_response` | info | Mensaje del asistente seleccionado como objetivo de entrenamiento con ocho caracteres normalizados o menos; puede ser válido según el contexto. |
+| `repeated_assistant_message` | warning | El asistente repite el mismo contenido entre mensajes seleccionados como objetivos de entrenamiento. |
 | `no_trainable_assistant_target` | warning | Hay mensajes assistant, pero todos tienen `train_target=false`. |
 | `near_duplicate_examples` | warning | Dos diálogos completos superan el umbral de similitud textual configurado. |
 | `missing_messages` / `invalid_example_input` | error | Entrada no evaluable. |
@@ -40,7 +40,7 @@ for finding in report["findings"]:
 - No aprueba ni rechaza ejemplos.
 - No exporta datos ni inicia entrenamiento.
 - Los duplicados cercanos son candidatos a revisión, no duplicados confirmados.
-- Una respuesta breve puede ser correcta; el hallazgo informativo no la invalida.
+- Las comprobaciones de brevedad y repetición se aplican solo a mensajes assistant con `train_target=true` (o sin el campo, cuyo valor predeterminado es true). Los mensajes `train_target=false` se conservan como contexto y no generan estas dos señales.\n- Una respuesta breve puede ser correcta; el hallazgo informativo no la invalida.
 - No se afirma detectar contradicciones semánticas ni errores factuales. Eso requiere evaluación más avanzada y evidencia contextual.
 
 ## Pruebas
