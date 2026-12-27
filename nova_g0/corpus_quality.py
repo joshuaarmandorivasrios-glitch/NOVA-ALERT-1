@@ -100,8 +100,11 @@ def evaluate_examples(
                 "message": "Hay mensajes del asistente, pero ninguno está seleccionado como objetivo.",
             })
 
+        # Las señales de calidad de respuesta se aplican solo a mensajes
+        # seleccionados como objetivos de entrenamiento. Los mensajes con
+        # train_target=False pueden conservar errores deliberados como contexto.
         seen_assistant: set[str] = set()
-        for message in assistant_messages:
+        for message in targeted:
             normalized = _normalize(message["content"])
             if len(normalized) <= 8:
                 findings.append({
