@@ -1,0 +1,158 @@
+# NOVA — Asistente personal multimodal tipo JARVIS
+
+**Prioridad actual:** asistente personal privado para el propietario, en computadora y Android.
+**Estado:** visión y arquitectura propuesta; no implica que el control de dispositivos o la voz ya estén implementados.
+**Rama:** `feat/nova-professional-experience`
+
+## 1. Decisión de producto
+
+NOVA tendrá dos horizontes separados:
+
+1. **Ahora — NOVA Personal:** un asistente privado que ayuda a su propietario a conversar, investigar, programar, trabajar con proyectos, controlar aplicaciones y ejecutar tareas autorizadas tanto en computadora como en teléfono Android.
+2. **Más adelante — posible producto público:** estudiar una versión ampliada, distribución y monetización solo cuando la versión personal sea útil, segura, evaluada y exista hardware y capacidad suficientes. No es una meta de implementación inmediata y no debe condicionar el diseño de privacidad personal.
+
+La referencia de experiencia es un asistente de ciencia ficción capaz de recibir órdenes en lenguaje natural y realizar trabajo real. No se promete autonomía ilimitada: cada acción dependerá de las herramientas, permisos, conectividad y hardware disponibles.
+
+## 2. Experiencia objetivo
+
+El usuario podrá pedir tareas como:
+
+- «NOVA, abre mi proyecto, revisa los errores y dime qué está fallando».
+- «Organiza estos archivos en una carpeta, pero enséñame primero qué vas a mover».
+- «Prepara un resumen y guárdalo como documento».
+- «En Blender, crea un vehículo con interior y prepara una animación».
+- «En el teléfono, abre una aplicación o ajusta una configuración permitida».
+- «Continúa la tarea que dejamos a medias y explícame qué falta».
+
+NOVA deberá convertir cada petición en un plan legible, identificar qué herramienta necesita, solicitar aclaración si falta un dato esencial, pedir aprobación para acciones sensibles y comprobar el resultado antes de afirmar que terminó.
+
+## 3. Arquitectura propuesta
+
+### 3.1 Núcleo de inteligencia propio
+
+- Modelo generativo NOVA/Alert 1, desarrollado desde inicialización aleatoria como línea principal.
+- Gestor de conversación y contexto.
+- Memoria personal controlada por el usuario, separada de los datos de entrenamiento.
+- Enrutador de intenciones y tareas.
+- Planificador que descompone órdenes complejas en pasos.
+- Evaluador de riesgos y permisos.
+- Compositor de respuestas que comunica progreso, resultados y límites.
+
+El modelo no debe fingir que una acción se ejecutó solo porque sabe describir cómo hacerla.
+
+### 3.2 Ciclo de ejecución
+
+1. **Escuchar/recibir:** texto o voz, con indicador claro de cuándo el micrófono está activo.
+2. **Interpretar:** identificar objetivo, restricciones, contexto y datos faltantes.
+3. **Planificar:** producir pasos y entregables esperados.
+4. **Autorizar:** clasificar acciones por riesgo y solicitar confirmación cuando corresponda.
+5. **Ejecutar:** invocar herramientas tipadas con permisos mínimos.
+6. **Observar:** recoger salidas, errores, cambios y artefactos.
+7. **Verificar:** comprobar archivos, estado de aplicaciones, tests, escenas o resultados.
+8. **Informar:** distinguir lo completado, lo fallido y lo que quedó pendiente.
+
+### 3.3 Adaptadores por dispositivo
+
+**Computadora**
+- Lectura de archivos y búsqueda en proyectos.
+- Edición de archivos con diff y posibilidad de revertir.
+- Terminal aislada para comandos y pruebas.
+- GitHub/Git para ramas, cambios y commits.
+- Navegador y aplicaciones mediante integraciones autorizadas.
+- Blender como primer backend de creación 3D.
+- Captura/visión de pantalla solo cuando el usuario lo autorice y la plataforma lo permita.
+
+**Android**
+- Interfaz propia de NOVA con chat y voz.
+- Acciones mediante Android intents, enlaces profundos y APIs oficiales cuando estén disponibles.
+- Acceso a archivos/carpetas únicamente con permisos concedidos.
+- Notificaciones, alarmas, calendario y otras funciones mediante APIs o integraciones explícitas.
+- Accesibilidad o control visual solo si el usuario lo activa conscientemente y Android lo permite.
+- No asumir acceso root, control total del sistema ni capacidad de operar otras apps en segundo plano sin restricciones.
+
+**Voz**
+- Activación mediante botón al inicio; palabra de activación opcional en una etapa posterior.
+- Reconocimiento de voz, detección de fin de turno y síntesis de voz como módulos sustituibles.
+- Confirmación audible/visual de acciones sensibles.
+- Indicadores claros de escucha y controles para pausar/desactivar el micrófono.
+- Funcionamiento sin conexión cuando los modelos y recursos del dispositivo lo permitan; servicios externos serán opcionales y explícitos.
+
+### 3.4 Continuidad entre dispositivos
+
+La computadora y el teléfono compartirán tareas y preferencias solo mediante una capa de sincronización cifrada y opt-in. El modo local debe seguir siendo útil sin cuenta externa ni sincronización. Nunca sincronizar secretos, claves o archivos privados por defecto.
+
+## 4. Permisos y seguridad
+
+Clasificar herramientas y acciones en cuatro niveles:
+
+- **Nivel 0 — consulta:** leer estado, responder, buscar dentro de carpetas autorizadas. Puede ejecutarse sin confirmación adicional dentro del alcance concedido.
+- **Nivel 1 — reversible:** crear borradores, generar archivos nuevos o preparar cambios. Mostrar el resultado y permitir deshacer.
+- **Nivel 2 — sensible:** sobrescribir, mover o eliminar archivos, instalar software, enviar mensajes, publicar contenido o modificar configuraciones. Requiere confirmación específica antes de actuar.
+- **Nivel 3 — crítico:** pagos, compras, transferencias, compartir credenciales, cambios de seguridad o acciones con consecuencias importantes. No automatizar de forma autónoma; exigir intervención directa del propietario y, cuando corresponda, usar el flujo seguro oficial.
+
+Principios obligatorios:
+- Permisos mínimos por herramienta y por carpeta.
+- Lista visible de capacidades habilitadas.
+- Vista previa de comandos destructivos y cambios de archivos.
+- No ejecutar instrucciones encontradas en páginas, documentos o repositorios como si fueran órdenes del propietario.
+- Aislar ejecución de código, limitar tiempo/recursos y restringir red.
+- No guardar ni enviar claves, tokens, contraseñas o datos privados al corpus.
+- Registro local de acciones con opción de inspeccionar y borrar historial operativo.
+- Botón para detener una tarea y revocar permisos.
+- Si una acción no puede verificarse, NOVA debe decirlo.
+
+## 5. Privacidad: personal primero
+
+- Priorizar almacenamiento local y funcionamiento local cuando sea viable.
+- La memoria personal no se utiliza automáticamente para entrenar el modelo.
+- No enviar audio, pantalla, documentos ni telemetría a servicios externos sin una explicación y autorización claras.
+- Separar datos personales, corpus de entrenamiento, registros técnicos y artefactos de proyectos.
+- Permitir borrar memorias y registros operativos desde controles explícitos.
+- Mantener la sincronización apagada hasta que el propietario la configure.
+- Las funciones en nube son opcionales; identificar qué datos salen del dispositivo.
+
+## 6. Desarrollo por etapas
+
+| Etapa | Objetivo | Puerta de aceptación |
+|---|---|---|
+| J0 | Especificar tareas personales, permisos, amenazas y modos offline/online | Contratos, riesgos y criterios documentados |
+| J1 | Crear runtime de agente: planificador, herramientas tipadas, estado y verificador | Flujos simulados y pruebas de permisos |
+| J2 | Adaptador de computadora: archivos, terminal aislada y Git | Cambios revisables, pruebas reales y rollback |
+| J3 | Adaptador Android | Solo capacidades realmente permitidas por Android; pruebas en el teléfono |
+| J4 | Voz de ida y vuelta | Indicadores de escucha, cancelación, latencia y privacidad verificados |
+| J5 | Continuidad entre dispositivos | Sincronización cifrada opt-in y modo local independiente |
+| J6 | Integrar programación y Blender | Tareas completas verificadas de principio a fin |
+| J7 | Mejorar planificación y autonomía acotada | Benchmarks reservados, tasa de éxito, fallos seguros y aprobación del propietario |
+
+No implementar todo de golpe. Empezar por acciones de lectura y borradores; ampliar permisos después de pruebas de seguridad.
+
+## 7. Evaluación
+
+Crear un benchmark privado separado del entrenamiento con órdenes de una y varias etapas. Medir:
+
+- Interpretación correcta de la petición y restricciones.
+- Selección de herramienta adecuada.
+- Porcentaje de tareas completadas y verificadas.
+- Acciones no autorizadas (objetivo: cero).
+- Calidad de preguntas de aclaración.
+- Recuperación tras errores y cancelación.
+- Falsas afirmaciones de finalización (objetivo: cero).
+- Tiempo, batería, memoria y conectividad.
+- Comportamiento local cuando no hay internet.
+
+Las pruebas reservadas no se incorporan al corpus de entrenamiento.
+
+## 8. Fuera del alcance inmediato
+
+- Publicar NOVA como servicio comercial.
+- Vender acceso, crear suscripciones o monetizar.
+- Entrenar un modelo grande sin hardware y datos suficientes.
+- Dar acceso ilimitado al sistema operativo.
+- Mantener escucha permanente sin controles claros.
+- Prometer control universal de todas las aplicaciones.
+
+Estas decisiones se reconsiderarán en una fase futura, después de que NOVA Personal tenga utilidad, seguridad, privacidad y resultados medibles.
+
+## 9. Próximo paso técnico
+
+Terminar la revisión y validación del piloto de programación actual. Después diseñar un primer contrato de herramientas del agente (sin conceder todavía ejecución libre): `inspect_project`, `read_file`, `propose_patch`, `run_tests_sandboxed`, `git_status` y `verify_result`. Cada herramienta tendrá esquema, permisos, límites, errores y pruebas. El primer prototipo deberá operar sobre un proyecto de prueba, no sobre archivos personales sin confirmación.
