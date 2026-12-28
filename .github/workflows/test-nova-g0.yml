@@ -101,3 +101,7 @@ jobs:
         run: python scripts/run_nova_g0_12_causal_intervention_audit.py
       - name: Pruebas de auditoría causal G0.12
         run: python -m unittest tests.test_nova_g0_12_causal_intervention_audit -v
+      - name: Experimento G0.13 de estrategias de aprendizaje
+        run: python scripts/run_nova_g0_13_learning_schedule.py
+      - name: Pruebas G0.13 de estrategias de aprendizaje
+        run: python -m unittest tests.test_nova_g0_13_learning_schedule -v
