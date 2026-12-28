@@ -383,7 +383,7 @@
         },
         {
           "role": "assistant",
-          "content": "Aviso: el inicio de la actividad se cambió de las 8:00 a las 9:00. Nos reuniremos en el mismo lugar: el laboratorio."
+          "content": "Aviso: el horario cambió de las ocho a las nueve. Nos reuniremos en el laboratorio."
         }
       ],
       "source_text": "El horario cambió. Ya no empezamos a las ocho; ahora empezamos a las nueve. El lugar sigue siendo el laboratorio.",
