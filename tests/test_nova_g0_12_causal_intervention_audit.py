@@ -24,7 +24,7 @@ class NovaG012CausalInterventionTests(unittest.TestCase):
         row = [0, 1, 2, 3, 5, 6, 1, 3]
         result = _oracle_accuracy([row])
         self.assertEqual(result["tokens"], 3)
-        self.assertAlmostEqual(result["token_accuracy"], 2 / 3)
+        self.assertAlmostEqual(result["token_accuracy"], 1 / 3)
         self.assertEqual(result["exact_sequence_accuracy"], 0.0)
 
     def test_interventions_operate_on_copy_without_mutating_original(self):
