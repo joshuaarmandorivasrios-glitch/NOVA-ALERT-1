@@ -1,7 +1,7 @@
 # NOVA Personal — J2.2 diagnóstico pasivo de aislamiento
 
-**Estado:** diagnóstico implementado; GitHub Actions confirmó **32/32 pruebas J1 + J2 + J2.2 aprobadas** (run 52231260658). La prueba local del nuevo diagnóstico en Termux sigue pendiente. No habilita ejecución de pruebas ni comandos.
-**Base:** rama `feat/nova-professional-experience`, después de validar J1 + J2 en Termux (27/27).
+**Estado:** diagnóstico implementado y validado localmente por el usuario. La suite combinada J1 + J2 + J2.2 pasó **32/32 en Termux** y **32/32 en GitHub Actions** (run 52231260658). El entorno detectó `proot` y `unshare`, namespaces visibles y ausencia visible de cgroup v2. No habilita ejecución de pruebas ni comandos.
+**Base:** rama `feat/nova-professional-experience`; el usuario confirmó el diagnóstico en Android 13 ARM64 el 2026-12-27.
 
 ## Propósito
 
