@@ -104,11 +104,17 @@ class ConversationSession:
             planning = self.planner.create_plan(request, (), self.runtime)
             self._pending = None
             return self._response("rejected", planning.interpretation, planning=planning)
-        ids = tuple(project_ids)
-        if any(not isinstance(item, str) for item in ids):
-            raise AgentError("Los IDs de proyecto deben ser texto.")
-        if len(ids) > 100 or len(set(ids)) != len(ids):
-            raise AgentError("La lista de proyectos autorizados es inválida.")
+        if isinstance(project_ids, (str, bytes)):
+            raise AgentError("Los proyectos deben proporcionarse como una colección de IDs.")
+        try:
+            ids = tuple(project_ids)
+        except TypeError as exc:
+            raise AgentError("La lista de proyectos autorizados es inválida.") from exc
+        if any(not isinstance(item, str) or not item.strip() for item in ids):
+            raise AgentError("Los IDs de proyecto deben ser textos no vacíos.")
+        normalized_ids = [item.casefold() for item in ids]
+        if len(ids) > 100 or len(set(normalized_ids)) != len(ids):
+            raise AgentError("La lista de proyectos autorizados es inválida o ambigua.")
         return self._plan_request(request, ids)
 
     def reply(self, answer: str) -> dict[str, Any]:
@@ -231,8 +237,8 @@ class ConversationSession:
         self._pending = None
         result = self.runtime.run(plan, dry_run=False)
         return self._response(
-            "executed",
-            "La consulta terminó. Revisa el resultado y su estado de verificación.",
+            "execution_reported",
+            "El runtime devolvió un resultado. Revisa el estado y la verificación de cada paso.",
             plan_id=plan.plan_id,
             execution=result,
         )
