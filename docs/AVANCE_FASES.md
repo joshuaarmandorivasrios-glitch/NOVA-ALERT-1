@@ -974,3 +974,22 @@ Documento: `docs/NOVA_PERSONAL_AGENT_JARVIS_ROADMAP.md`.
 **Límite:** J2.5 solo gestiona conversación y confirmación de consultas de solo lectura. No es interfaz gráfica, no está conectado a G0, no añade memoria persistente, escritura, terminal, ejecución de código, Android ni voz. La ejecución de código de proyectos sigue deshabilitada.
 
 **Siguiente paso:** sincronizar y validar J2.5 en Termux; después diseñar el adaptador de interfaz con controles separados para confirmar y cancelar.
+
+## Cambio de prioridad — regreso al cerebro generativo propio (2026-12-27)
+
+- [x] Usuario validó J2.5 en Termux: commit 122edab, **79/79 pruebas aprobadas**.
+- [x] Aclarar la separación entre el cerebro generativo NOVA/Alert 1 y la infraestructura JARVIS.
+- [x] Decidir pausar nuevas ampliaciones de parser/interfaz del agente (J2.6 queda en espera).
+- [x] Reafirmar que J1–J2.5 son infraestructura de herramientas, permisos, aclaraciones y vistas previas; no son entrenamiento lingüístico ni inteligencia generativa.
+- [x] Revisar en GitHub la rama, el modelo G0, tokenizador, entrenamiento por lotes, checkpoints, generación y pilotos de datos antes de retomar G0.
+- [x] Añadir nova_g0/dialogue_data.py: puente de JSONL aprobado a secuencias byte-level con máscara de objetivos solo para respuestas del asistente.
+- [x] Añadir pruebas tests/test_nova_g0_dialogue_data.py para aprobación editorial/licencia, estructura de diálogos, alineación de máscaras, turnos múltiples, fragmentación por contexto y UTF-8.
+- [x] Exportar la API de preparación desde nova_g0.
+- [ ] Confirmar CI del bloque G0.1 y ejecutar suite G0 en Termux.
+- [ ] No entrenar con V1/V2/V3 ni otros registros hasta que la revisión editorial y de licencia esté explícitamente aprobada.
+- [ ] Diseñar el primer experimento reproducible de entrenamiento conversacional con datos aprobados y particiones train/validation/test sin contaminación.
+
+**Estado de datos:** el piloto V3 de 12 diálogos continúa en needs_revision y license_review=pending. El nuevo cargador falla cerrado y lo rechazará; esto es intencional. La implementación prepara el puente técnico, no cambia el estado de aprobación ni entrena pesos.
+
+**Siguiente bloque:** validar G0.1; después preparar un experimento de sobreajuste controlado y evaluación de pérdida/generación, usando solo un microconjunto separado y autorizado. La prioridad es que el modelo aprenda a predecir texto, no ampliar plantillas de respuesta.
+
