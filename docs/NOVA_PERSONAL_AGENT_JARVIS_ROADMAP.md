@@ -159,6 +159,6 @@ Se publicó una primera implementación en `nova_agent/`, separada del modelo ex
 
 **Límites actuales:** el planificador no interpreta lenguaje natural ni llama al modelo G0; el runtime no trae handlers reales para archivos, terminal, Git, Android, voz o Blender. Las acciones críticas quedan bloqueadas. Las sensibles requieren aprobación ligada al ID de paso. El modo `dry_run=True` no invoca handlers.
 
-**Estado de validación:** código y pruebas publicados; ejecución local y CI pendientes. No considerar J1 aceptado hasta que Termux ejecute las pruebas y se revise cualquier fallo.
+**Estado de validación:** el usuario ejecutó las pruebas J1 en Termux y confirmó **13/13 aprobadas**. La suite completa y CI siguen pendientes.
 
-**Siguiente paso:** validar el runtime; después implementar J2 con un adaptador de proyecto limitado a raíces autorizadas, lectura acotada, propuestas de parche revisables, Git status y pruebas aisladas. No habilitar terminal libre.
+**J2 — adaptador de proyectos (2026-12-27):** se publicó `nova_agent/project_adapter.py` con `inspect_project`, `read_file`, `git_status` y `propose_patch`. Solo accede a raíces declaradas explícitamente; rechaza traversal, symlinks, rutas sensibles comunes, binarios y archivos mayores de 128 KiB. Git status usa un comando fijo de solo lectura. Las propuestas de parche devuelven un diff con hash de origen y nunca escriben. Se añadieron pruebas en `tests/test_nova_agent_project_adapter.py`; ejecución local pendiente.\n\n**Siguiente paso:** validar J2 en Termux. La ejecución de tests de proyectos, terminal libre, escritura y aplicación automática de parches siguen fuera de alcance hasta diseñar y probar aislamiento real.
