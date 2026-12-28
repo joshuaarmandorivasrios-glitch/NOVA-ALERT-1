@@ -975,3 +975,12 @@ Se identificó una limitación metodológica en G0.5: la primera transición de 
 G0.6 mostró una brecha entre ajuste de entrenamiento y transferencia a reglas reservadas. G0.7 compara cuatro condiciones emparejadas: baseline, early stopping, weight decay desacoplado y combinación. La parada temprana monitorea exclusivamente validación interna (nuevos valores iniciales de reglas conocidas) y restaura el mejor estado; las reglas reservadas completas permanecen fuera de esa decisión. El decay se aplica solo a embeddings y matrices de pesos, no a bias ni LayerNorm. Se mantiene fija la arquitectura experimental pequeña y se emparejan las semillas por fold. Es un benchmark sintético, no mide español. Requiere ejecución local y CI antes de interpretar resultados; no modifica pesos de producción.
 
 **Siguiente puerta:** analizar si la regularización reduce la brecha train/validation y mejora la evaluación de reglas completas reservadas. Si no mejora held-out, no aumentar automáticamente el tamaño ni los pasos de entrenamiento; revisar primero representación, señal de aprendizaje y diseño de la tarea.
+
+
+## Addendum — G0.7 validado y decisión G0.8 (2026-12-28)
+
+El usuario ejecutó en Termux el experimento G0.7 y confirmó **5/5 pruebas específicas** y **261/261 pruebas de toda la suite G0**. Los workflows de GitHub Actions asociados al commit `1c78fb7` finalizaron correctamente: G0 (#165), Alert 1 (#493) y evaluación independiente (#484).
+
+La exactitud media held-out por regla fue aproximadamente 8.57% (baseline), 8.45% (early stopping), 7.26% (weight decay) y 9.17% (combinación). La combinación fue marginalmente superior en promedio, pero no de forma consistente; una regla quedó en 0% en las cuatro condiciones. G0.7 no resuelve generalización y no justifica ampliar el modelo ni aumentar entrenamiento sin diagnóstico.
+
+**Decisión G0.8 — capacidad y representación:** construir controles para distinguir memorización, transferencia a nuevos inicios de reglas conocidas y transferencia a reglas reservadas. Reportar validación tanto en pérdida como exactitud, métricas por semilla y comparaciones con un oráculo algorítmico; conservar splits estrictos y el carácter sintético del benchmark. No tocar pesos de producción ni presentar estos resultados como comprensión del español. Tras G0.8 decidir si hace falta cambiar la representación/tarea o pasar a experimentos lingüísticos con corpus aprobado.

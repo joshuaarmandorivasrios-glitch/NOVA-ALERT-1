@@ -36,3 +36,24 @@ Prueba rápida:
 Comparar pérdida de validación, exactitud en regla reservada, variación entre semillas y número de actualizaciones. Si la regularización mejora validación pero no held-out, la generalización de reglas sigue sin resolverse.
 
 **Límite:** secuencias modulares sintéticas; no miden comprensión del español, diálogo ni razonamiento general. No se entrenan datos de conversación ni se promueve ningún checkpoint.
+
+
+## Resultado validado — 2026-12-28
+
+**Validación local del usuario en Termux:**
+- 5/5 pruebas específicas de G0.7 aprobadas.
+- Experimento completo ejecutado con 3 semillas, 7 reglas reservadas y 4 condiciones.
+- Suite G0 completa: **261 pruebas aprobadas** (10.476 s).
+
+**GitHub Actions:** los tres workflows del commit quedaron en `success`:
+- Pruebas de Nova G0 (run #165).
+- Pruebas automáticas de Alert 1 (run #493).
+- Evaluación independiente de Alert 1 (run #484).
+
+**Lectura de resultados:** el promedio de exactitud held-out por regla fue aproximadamente 8.57% para baseline, 8.45% para early stopping, 7.26% para weight decay y 9.17% para la combinación. La combinación fue la mejor de las cuatro, pero la mejora es pequeña y no consistente por regla; la regla 4 permaneció en 0% en todas las condiciones. La regularización no resuelve la transferencia a reglas no vistas.
+
+La exactitud de entrenamiento siguió siendo imperfecta (aprox. 44.6–88.3% por fila), por lo que todavía hay una mezcla de ajuste incompleto y dificultad de generalización. No aumentar parámetros ni pasos a ciegas.
+
+**Conclusión:** G0.7 queda validado como diagnóstico, no como mejora de modelo. No cambia arquitectura ni pesos de producción. El benchmark es sintético y no mide español, diálogo ni razonamiento general.
+
+**Siguiente bloque G0.8:** diagnóstico de capacidad y representación. Separar tres preguntas con controles comparables: (1) si el modelo puede memorizar un conjunto pequeño cuando entrenamiento y evaluación comparten ejemplos; (2) si puede transferir a inicios no vistos cuando la regla sí se conoce; y (3) cuánto cae al reservar una regla completa. Añadir exactitud de validación explícita, baselines algorítmicos/oráculo y métricas por semilla. Mantener los splits sin solapamiento, el modelo experimental pequeño y los datos sintéticos etiquetados como tales. Solo después decidir si el cuello de botella es optimización, representación o estructura de la tarea.

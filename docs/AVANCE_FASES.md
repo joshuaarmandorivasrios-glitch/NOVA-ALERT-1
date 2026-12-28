@@ -1034,3 +1034,18 @@ Documento: `docs/NOVA_PERSONAL_AGENT_JARVIS_ROADMAP.md`.
 - [ ] Confirmar CI del commit antes de considerar el bloque validado.
 
 **Límite:** benchmark de secuencias modulares sintéticas. La validación interna mide nuevos inicios para reglas conocidas; la regla reservada mide transferencia a una regla no vista. No mide comprensión del español. No cambia arquitectura ni pesos de producción.
+
+
+## NOVA G0.7 — validación local y CI (2026-12-28)
+
+- [x] Usuario sincronizó commit `1c78fb7` en Termux.
+- [x] Pruebas específicas G0.7: **5/5 aprobadas**.
+- [x] Experimento G0.7 completo ejecutado: 3 semillas, 7 reglas reservadas y 4 condiciones.
+- [x] Suite G0 completa: **261/261 pruebas aprobadas**.
+- [x] GitHub Actions del commit: G0 #165, Alert 1 #493 y evaluación independiente #484, todos `success`.
+- [x] Analizar el resultado: promedio held-out 8.57% baseline, 8.45% early stopping, 7.26% weight decay y 9.17% combinación.
+- [x] Concluir que la regularización no resuelve la transferencia a reglas desconocidas; no promover pesos ni ampliar modelo por estos resultados.
+- [ ] Implementar G0.8 como diagnóstico de capacidad/representación: memorizar, transferir a inicios nuevos de reglas conocidas y transferir a reglas reservadas.
+- [ ] Añadir exactitud explícita de validación, métricas por semilla y controles/oráculo.
+ 
+**Estado real:** G0.7 está validado localmente y en CI. Sigue siendo un benchmark sintético, no mide comprensión del español. La siguiente prioridad es identificar si el problema es ajuste, representación o diseño de tarea antes de continuar escalando.
