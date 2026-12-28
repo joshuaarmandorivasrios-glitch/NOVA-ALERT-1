@@ -67,6 +67,7 @@ class HumanReviewSampleG018Tests(unittest.TestCase):
             "schema": "nova-g0-17-corpus-quality-v1",
             "train_review_queue": {
                 "file": "train_review_queue.csv",
+                "records": len(rows),
                 "contains_conversation_text": False,
                 "validation_or_test_ids_exported": False,
             },
@@ -172,6 +173,9 @@ class HumanReviewSampleG018Tests(unittest.TestCase):
                 "quality_signals": "placeholder", "g0_16_proposal": "",
             })
         report_path = self.quality / "quality_report.json"
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+        report["train_review_queue"]["records"] = 1
+        report_path.write_text(json.dumps(report), encoding="utf-8")
         manifest = {
             "schema": "nova-g0-17-manifest-v1",
             "quality_report_sha256": _hash(report_path),
@@ -200,13 +204,16 @@ class HumanReviewSampleG018Tests(unittest.TestCase):
         rows = [_record("tr-1")]
         rows[0]["provenance"]["license"] = "UNKNOWN"
         with (self.review / "train.pending.jsonl").open("w", encoding="utf-8") as stream:
-            stream.write(json.dumps(rows[0]) + "\\n")
+            stream.write(json.dumps(rows[0]) + "\n")
         queue_path = self.quality / "train_review_queue.csv"
         with queue_path.open("w", encoding="utf-8-sig", newline="") as stream:
             writer = csv.DictWriter(stream, fieldnames=["example_id", "task_family", "domain", "quality_signals", "g0_16_proposal"])
             writer.writeheader()
             writer.writerow({"example_id": "tr-1", "task_family": "plan", "domain": "vida cotidiana", "quality_signals": "placeholder", "g0_16_proposal": ""})
         report_path = self.quality / "quality_report.json"
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+        report["train_review_queue"]["records"] = 1
+        report_path.write_text(json.dumps(report), encoding="utf-8")
         (self.quality / "manifest.json").write_text(json.dumps({"schema": "nova-g0-17-manifest-v1", "quality_report_sha256": _hash(report_path), "train_review_queue_sha256": _hash(queue_path)}), encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "licencia"):
             export_review_sample(review_dir=self.review, quality_dir=self.quality, output_dir=self.output, sample_size=1)
