@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 from nova_agent.runtime import (
-    AgentError, AgentRuntime, AuditJournal, PermissionPolicy, Planner,
+    AgentError, AgentPlan, AgentRuntime, AuditJournal, PlanStep, PermissionPolicy, Planner,
     StepStatus, ToolRegistry, ToolResult, ToolRisk, ToolSpec,
 )
 
@@ -134,6 +134,18 @@ class AgentRuntimeTests(unittest.TestCase):
             self.assertNotIn("demo", data)
             self.assertNotIn("project_manifest_checked", data)
             self.assertEqual(len(data.strip().splitlines()), 1)
+
+    def test_runtime_rejects_forged_plan_with_duplicate_step_ids(self):
+        plan = AgentPlan(
+            "forged-plan", "goal",
+            (
+                PlanStep("step-01", "inspect_project", {"project_id": "a"}, "first"),
+                PlanStep("step-01", "inspect_project", {"project_id": "b"}, "second"),
+            ),
+            "now",
+        )
+        with self.assertRaises(AgentError):
+            self.runtime.run(plan, dry_run=True)
 
     def test_planner_rejects_extra_step_fields(self):
         with self.assertRaises(AgentError):
