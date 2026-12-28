@@ -11,6 +11,7 @@ on:
       - "scripts/prepare_nova_g0_corpus.py"
       - "scripts/prepare_nova_g0_spanish_dataset.py"
       - "scripts/audit_nova_g0_15_corpus.py"
+      - "scripts/register_nova_g0_16_editorial_review.py"
       - "scripts/run_nova_g0_*.py"
       - "docs/NOVA_G0_*.md"
       - ".github/workflows/test-nova-g0.yml"
@@ -114,3 +115,7 @@ jobs:
         run: python -m unittest tests.test_nova_g0_spanish_dataset -v
       - name: Pruebas de auditoría G0.15 del corpus español
         run: python -m unittest tests.test_nova_g0_15_corpus_audit -v
+      - name: Pruebas G0.16 del registro editorial
+        run: python -m unittest tests.test_nova_g0_16_editorial_review -v
+      - name: Validar propuesta editorial G0.16 sin aprobar registros
+        run: python scripts/register_nova_g0_16_editorial_review.py --registry data/reviews/nova_g0_16_editorial_proposal.json --output /tmp/nova-g0-16-report.json
