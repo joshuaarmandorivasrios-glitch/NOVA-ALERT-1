@@ -968,3 +968,10 @@ No añadir más respuestas fijas ni expandir reglas de intención como sustituto
 ## G0.6 — alinear supervisión y evaluación contextual
 
 Se identificó una limitación metodológica en G0.5: la primera transición de cada secuencia se incluía en la pérdida de entrenamiento, aunque una predicción basada en un solo token no puede identificar el incremento modular. G0.6 compara el objetivo anterior con una máscara que excluye únicamente ese primer objetivo, conserva todos los tokens como contexto y mide ambos modelos sobre los mismos objetivos contextuales. También compara presupuestos de 240 y 960 actualizaciones, con semillas emparejadas y las siete reglas reservadas por turno. Es un diagnóstico sintético; no mide español ni cambia la arquitectura o los pesos de producción. Validar primero localmente y en GitHub Actions antes de interpretar resultados.
+
+
+## Addendum — NOVA G0.7: regularización y parada temprana
+
+G0.6 mostró una brecha entre ajuste de entrenamiento y transferencia a reglas reservadas. G0.7 compara cuatro condiciones emparejadas: baseline, early stopping, weight decay desacoplado y combinación. La parada temprana monitorea exclusivamente validación interna (nuevos valores iniciales de reglas conocidas) y restaura el mejor estado; las reglas reservadas completas permanecen fuera de esa decisión. El decay se aplica solo a embeddings y matrices de pesos, no a bias ni LayerNorm. Se mantiene fija la arquitectura experimental pequeña y se emparejan las semillas por fold. Es un benchmark sintético, no mide español. Requiere ejecución local y CI antes de interpretar resultados; no modifica pesos de producción.
+
+**Siguiente puerta:** analizar si la regularización reduce la brecha train/validation y mejora la evaluación de reglas completas reservadas. Si no mejora held-out, no aumentar automáticamente el tamaño ni los pasos de entrenamiento; revisar primero representación, señal de aprendizaje y diseño de la tarea.

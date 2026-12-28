@@ -1018,3 +1018,19 @@ Documento: `docs/NOVA_PERSONAL_AGENT_JARVIS_ROADMAP.md`.
 - [ ] Confirmar CI del nuevo commit.
 
 **Límite:** benchmark modular sintético; no mide comprensión del español ni capacidad conversacional. No cambiar arquitectura ni pesos de producción con estos resultados.
+
+
+### NOVA G0.7 — regularización y parada temprana
+
+- [x] Revisar rama, G0.6, Transformer, Adam, entrenamiento y workflow antes del bloque.
+- [x] Separar entrenamiento y validación interna por valores iniciales dentro de reglas conocidas.
+- [x] Mantener cada regla completa reservada para evaluación final y auditar cero solapamiento train/held-out.
+- [x] Añadir cuatro condiciones: baseline, parada temprana, weight decay desacoplado y combinación.
+- [x] Restaurar los mejores pesos según validación solo en condiciones con parada temprana.
+- [x] Aplicar decay únicamente a embeddings y matrices de pesos; excluir bias y LayerNorm.
+- [x] Añadir pruebas y experimento al workflow G0.
+- [ ] Ejecutar pruebas G0.7 en Termux.
+- [ ] Ejecutar el experimento completo y analizar validación, held-out, variación entre semillas y actualizaciones.
+- [ ] Confirmar CI del commit antes de considerar el bloque validado.
+
+**Límite:** benchmark de secuencias modulares sintéticas. La validación interna mide nuevos inicios para reglas conocidas; la regla reservada mide transferencia a una regla no vista. No mide comprensión del español. No cambia arquitectura ni pesos de producción.
