@@ -69,6 +69,13 @@ class ConversationSessionTests(unittest.TestCase):
         self.assertEqual(ready["status"], "awaiting_confirmation")
         self.assertEqual(ready["preview"]["steps"][0]["args"]["project_id"], "demo")
 
+    def test_project_clarification_also_works_when_original_request_omits_project_word(self):
+        response = self.session.submit("Consulta el estado de git", ("demo", "other"))
+        self.assertEqual(response["status"], "clarification_required")
+        ready = self.session.reply("demo")
+        self.assertEqual(ready["status"], "awaiting_confirmation")
+        self.assertEqual(ready["preview"]["steps"][0]["args"]["project_id"], "demo")
+
     def test_file_path_clarification_builds_preview_without_execution(self):
         response = self.session.submit("Lee el archivo", ("demo",))
         self.assertEqual(response["status"], "clarification_required")
