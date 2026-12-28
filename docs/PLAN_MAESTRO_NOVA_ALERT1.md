@@ -1031,3 +1031,14 @@ Una revisión posterior detectó que la primera transición bajo la segunda regl
 La corrección excluye ese único objetivo no identificable de composición, free-run, cobertura de triples y evaluación por ventana; el primer token de la segunda regla pasa a ser contexto observado para predecir el sufijo restante. Se añaden pruebas que verifican el conteo de objetivos y que el oráculo no aprovecha el objetivo siguiente. Los resultados originales de composición G0.11/G0.12 quedan reemplazados y deben volver a ejecutarse. No se cambian arquitectura, corpus ni pesos.
 
 **Estado:** corrección preparada en la rama; pendientes CI y validación local posterior a la sincronización.
+
+
+## Addendum — prioridad de aprendizaje y experimento G0.13 (2026-12-28)
+
+Tras completar la validación local de G0.11/G0.12 y la regresión G0 (287 tests), la prioridad continúa siendo fortalecer el cerebro generativo propio. Se evita abrir otra serie de auditorías sin intervención práctica.
+
+G0.13 compara dos políticas de optimización manteniendo constantes arquitectura, inicialización por semilla, datos, orden y número de actualizaciones: Adam con learning rate fijo 0.01 frente a decay cosenoidal de 0.01 a 0.001. Se prueban semillas 11/29/41, anchos 8/16 y ocho épocas. El split de composición queda reservado y solo se informa como evaluación secundaria; la selección exploratoria se basa únicamente en validation loss.
+
+La implementación está en `scripts/run_nova_g0_13_learning_schedule.py`, con pruebas en `tests/test_nova_g0_13_learning_schedule.py`, documento `docs/NOVA_G0_13_LEARNING_SCHEDULE.md` y ejecución integrada en CI. **Estado al publicar este addendum: pendiente de CI y validación local; no existe ganador ni pesos promovidos.**
+
+La ejecución corregida de G0.12 también debe repetirse para reemplazar las métricas anteriores afectadas por el objetivo composicional no identificable. Se mantienen intactos los pesos estables, la arquitectura y el corpus. El piloto V3 continúa bloqueado hasta revisión editorial y de licencia.
