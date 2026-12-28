@@ -1,6 +1,6 @@
 # NOVA Personal — J2.2 diagnóstico pasivo de aislamiento
 
-**Estado:** diagnóstico implementado; no habilita ejecución de pruebas ni comandos.
+**Estado:** diagnóstico implementado; GitHub Actions confirmó **32/32 pruebas J1 + J2 + J2.2 aprobadas** (run 52231260658). La prueba local del nuevo diagnóstico en Termux sigue pendiente. No habilita ejecución de pruebas ni comandos.
 **Base:** rama `feat/nova-professional-experience`, después de validar J1 + J2 en Termux (27/27).
 
 ## Propósito
