@@ -190,3 +190,14 @@ El orquestador conecta el plan tipado con AgentRuntime y simula por defecto. Sol
 Se añadieron 22 pruebas en tests/test_nova_agent_request_planner.py y el documento docs/NOVA_J2_4_REQUEST_PLANNING.md. **Pendiente:** validación local en Termux y resultado de GitHub Actions. Este parser no es un LLM ni está conectado a G0; no debe presentarse como comprensión general del lenguaje.
 
 **Siguiente puerta:** validar J2.4 y después diseñar la interacción de aclaración, vista previa y confirmación. Mantener escritura y ejecución de código deshabilitadas.
+
+
+## Addendum — J2.5 sesión conversacional segura (2026-12-27)
+
+Se añadió ConversationSession sobre J2.4. La sesión mantiene un único turno pendiente en memoria, presenta una vista previa antes de ejecutar, permite responder aclaraciones limitadas y separa la confirmación de los mensajes de texto. Una respuesta como «sí» nunca confirma por sí sola. La confirmación exige el ID exacto del plan y vuelve a validar que cada herramienta pertenezca a la allowlist de solo lectura, tenga riesgo QUERY y conserve handler disponible.
+
+La sesión no persiste mensajes ni historial, limita las aclaraciones a tres intentos y descarta planes al cancelar o completar. Solo puede ejecutar inspect_project, read_file y git_status mediante AgentRuntime. No habilita escritura, parches aplicados, terminal, ejecución de código, Android, voz ni integración con G0.
+
+Se añadieron pruebas en tests/test_nova_agent_conversation.py y documentación en docs/NOVA_J2_5_CONVERSATION_SESSION.md. **Pendiente:** validación local en Termux y CI.
+
+**Siguiente puerta:** validar J2.5; luego diseñar el adaptador de interfaz que muestre vista previa, proyecto/herramientas, confirmar y cancelar como acciones separadas. Mantener cerrada la ejecución arbitraria.
