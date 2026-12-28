@@ -1049,3 +1049,17 @@ Documento: `docs/NOVA_PERSONAL_AGENT_JARVIS_ROADMAP.md`.
 - [ ] Añadir exactitud explícita de validación, métricas por semilla y controles/oráculo.
  
 **Estado real:** G0.7 está validado localmente y en CI. Sigue siendo un benchmark sintético, no mide comprensión del español. La siguiente prioridad es identificar si el problema es ajuste, representación o diseño de tarea antes de continuar escalando.
+
+
+## NOVA G0.8 — implementación del diagnóstico (2026-12-28)
+
+- [x] Revisar HEAD, Transformer, entrenamiento, optimizador, runner G0.7 y workflow en GitHub antes de modificar.
+- [x] Implementar control de memorización sobre las mismas secuencias de entrenamiento.
+- [x] Medir transferencia a nuevos inicios de reglas conocidas con pérdida y exactitud por época.
+- [x] Medir reglas completas reservadas al final, por regla y semilla, sin usarlas para seleccionar parámetros.
+- [x] Incluir estadísticas entre semillas, oráculo determinista y auditoría train/held-out.
+- [x] Añadir pruebas unitarias y ejecución al workflow G0.
+- [ ] Ejecutar pruebas y experimento G0.8 en Termux.
+- [ ] Confirmar GitHub Actions del commit de implementación.
+
+**Estado real:** implementación publicada; resultados aún no validados. El benchmark sigue siendo sintético y no demuestra comprensión del español.

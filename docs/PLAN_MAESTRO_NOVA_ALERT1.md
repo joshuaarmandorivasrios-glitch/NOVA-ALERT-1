@@ -984,3 +984,10 @@ El usuario ejecutó en Termux el experimento G0.7 y confirmó **5/5 pruebas espe
 La exactitud media held-out por regla fue aproximadamente 8.57% (baseline), 8.45% (early stopping), 7.26% (weight decay) y 9.17% (combinación). La combinación fue marginalmente superior en promedio, pero no de forma consistente; una regla quedó en 0% en las cuatro condiciones. G0.7 no resuelve generalización y no justifica ampliar el modelo ni aumentar entrenamiento sin diagnóstico.
 
 **Decisión G0.8 — capacidad y representación:** construir controles para distinguir memorización, transferencia a nuevos inicios de reglas conocidas y transferencia a reglas reservadas. Reportar validación tanto en pérdida como exactitud, métricas por semilla y comparaciones con un oráculo algorítmico; conservar splits estrictos y el carácter sintético del benchmark. No tocar pesos de producción ni presentar estos resultados como comprensión del español. Tras G0.8 decidir si hace falta cambiar la representación/tarea o pasar a experimentos lingüísticos con corpus aprobado.
+
+
+## Addendum — implementación G0.8 de capacidad y representación (2026-12-28)
+
+Se implementa un diagnóstico con una condición fija, sin barrido ni selección por held-out. Para cada regla reservada y semilla, el runner registra el ajuste sobre las mismas secuencias de entrenamiento (control de memorización), la transferencia a nuevos inicios de reglas conocidas (pérdida y exactitud por época) y la transferencia final a una regla completa no vista. Incluye media/desviación entre semillas, oráculo aritmético y auditoría de solapamiento de transiciones.
+
+El experimento conserva el modelo pequeño y el objetivo contextual de G0.6. No cambia la arquitectura predeterminada, pesos de producción ni datos lingüísticos. La implementación está publicada; la ejecución local completa y CI siguen pendientes. Los resultados no se deben interpretar como comprensión del español.

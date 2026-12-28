@@ -21,11 +21,13 @@ on:
       - "scripts/run_nova_g0_5_rule_holdout.py"
       - "scripts/run_nova_g0_6_objective_alignment.py"
       - "scripts/run_nova_g0_7_regularization.py"
+      - "scripts/run_nova_g0_8_representation_diagnostic.py"
       - "docs/NOVA_G0_3_GENERALIZATION_AUDIT.md"
       - "docs/NOVA_G0_4_POSITION_ABLATION.md"
       - "docs/NOVA_G0_5_RULE_HOLDOUT.md"
       - "docs/NOVA_G0_6_OBJECTIVE_ALIGNMENT.md"
       - "docs/NOVA_G0_7_REGULARIZATION.md"
+      - "docs/NOVA_G0_8_REPRESENTATION_DIAGNOSTIC.md"
       - ".github/workflows/test-nova-g0.yml"
   pull_request:
     branches:
@@ -106,3 +108,7 @@ jobs:
         run: python scripts/run_nova_g0_7_regularization.py
       - name: Pruebas G0.7 de regularizacion
         run: python -m unittest tests.test_nova_g0_7_regularization -v
+      - name: Diagnóstico G0.8 de capacidad y representación
+        run: python scripts/run_nova_g0_8_representation_diagnostic.py
+      - name: Pruebas G0.8 de capacidad y representación
+        run: python -m unittest tests.test_nova_g0_8_representation_diagnostic -v

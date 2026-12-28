@@ -1,35 +1,42 @@
 # NOVA G0.8 — diagnóstico de capacidad y representación
 
-**Estado:** especificación de trabajo; todavía no implementado.
+**Estado:** implementación publicada; pendiente de ejecución local completa y CI.
 
 ## Objetivo
 
-G0.5–G0.7 muestran que el Transformer pequeño aprende parte de las secuencias modulares, pero transfiere mal a reglas reservadas. Antes de cambiar arquitectura o aumentar el presupuesto, G0.8 debe separar tres causas posibles: incapacidad de memorizar/ajustar, dificultad de transferir a nuevos inicios y dificultad de inferir una regla completamente nueva.
+G0.5–G0.7 muestran que el Transformer pequeño aprende parte de las secuencias modulares, pero transfiere mal a reglas reservadas. G0.8 separa tres causas posibles: incapacidad de memorizar/ajustar, dificultad de transferir a nuevos inicios y dificultad de inferir una regla completamente nueva.
 
-## Experimentos y controles
+## Protocolo implementado
 
-1. **Memorización controlada:** entrenar y evaluar sobre el mismo conjunto pequeño, con presupuesto acotado. Sirve para comprobar si la arquitectura y el optimizador pueden ajustar la tarea cuando no se exige generalización.
-2. **Regla conocida, inicios nuevos:** entrenar con algunos valores iniciales y validar con inicios disjuntos de las mismas reglas. Reportar pérdida y exactitud de validación.
-3. **Regla completamente reservada:** mantener el incremento modular fuera de entrenamiento y validación. Reportar exactitud final por regla y semilla.
-4. **Oráculo algorítmico:** conservar una solución determinista como control superior; no confundirla con el modelo neuronal.
+1. **Memorización controlada:** al final de cada época se evalúa el mismo conjunto fijo usado para entrenar. La métrica train es una comprobación de ajuste/memorización, no una evaluación independiente.
+2. **Regla conocida, inicios nuevos:** los inicios 0–5 se usan para entrenamiento y 6–7 para validación, manteniendo las mismas reglas conocidas. Se registra pérdida y exactitud tras cada época.
+3. **Regla completamente reservada:** cada incremento modular se excluye por completo de entrenamiento y validación. Se consulta una sola vez al terminar el entrenamiento y se informa por regla y semilla.
+4. **Oráculo algorítmico:** control determinista con exactitud esperada del 100%; no es un modelo neuronal ni una meta de calidad conversacional.
 
-## Requisitos de rigor
+## Configuración fija
 
-- Mismas semillas y configuración cuando se comparen condiciones.
-- Splits explícitos y auditable cero solapamiento donde corresponda.
-- Reportar train/validation/held-out por separado, con media y desviación por semilla.
-- No elegir hiperparámetros mirando el conjunto held-out.
-- Reproducibilidad, validación de argumentos y pruebas unitarias.
-- No modificar arquitectura predeterminada ni pesos de producción.
-- No introducir corpus sin aprobación editorial y de licencia.
+- Semillas predeterminadas: 11, 29 y 41.
+- 40 épocas, Adam con tasa 0.01, sin parada temprana ni barrido de hiperparámetros.
+- Modelo experimental pequeño: vocabulario 8, contexto 8, dimensión 8, 2 cabezas, 1 capa y feed-forward 12.
+- Se supervisan únicamente objetivos contextuales con al menos dos tokens previos, siguiendo el criterio G0.6.
+- Se reportan media y desviación estándar entre semillas para train, validation y held-out; el historial conserva métricas train/validation por época.
+- Se audita cero solapamiento de transiciones dirigidas entre train y held-out.
 
-## Criterios de decisión
+## Criterios de interpretación
 
-- Si falla la memorización, revisar gradientes, optimización, capacidad y señal de entrenamiento antes de hablar de generalización.
-- Si memoriza pero falla en inicios nuevos de reglas conocidas, investigar representación posicional/contextual y cobertura de ejemplos.
-- Si transfiere a inicios nuevos pero falla en reglas reservadas, la limitación está en inferir/componer la regla; no se resuelve simplemente entrenando más.
-- Si los controles son sólidos, documentar el siguiente experimento lingüístico solo con datos aprobados.
+- Train bajo: no se ha demostrado capacidad de ajuste con este presupuesto; revisar optimización, gradientes, capacidad o señal.
+- Train alto y validation bajo: el ajuste no se transfiere a nuevos inicios de reglas conocidas; investigar representación/cobertura.
+- Train y validation altos, held-out bajo: la limitación apunta a inferir una regla no vista, no simplemente a memorizar secuencias.
+- No seleccionar hiperparámetros mirando held-out ni usar este benchmark para afirmar comprensión del español.
 
-## Ejecución prevista
+## Límites y seguridad
 
-El runner y las pruebas se implementarán después de revisar este diseño y el estado vigente de G0 en GitHub. No se ejecuta entrenamiento con conversaciones privadas ni con el piloto V3 pendiente.
+El runner usa únicamente secuencias modulares sintéticas. No lee conversaciones, corpus privados ni el piloto V3 pendiente. No modifica arquitectura predeterminada, pesos de producción ni corpus lingüísticos. Ejecutar el informe completo puede tomar más tiempo que la suite unitaria en Termux.
+
+## Ejecución
+
+`python -m unittest tests.test_nova_g0_8_representation_diagnostic -v`
+
+`python scripts/run_nova_g0_8_representation_diagnostic.py`
+
+**Estado de validación:** pruebas y experimento aún pendientes en el dispositivo del usuario y en GitHub Actions.
