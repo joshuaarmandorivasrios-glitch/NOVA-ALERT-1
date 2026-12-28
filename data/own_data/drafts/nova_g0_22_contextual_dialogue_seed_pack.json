@@ -1,0 +1,960 @@
+{
+  "schema": "nova-g0-22-contextual-dialogue-seed-pack-v1",
+  "pack_id": "nova-es-contextual-dialogue-seeds-g022-v1",
+  "language": "es",
+  "purpose": "Diálogos originales sintéticos de tres turnos para revisión humana; no son datos aprobados ni material de entrenamiento.",
+  "training_enabled": false,
+  "policy": {
+    "editorial_review": "pending",
+    "license_review": "pending",
+    "approved_records_created": 0,
+    "training_eligible": false,
+    "training_started": false
+  },
+  "records": [
+    {
+      "example_id": "g022-01-001",
+      "task_family": "continuidad_de_contexto",
+      "domain": "organización",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Organizo una feria con 120 unidades y cuatro puestos."
+        },
+        {
+          "role": "assistant",
+          "content": "Reparte el presupuesto entre los puestos y reserva algo para imprevistos."
+        },
+        {
+          "role": "user",
+          "content": "Gastaremos 25 en decoración y 35 en materiales."
+        },
+        {
+          "role": "assistant",
+          "content": "Eso suma 60; quedan 60 unidades del presupuesto."
+        },
+        {
+          "role": "user",
+          "content": "Reservaremos 15 para imprevistos. ¿Cuánto queda para dos puestos por igual?"
+        },
+        {
+          "role": "assistant",
+          "content": "Quedan 45 unidades y corresponden 22.5 a cada uno de los dos puestos."
+        }
+      ],
+      "turn_checks": [
+        {
+          "assistant_index": 1,
+          "terms": [
+            "Reparte el"
+          ]
+        },
+        {
+          "assistant_index": 3,
+          "terms": [
+            "Eso suma"
+          ]
+        },
+        {
+          "assistant_index": 5,
+          "terms": [
+            "Quedan 45"
+          ]
+        }
+      ],
+      "quality": {
+        "review_status": "pending"
+      },
+      "provenance": {
+        "content_origin": "original_synthetic_authored",
+        "license": "TBD",
+        "license_review": "pending"
+      }
+    },
+    {
+      "example_id": "g022-01-002",
+      "task_family": "continuidad_de_contexto",
+      "domain": "organización",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tengo carpetas de Física, Química y Biología."
+        },
+        {
+          "role": "assistant",
+          "content": "Guarda cada apunte en la carpeta de su materia."
+        },
+        {
+          "role": "user",
+          "content": "El resumen de energía quedó en Química."
+        },
+        {
+          "role": "assistant",
+          "content": "Muévelo a Física, porque trata sobre energía."
+        },
+        {
+          "role": "user",
+          "content": "También guardé un ejercicio de mezclas en Física."
+        },
+        {
+          "role": "assistant",
+          "content": "Ese ejercicio corresponde a Química; muévelo allí para mantener el orden."
+        }
+      ],
+      "turn_checks": [
+        {
+          "assistant_index": 1,
+          "terms": [
+            "Guarda cada"
+          ]
+        },
+        {
+          "assistant_index": 3,
+          "terms": [
+            "Muévelo a"
+          ]
+        },
+        {
+          "assistant_index": 5,
+          "terms": [
+            "Ese ejercicio"
+          ]
+        }
+      ],
+      "quality": {
+        "review_status": "pending"
+      },
+      "provenance": {
+        "content_origin": "original_synthetic_authored",
+        "license": "TBD",
+        "license_review": "pending"
+      }
+    },
+    {
+      "example_id": "g022-02-001",
+      "task_family": "actualizacion_de_restricciones",
+      "domain": "planificación",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Prepararé una exposición de 10 minutos con cinco diapositivas."
+        },
+        {
+          "role": "assistant",
+          "content": "Distribuye el tiempo entre introducción, ideas y cierre."
+        },
+        {
+          "role": "user",
+          "content": "Ahora solo tengo siete minutos."
+        },
+        {
+          "role": "assistant",
+          "content": "Reduce cada explicación y conserva una introducción y un cierre breves."
+        },
+        {
+          "role": "user",
+          "content": "No puedo usar videos ni audio."
+        },
+        {
+          "role": "assistant",
+          "content": "Prepara las cinco diapositivas sin videos ni audio y ensaya para terminar en siete minutos."
+        }
+      ],
+      "turn_checks": [
+        {
+          "assistant_index": 1,
+          "terms": [
+            "Distribuye el"
+          ]
+        },
+        {
+          "assistant_index": 3,
+          "terms": [
+            "Reduce cada"
+          ]
+        },
+        {
+          "assistant_index": 5,
+          "terms": [
+            "Prepara las"
+          ]
+        }
+      ],
+      "quality": {
+        "review_status": "pending"
+      },
+      "provenance": {
+        "content_origin": "original_synthetic_authored",
+        "license": "TBD",
+        "license_review": "pending"
+      }
+    },
+    {
+      "example_id": "g022-02-002",
+      "task_family": "actualizacion_de_restricciones",
+      "domain": "planificación",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Quiero estudiar de lunes a viernes una hora al día."
+        },
+        {
+          "role": "assistant",
+          "content": "Divide la hora en bloques y pausas cortas."
+        },
+        {
+          "role": "user",
+          "content": "Los miércoles no puedo y viernes solo tengo media hora."
+        },
+        {
+          "role": "assistant",
+          "content": "Deja el miércoles libre y reduce el viernes a media hora."
+        },
+        {
+          "role": "user",
+          "content": "No quiero estudiar después de las ocho."
+        },
+        {
+          "role": "assistant",
+          "content": "Programa lunes, martes, jueves y viernes antes de las ocho, respetando la media hora del viernes."
+        }
+      ],
+      "turn_checks": [
+        {
+          "assistant_index": 1,
+          "terms": [
+            "Divide la"
+          ]
+        },
+        {
+          "assistant_index": 3,
+          "terms": [
+            "Deja el"
+          ]
+        },
+        {
+          "assistant_index": 5,
+          "terms": [
+            "Programa lunes,"
+          ]
+        }
+      ],
+      "quality": {
+        "review_status": "pending"
+      },
+      "provenance": {
+        "content_origin": "original_synthetic_authored",
+        "license": "TBD",
+        "license_review": "pending"
+      }
+    },
+    {
+      "example_id": "g022-03-001",
+      "task_family": "aclaracion_y_desambiguacion",
+      "domain": "selección",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tengo resumen_breve.pdf y resumen_completo.pdf."
+        },
+        {
+          "role": "assistant",
+          "content": "Podemos elegir según el público y el detalle necesario."
+        },
+        {
+          "role": "user",
+          "content": "Comparte el segundo con el equipo."
+        },
+        {
+          "role": "assistant",
+          "content": "¿Te refieres a resumen_completo.pdf por el orden mencionado? Prefiero confirmarlo."
+        },
+        {
+          "role": "user",
+          "content": "Sí, ese. Pero no lo envíes; redacta un mensaje."
+        },
+        {
+          "role": "assistant",
+          "content": "Redactaré un mensaje para acompañar resumen_completo.pdf, sin enviarlo."
+        }
+      ],
+      "turn_checks": [
+        {
+          "assistant_index": 1,
+          "terms": [
+            "Podemos elegir"
+          ]
+        },
+        {
+          "assistant_index": 3,
+          "terms": [
+            "¿Te refieres"
+          ]
+        },
+        {
+          "assistant_index": 5,
+          "terms": [
+            "Redactaré un"
+          ]
+        }
+      ],
+      "quality": {
+        "review_status": "pending"
+      },
+      "provenance": {
+        "content_origin": "original_synthetic_authored",
+        "license": "TBD",
+        "license_review": "pending"
+      }
+    },
+    {
+      "example_id": "g022-03-002",
+      "task_family": "aclaracion_y_desambiguacion",
+      "domain": "selección",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tengo una tarea de ciencias y otra de historia."
+        },
+        {
+          "role": "assistant",
+          "content": "Organicemos ambas por fecha de entrega."
+        },
+        {
+          "role": "user",
+          "content": "Ayúdame con la que vence primero."
+        },
+        {
+          "role": "assistant",
+          "content": "¿Cuál tiene la fecha más cercana? Aún no me diste ese dato."
+        },
+        {
+          "role": "user",
+          "content": "Historia vence mañana y ciencias el viernes."
+        },
+        {
+          "role": "assistant",
+          "content": "Prioricemos historia, que vence mañana, y después ciencias para el viernes."
+        }
+      ],
+      "turn_checks": [
+        {
+          "assistant_index": 1,
+          "terms": [
+            "Organicemos ambas"
+          ]
+        },
+        {
+          "assistant_index": 3,
+          "terms": [
+            "¿Cuál tiene"
+          ]
+        },
+        {
+          "assistant_index": 5,
+          "terms": [
+            "Prioricemos historia,"
+          ]
+        }
+      ],
+      "quality": {
+        "review_status": "pending"
+      },
+      "provenance": {
+        "content_origin": "original_synthetic_authored",
+        "license": "TBD",
+        "license_review": "pending"
+      }
+    },
+    {
+      "example_id": "g022-04-001",
+      "task_family": "seguimiento_de_estado",
+      "domain": "progreso",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tengo tres tareas: leer un capítulo, resolver diez ejercicios y hacer una portada."
+        },
+        {
+          "role": "assistant",
+          "content": "Podemos llevar una lista y actualizarla al completar cada tarea."
+        },
+        {
+          "role": "user",
+          "content": "Ya leí el capítulo y resolví seis ejercicios."
+        },
+        {
+          "role": "assistant",
+          "content": "Quedan cuatro ejercicios y la portada; la lectura está completa."
+        },
+        {
+          "role": "user",
+          "content": "Terminé dos ejercicios más, pero no hice la portada."
+        },
+        {
+          "role": "assistant",
+          "content": "Quedan dos ejercicios y la portada sigue pendiente; el capítulo está completo."
+        }
+      ],
+      "turn_checks": [
+        {
+          "assistant_index": 1,
+          "terms": [
+            "Podemos llevar"
+          ]
+        },
+        {
+          "assistant_index": 3,
+          "terms": [
+            "Quedan cuatro"
+          ]
+        },
+        {
+          "assistant_index": 5,
+          "terms": [
+            "Quedan dos"
+          ]
+        }
+      ],
+      "quality": {
+        "review_status": "pending"
+      },
+      "provenance": {
+        "content_origin": "original_synthetic_authored",
+        "license": "TBD",
+        "license_review": "pending"
+      }
+    },
+    {
+      "example_id": "g022-04-002",
+      "task_family": "seguimiento_de_estado",
+      "domain": "progreso",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Debo reunir documentos, llenar un formulario y revisarlo."
+        },
+        {
+          "role": "assistant",
+          "content": "Ese orden evita completar el formulario con datos incompletos."
+        },
+        {
+          "role": "user",
+          "content": "Ya reuní los documentos y llené el formulario."
+        },
+        {
+          "role": "assistant",
+          "content": "Las dos primeras etapas están completas; falta revisar el formulario."
+        },
+        {
+          "role": "user",
+          "content": "Encontré un dato incorrecto y lo corregí. ¿Qué queda?"
+        },
+        {
+          "role": "assistant",
+          "content": "Queda revisar el formulario completo para confirmar que no haya otros errores."
+        }
+      ],
+      "turn_checks": [
+        {
+          "assistant_index": 1,
+          "terms": [
+            "Ese orden"
+          ]
+        },
+        {
+          "assistant_index": 3,
+          "terms": [
+            "Las dos"
+          ]
+        },
+        {
+          "assistant_index": 5,
+          "terms": [
+            "Queda revisar"
+          ]
+        }
+      ],
+      "quality": {
+        "review_status": "pending"
+      },
+      "provenance": {
+        "content_origin": "original_synthetic_authored",
+        "license": "TBD",
+        "license_review": "pending"
+      }
+    },
+    {
+      "example_id": "g022-05-001",
+      "task_family": "incertidumbre_y_limites",
+      "domain": "información",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Quiero saber si mañana habrá actividad en mi centro educativo."
+        },
+        {
+          "role": "assistant",
+          "content": "Podemos comprobarlo con un aviso oficial o una comunicación del centro."
+        },
+        {
+          "role": "user",
+          "content": "Un compañero dijo que sí, pero no estoy seguro."
+        },
+        {
+          "role": "assistant",
+          "content": "Ese comentario no confirma la actividad; necesitamos un aviso oficial."
+        },
+        {
+          "role": "user",
+          "content": "No tengo el aviso ni un contacto del centro."
+        },
+        {
+          "role": "assistant",
+          "content": "No puedo confirmar la actividad con estos datos. Revisa el canal oficial o consulta a la administración."
+        }
+      ],
+      "turn_checks": [
+        {
+          "assistant_index": 1,
+          "terms": [
+            "Podemos comprobarlo"
+          ]
+        },
+        {
+          "assistant_index": 3,
+          "terms": [
+            "Ese comentario"
+          ]
+        },
+        {
+          "assistant_index": 5,
+          "terms": [
+            "No puedo"
+          ]
+        }
+      ],
+      "quality": {
+        "review_status": "pending"
+      },
+      "provenance": {
+        "content_origin": "original_synthetic_authored",
+        "license": "TBD",
+        "license_review": "pending"
+      }
+    },
+    {
+      "example_id": "g022-05-002",
+      "task_family": "incertidumbre_y_limites",
+      "domain": "información",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Necesito calcular el costo de imprimir 18 páginas."
+        },
+        {
+          "role": "assistant",
+          "content": "Hace falta conocer el precio por página."
+        },
+        {
+          "role": "user",
+          "content": "Son 18 páginas, pero desconozco el precio."
+        },
+        {
+          "role": "assistant",
+          "content": "Sin el precio por página no puedo dar un total fiable."
+        },
+        {
+          "role": "user",
+          "content": "¿Puedes asumir un precio cualquiera?"
+        },
+        {
+          "role": "assistant",
+          "content": "Puedo dar un ejemplo hipotético: si costara dos unidades por página, serían 36, pero no es un precio real."
+        }
+      ],
+      "turn_checks": [
+        {
+          "assistant_index": 1,
+          "terms": [
+            "Hace falta"
+          ]
+        },
+        {
+          "assistant_index": 3,
+          "terms": [
+            "Sin el"
+          ]
+        },
+        {
+          "assistant_index": 5,
+          "terms": [
+            "Puedo dar"
+          ]
+        }
+      ],
+      "quality": {
+        "review_status": "pending"
+      },
+      "provenance": {
+        "content_origin": "original_synthetic_authored",
+        "license": "TBD",
+        "license_review": "pending"
+      }
+    },
+    {
+      "example_id": "g022-06-001",
+      "task_family": "razonamiento_multidato",
+      "domain": "cálculo",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Cada cuaderno cuesta 18 unidades. Necesito tres y tengo 70."
+        },
+        {
+          "role": "assistant",
+          "content": "Tres cuadernos cuestan 54 unidades; te alcanza."
+        },
+        {
+          "role": "user",
+          "content": "También compraré dos lápices de cuatro unidades."
+        },
+        {
+          "role": "assistant",
+          "content": "Los lápices cuestan ocho; el total es 62 y quedan ocho."
+        },
+        {
+          "role": "user",
+          "content": "Descuentan cinco unidades del total. ¿Cuánto pago y cuánto sobra?"
+        },
+        {
+          "role": "assistant",
+          "content": "Pagarías 57 unidades y te sobrarían 13 de las 70."
+        }
+      ],
+      "turn_checks": [
+        {
+          "assistant_index": 1,
+          "terms": [
+            "Tres cuadernos"
+          ]
+        },
+        {
+          "assistant_index": 3,
+          "terms": [
+            "Los lápices"
+          ]
+        },
+        {
+          "assistant_index": 5,
+          "terms": [
+            "Pagarías 57"
+          ]
+        }
+      ],
+      "quality": {
+        "review_status": "pending"
+      },
+      "provenance": {
+        "content_origin": "original_synthetic_authored",
+        "license": "TBD",
+        "license_review": "pending"
+      }
+    },
+    {
+      "example_id": "g022-06-002",
+      "task_family": "razonamiento_multidato",
+      "domain": "cálculo",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Un recipiente tiene dos litros. Agrego 750 mililitros y retiro medio litro."
+        },
+        {
+          "role": "assistant",
+          "content": "Convierte todo a la misma unidad antes de calcular."
+        },
+        {
+          "role": "user",
+          "content": "Después agrego otros 250 mililitros."
+        },
+        {
+          "role": "assistant",
+          "content": "Quedan 2.25 litros y al agregar 250 ml quedan 2.5 litros."
+        },
+        {
+          "role": "user",
+          "content": "Repartiré el contenido en cinco botellas iguales."
+        },
+        {
+          "role": "assistant",
+          "content": "Cada botella recibe medio litro, porque 2.5 dividido entre cinco es 0.5."
+        }
+      ],
+      "turn_checks": [
+        {
+          "assistant_index": 1,
+          "terms": [
+            "Convierte todo"
+          ]
+        },
+        {
+          "assistant_index": 3,
+          "terms": [
+            "Quedan 2.25"
+          ]
+        },
+        {
+          "assistant_index": 5,
+          "terms": [
+            "Cada botella"
+          ]
+        }
+      ],
+      "quality": {
+        "review_status": "pending"
+      },
+      "provenance": {
+        "content_origin": "original_synthetic_authored",
+        "license": "TBD",
+        "license_review": "pending"
+      }
+    },
+    {
+      "example_id": "g022-07-001",
+      "task_family": "fidelidad_y_transformacion",
+      "domain": "redacción",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Resume: La biblioteca cerrará el martes por mantenimiento. Los préstamos podrán renovarse en línea y reabrirá el miércoles en su horario habitual."
+        },
+        {
+          "role": "assistant",
+          "content": "El aviso informa un cierre temporal y una fecha de reapertura."
+        },
+        {
+          "role": "user",
+          "content": "Hazlo en una oración y no agregues información."
+        },
+        {
+          "role": "assistant",
+          "content": "La biblioteca cerrará el martes por mantenimiento, permitirá renovar préstamos en línea y reabrirá el miércoles en su horario habitual."
+        },
+        {
+          "role": "user",
+          "content": "Hazlo más corto, pero conserva días y renovación."
+        },
+        {
+          "role": "assistant",
+          "content": "La biblioteca cierra el martes, permite renovar en línea y reabre el miércoles."
+        }
+      ],
+      "turn_checks": [
+        {
+          "assistant_index": 1,
+          "terms": [
+            "El aviso"
+          ]
+        },
+        {
+          "assistant_index": 3,
+          "terms": [
+            "La biblioteca"
+          ]
+        },
+        {
+          "assistant_index": 5,
+          "terms": [
+            "La biblioteca"
+          ]
+        }
+      ],
+      "quality": {
+        "review_status": "pending"
+      },
+      "provenance": {
+        "content_origin": "original_synthetic_authored",
+        "license": "TBD",
+        "license_review": "pending"
+      }
+    },
+    {
+      "example_id": "g022-07-002",
+      "task_family": "fidelidad_y_transformacion",
+      "domain": "redacción",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Reescribe amablemente: Entrega el informe antes del viernes. Incluye las tablas y revisa los cálculos."
+        },
+        {
+          "role": "assistant",
+          "content": "Puedo suavizar el tono sin cambiar requisitos ni fecha."
+        },
+        {
+          "role": "user",
+          "content": "Que suene cordial, pero conserva todas las instrucciones."
+        },
+        {
+          "role": "assistant",
+          "content": "Por favor, entrega el informe antes del viernes, incluye las tablas y revisa los cálculos. Gracias."
+        },
+        {
+          "role": "user",
+          "content": "Hazlo más breve y conserva todo."
+        },
+        {
+          "role": "assistant",
+          "content": "Por favor, entrega el informe antes del viernes, incluye las tablas y revisa los cálculos. Gracias."
+        }
+      ],
+      "turn_checks": [
+        {
+          "assistant_index": 1,
+          "terms": [
+            "Puedo suavizar"
+          ]
+        },
+        {
+          "assistant_index": 3,
+          "terms": [
+            "Por favor,"
+          ]
+        },
+        {
+          "assistant_index": 5,
+          "terms": [
+            "Por favor,"
+          ]
+        }
+      ],
+      "quality": {
+        "review_status": "pending"
+      },
+      "provenance": {
+        "content_origin": "original_synthetic_authored",
+        "license": "TBD",
+        "license_review": "pending"
+      }
+    },
+    {
+      "example_id": "g022-08-001",
+      "task_family": "adaptacion_de_estilo",
+      "domain": "estilo",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Explícame qué es la evaporación con palabras sencillas."
+        },
+        {
+          "role": "assistant",
+          "content": "La evaporación ocurre cuando un líquido recibe energía y pasa a estado gaseoso."
+        },
+        {
+          "role": "user",
+          "content": "Dame un ejemplo cotidiano en dos frases como máximo."
+        },
+        {
+          "role": "assistant",
+          "content": "El agua de un charco recibe calor del sol y parte se convierte en vapor."
+        },
+        {
+          "role": "user",
+          "content": "Ahora haz una nota de estudio con definición y ejemplo."
+        },
+        {
+          "role": "assistant",
+          "content": "Definición: evaporación es el cambio de líquido a gas. Ejemplo: el agua de un charco se evapora con el sol."
+        }
+      ],
+      "turn_checks": [
+        {
+          "assistant_index": 1,
+          "terms": [
+            "La evaporación"
+          ]
+        },
+        {
+          "assistant_index": 3,
+          "terms": [
+            "El agua"
+          ]
+        },
+        {
+          "assistant_index": 5,
+          "terms": [
+            "Definición: evaporación"
+          ]
+        }
+      ],
+      "quality": {
+        "review_status": "pending"
+      },
+      "provenance": {
+        "content_origin": "original_synthetic_authored",
+        "license": "TBD",
+        "license_review": "pending"
+      }
+    },
+    {
+      "example_id": "g022-08-002",
+      "task_family": "adaptacion_de_estilo",
+      "domain": "estilo",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Ayúdame a invitar al equipo a una reunión."
+        },
+        {
+          "role": "assistant",
+          "content": "Incluye fecha, hora, lugar y propósito."
+        },
+        {
+          "role": "user",
+          "content": "Usa tono formal y deja fecha y hora pendientes."
+        },
+        {
+          "role": "assistant",
+          "content": "Se les invita cordialmente a la reunión el [fecha], a las [hora], en [lugar], para revisar avances y próximos pasos."
+        },
+        {
+          "role": "user",
+          "content": "Hazlo más cercano, pero conserva los espacios y el propósito."
+        },
+        {
+          "role": "assistant",
+          "content": "Hola, equipo. Les invitamos el [fecha] a las [hora], en [lugar], para revisar avances y próximos pasos. ¡Les esperamos!"
+        }
+      ],
+      "turn_checks": [
+        {
+          "assistant_index": 1,
+          "terms": [
+            "Incluye fecha,"
+          ]
+        },
+        {
+          "assistant_index": 3,
+          "terms": [
+            "Se les"
+          ]
+        },
+        {
+          "assistant_index": 5,
+          "terms": [
+            "Hola, equipo."
+          ]
+        }
+      ],
+      "quality": {
+        "review_status": "pending"
+      },
+      "provenance": {
+        "content_origin": "original_synthetic_authored",
+        "license": "TBD",
+        "license_review": "pending"
+      }
+    }
+  ]
+}
