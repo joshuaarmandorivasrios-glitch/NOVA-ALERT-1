@@ -34,6 +34,8 @@ on:
       - "scripts/register_nova_g0_16_editorial_review.py"
       - "scripts/audit_nova_g0_17_quality_gate.py"
       - "scripts/export_nova_g0_18_human_review_sample.py"
+      - "data/own_data/drafts/nova_g0_20_original_seed_pack.json"
+      - "scripts/validate_nova_g0_20_seed_pack.py"
       - "data/reviews/nova_g0_*.json"
       - "scripts/run_nova_g0_*.py"
       - "docs/NOVA_G0_*.md"
