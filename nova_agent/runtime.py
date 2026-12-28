@@ -262,6 +262,7 @@ class AgentRuntime:
             spec = self.registry.get(step.tool)
             self._validate_args(spec, step.args)
             allowed, reason = self.policy.decide(spec, step.step_id, approvals)
+            tool_output: Any = None
             if not allowed:
                 status = StepStatus.BLOCKED
                 verified = False
@@ -282,6 +283,8 @@ class AgentRuntime:
                     verified = self.verifier.verify(tool_result)
                     status = StepStatus.EXECUTED if tool_result.success else StepStatus.FAILED
                     error_code = tool_result.error_code
+                    if tool_result.success:
+                        tool_output = tool_result.output
                     if tool_result.success and not verified:
                         error_code = "result_not_verified"
                 except Exception:
@@ -297,6 +300,7 @@ class AgentRuntime:
                 "verified": verified,
                 "error_code": error_code,
                 "purpose": step.purpose,
+                "output": tool_output,
             }
             results.append(record)
             if self.journal is not None:
