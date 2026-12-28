@@ -93,7 +93,7 @@ def diagnose_corpus(*, review_dir: str | Path, output_dir: str | Path) -> dict:
             messages = record.get("messages")
             if not isinstance(messages, list) or len(messages) < 2 or len(messages) % 2:
                 raise ValueError("Diálogo train inválido")
-            if messages[0].get("role") != "user" or messages[-1].get("role") != "assistant":
+            if not isinstance(messages[0], dict) or not isinstance(messages[-1], dict) or messages[0].get("role") != "user" or messages[-1].get("role") != "assistant":
                 raise ValueError("El diálogo debe iniciar en user y terminar en assistant")
             expected = "user"
             clean = []
@@ -189,7 +189,7 @@ def diagnose_corpus(*, review_dir: str | Path, output_dir: str | Path) -> dict:
         report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         manifest = {
             "schema": "nova-g0-19-manifest-v1",
-            "source_train_sha256": _hash(source.read_text(encoding="utf-8")),
+            "source_train_sha256": _file_hash(source),
             "report_sha256": _hash(report_path.read_text(encoding="utf-8")),
             "queue_sha256": _hash(queue_path.read_text(encoding="utf-8-sig")),
             "records_analyzed": len(records),
