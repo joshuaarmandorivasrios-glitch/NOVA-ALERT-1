@@ -4,7 +4,7 @@ from pathlib import Path
 
 from nova_agent.conversation import ConversationSession
 from nova_agent.project_adapter import ProjectAdapter, register_project_tools
-from nova_agent.runtime import AgentRuntime, ToolRegistry, ToolResult, ToolRisk, ToolSpec
+from nova_agent.runtime import AgentError, AgentRuntime, ToolRegistry, ToolResult, ToolRisk, ToolSpec
 
 
 class ConversationSessionTests(unittest.TestCase):
@@ -42,7 +42,7 @@ class ConversationSessionTests(unittest.TestCase):
     def test_confirmation_executes_exact_pending_read_only_plan(self):
         response = self.session.submit("Lee README.md del proyecto demo", ("demo",))
         result = self.session.confirm(response["plan_id"], approved=True)
-        self.assertEqual(result["status"], "executed")
+        self.assertEqual(result["status"], "execution_reported")
         self.assertTrue(result["execution"]["completed"])
         self.assertEqual(result["execution"]["steps"][0]["output"]["content"], "# Demo\n")
         self.assertFalse(self.session.has_pending_turn)
@@ -95,7 +95,7 @@ class ConversationSessionTests(unittest.TestCase):
         stale = self.session.confirm(first["plan_id"], approved=True)
         self.assertEqual(stale["status"], "stale_confirmation")
         done = self.session.confirm(second["plan_id"], approved=True)
-        self.assertEqual(done["status"], "executed")
+        self.assertEqual(done["status"], "execution_reported")
         self.assertEqual(done["execution"]["steps"][0]["tool"], "git_status")
 
     def test_unsupported_mutation_never_creates_confirmable_plan(self):
@@ -124,12 +124,16 @@ class ConversationSessionTests(unittest.TestCase):
 
     def test_confirmation_flag_must_be_boolean(self):
         response = self.session.submit("Revisa mi proyecto", ("demo",))
-        with self.assertRaises(Exception):
+        with self.assertRaises(AgentError):
             self.session.confirm(response["plan_id"], approved="yes")
 
-    def test_project_ids_must_be_unique(self):
-        with self.assertRaises(Exception):
+    def test_project_ids_must_be_unique_and_unambiguous(self):
+        with self.assertRaises(AgentError):
             self.session.submit("Revisa mi proyecto", ("demo", "demo"))
+        with self.assertRaises(AgentError):
+            self.session.submit("Revisa mi proyecto", ("demo", "DEMO"))
+        with self.assertRaises(AgentError):
+            self.session.submit("Revisa mi proyecto", "demo")
 
     def test_clarification_attempts_are_bounded(self):
         self.session.submit("Ayúdame con mi código", ("demo",))
