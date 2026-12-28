@@ -198,6 +198,6 @@ Se añadió ConversationSession sobre J2.4. La sesión mantiene un único turno 
 
 La sesión no persiste mensajes ni historial, limita las aclaraciones a tres intentos y descarta planes al cancelar o completar. Solo puede ejecutar inspect_project, read_file y git_status mediante AgentRuntime. No habilita escritura, parches aplicados, terminal, ejecución de código, Android, voz ni integración con G0.
 
-Se añadieron pruebas en tests/test_nova_agent_conversation.py y documentación en docs/NOVA_J2_5_CONVERSATION_SESSION.md. **Pendiente:** validación local en Termux y CI.
+Se añadieron pruebas en tests/test_nova_agent_conversation.py y documentación en docs/NOVA_J2_5_CONVERSATION_SESSION.md. GitHub Actions run 52233012903 confirmó **79/79 pruebas combinadas aprobadas**. **Pendiente:** validación local en Termux.
 
 **Siguiente puerta:** validar J2.5; luego diseñar el adaptador de interfaz que muestre vista previa, proyecto/herramientas, confirmar y cancelar como acciones separadas. Mantener cerrada la ejecución arbitraria.
