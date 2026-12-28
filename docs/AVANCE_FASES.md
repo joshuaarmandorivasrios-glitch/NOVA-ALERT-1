@@ -858,3 +858,23 @@ Límites: valida estructura, IDs, URLs y coincidencias léxicas; no demuestra re
 **Estado real:** decisión de producto y hoja de ruta documentadas; no se ha implementado todavía el agente personal, control de computadora, control Android ni voz. No afirmar que NOVA ya puede operar dispositivos.
 
 Documento: `docs/NOVA_PERSONAL_AGENT_JARVIS_ROADMAP.md`.
+
+
+## NOVA Personal — J1 runtime inicial (2026-12-27)
+
+- [x] Revisar GitHub en la rama de trabajo antes de implementar; confirmar HEAD base `095a64743213beffd588aefd3a964fc3e6265f60`.
+- [x] Mantener `nova_agent` separado del modelo experimental `nova_g0`.
+- [x] Añadir contratos tipados para herramientas, planes, pasos y resultados.
+- [x] Añadir registro allowlist y validación estricta de argumentos.
+- [x] Añadir política de riesgo: aprobación por paso para acciones sensibles y bloqueo de acciones críticas.
+- [x] Establecer simulación como modo predeterminado; ningún handler se invoca en `dry_run=True`.
+- [x] Añadir verificador conservador que exige evidencia explícita para marcar un paso como verificado.
+- [x] Añadir diario local opcional con metadatos mínimos, sin argumentos ni contenido privado.
+- [x] Añadir pruebas unitarias para simulación, permisos, argumentos, errores, verificación y privacidad del diario.
+- [ ] Ejecutar las pruebas J1 en Termux y corregir cualquier fallo.
+- [ ] Ejecutar la suite Python completa y la suite JavaScript existente.
+- [ ] Revisar CI y completar una auditoría de seguridad antes de conectar herramientas reales.
+
+**Estado real:** implementación inicial publicada en `nova_agent/runtime.py`, exportaciones en `nova_agent/__init__.py`, pruebas en `tests/test_nova_agent_runtime.py` y explicación en `docs/NOVA_J1_RUNTIME.md`. El código está escrito, pero las pruebas aún no han sido ejecutadas/confirmadas. El planificador actual valida pasos estructurados; todavía no convierte lenguaje natural en planes ni está conectado a G0. No existen aún adaptadores reales para archivos, terminal, Git, Android, voz o Blender.
+
+**Siguiente paso:** sincronizar y ejecutar las pruebas J1 en Termux. No avanzar a ejecución real de herramientas hasta revisar los resultados.
