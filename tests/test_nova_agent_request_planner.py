@@ -68,7 +68,7 @@ class RequestPlannerTests(unittest.TestCase):
     def test_readme_request_extracts_filename(self):
         result = self.plan_for("Muestra README.md del proyecto demo")
         self.assertEqual(result.status, "ready")
-        self.assertEqual(result.plan.steps[0].args["path"], "readme.md")
+        self.assertEqual(result.plan.steps[0].args["path"], "README.md")
 
     def test_compound_inspection_and_git_request_creates_two_steps(self):
         result = self.plan_for("Revisa mi proyecto demo y consulta su estado de git")
