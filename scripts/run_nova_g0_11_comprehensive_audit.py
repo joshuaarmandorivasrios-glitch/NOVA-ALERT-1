@@ -240,6 +240,20 @@ def main():
         s=item["summary"]
         print(f"{item['d_model']:>8} {s['train.accuracy']['mean']:>8.2%} {s['validation.accuracy']['mean']:>8.2%} {s['composition.accuracy']['mean']:>8.2%} {s['free_run.token_accuracy']['mean']:>9.2%} {s['shift_2.accuracy']['mean']:>8.2%}")
         for flag in item["diagnostic_flags"]: print("  - "+flag)
+    print("DETALLE POR SEMILLA")
+    print(f"{'SEED':>5} {'WIDTH':>5} {'INIT_VAL':>9} {'VAL':>9} {'COMP':>9} {'FREE':>9} {'EXACT':>9} {'SHIFT1':>9} {'SHIFT2':>9} {'VAL_LOSS':>10} {'COMP_LOSS':>10}")
+    for row in report["runs"]:
+        init=row["initial"]; trained=row["trained"]
+        print(f"{row['seed']:>5} {row['d_model']:>5} "
+              f"{init['validation']['accuracy']:>8.2%} "
+              f"{trained['validation']['accuracy']:>8.2%} "
+              f"{trained['composition']['accuracy']:>8.2%} "
+              f"{trained['free_run']['token_accuracy']:>8.2%} "
+              f"{trained['free_run']['exact_sequence_accuracy']:>8.2%} "
+              f"{trained['shift_1']['accuracy']:>8.2%} "
+              f"{trained['shift_2']['accuracy']:>8.2%} "
+              f"{trained['validation']['loss']:>9.4f} "
+              f"{trained['composition']['loss']:>9.4f}")
     print("El informe conserva métricas por semilla, pérdidas, fingerprints y tiempos.")
     print("No modifica arquitectura predeterminada, corpus ni pesos de producción.")
 
