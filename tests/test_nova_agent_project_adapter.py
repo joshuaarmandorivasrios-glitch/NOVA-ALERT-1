@@ -136,7 +136,7 @@ class ProjectAdapterTests(unittest.TestCase):
         result = self.runtime.run(plan, dry_run=False)
         self.assertTrue(result["completed"])
         self.assertEqual(result["steps"][0]["status"], StepStatus.EXECUTED)
-        self.assertEqual(result["steps"][0]["output"]["content"], "# Demo\\n")
+        self.assertEqual(result["steps"][0]["output"]["content"], "# Demo\n")
 
 
 if __name__ == "__main__":
