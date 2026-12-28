@@ -1,0 +1,594 @@
+{
+  "schema": "nova-g0-21-multiturn-seed-pack-v1",
+  "pack_id": "nova-es-multiturn-seeds-g021-v1",
+  "language": "es",
+  "purpose": "Diálogos originales de varios turnos para revisión humana de continuidad contextual; no son datos aprobados ni material de entrenamiento.",
+  "training_enabled": false,
+  "policy": {
+    "editorial_review": "pending",
+    "license_review": "pending",
+    "approved_records_created": 0,
+    "training_eligible": false,
+    "training_started": false
+  },
+  "records": [
+    {
+      "example_id": "g021-context-001",
+      "task_family": "seguimiento_de_contexto",
+      "domain": "organización de archivos",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Estoy organizando un proyecto escolar. Tenemos una carpeta llamada Entrega y otra llamada Borradores."
+        },
+        {
+          "role": "assistant",
+          "content": "Mantén los archivos finales en Entrega y usa Borradores para trabajar sin confundir versiones."
+        },
+        {
+          "role": "user",
+          "content": "Ya moví el informe a Entrega, pero mi compañero sigue editando una copia que está en Borradores. ¿Qué hago?"
+        },
+        {
+          "role": "assistant",
+          "content": "Pídele que termine sus cambios en Borradores y después comparen esa copia con el informe de Entrega. Trasladan únicamente las correcciones acordadas al archivo de Entrega y confirman cuál será la versión final."
+        }
+      ],
+      "turn_checks": [
+        {
+          "assistant_index": 1,
+          "terms": [
+            "Entrega",
+            "Borradores"
+          ]
+        },
+        {
+          "assistant_index": 3,
+          "terms": [
+            "Borradores",
+            "Entrega",
+            "versión final"
+          ]
+        }
+      ],
+      "quality": {
+        "review_status": "pending"
+      },
+      "provenance": {
+        "content_origin": "original_synthetic_authored",
+        "license": "TBD",
+        "license_review": "pending"
+      }
+    },
+    {
+      "example_id": "g021-context-002",
+      "task_family": "seguimiento_de_contexto",
+      "domain": "planificación de estudio",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tengo que estudiar biología y matemáticas para el lunes. Biología me cuesta más."
+        },
+        {
+          "role": "assistant",
+          "content": "Prioriza biología en los primeros bloques y reserva sesiones más cortas para practicar matemáticas."
+        },
+        {
+          "role": "user",
+          "content": "Hoy solo tengo 40 minutos y mañana tendré una hora. ¿Cómo reparto el tiempo?"
+        },
+        {
+          "role": "assistant",
+          "content": "Hoy dedica 30 minutos a biología y 10 a un ejercicio de matemáticas. Mañana usa 40 minutos para biología y 20 para matemáticas; al final comprueba qué temas todavía necesitas repasar antes del lunes."
+        }
+      ],
+      "turn_checks": [
+        {
+          "assistant_index": 1,
+          "terms": [
+            "biología",
+            "matemáticas"
+          ]
+        },
+        {
+          "assistant_index": 3,
+          "terms": [
+            "30 minutos",
+            "10",
+            "40 minutos",
+            "20",
+            "lunes"
+          ]
+        }
+      ],
+      "quality": {
+        "review_status": "pending"
+      },
+      "provenance": {
+        "content_origin": "original_synthetic_authored",
+        "license": "TBD",
+        "license_review": "pending"
+      }
+    },
+    {
+      "example_id": "g021-context-003",
+      "task_family": "seguimiento_de_contexto",
+      "domain": "coordinación de reunión",
+      "messages": [
+        {
+          "role": "user",
+          "content": "El equipo acordó reunirse el jueves para revisar el prototipo. Cada persona debe llevar una observación."
+        },
+        {
+          "role": "assistant",
+          "content": "Preparen una observación concreta sobre el funcionamiento del prototipo y anoten el problema o mejora que propone cada persona."
+        },
+        {
+          "role": "user",
+          "content": "Una persona no podrá asistir, pero puede enviar su comentario antes. ¿La incluimos?"
+        },
+        {
+          "role": "assistant",
+          "content": "Sí. Pídanle que envíe su comentario antes del jueves y agréguenlo a la lista que revisará el equipo. Así su observación queda disponible aunque no pueda asistir a la reunión."
+        }
+      ],
+      "turn_checks": [
+        {
+          "assistant_index": 1,
+          "terms": [
+            "prototipo",
+            "observación"
+          ]
+        },
+        {
+          "assistant_index": 3,
+          "terms": [
+            "antes del jueves",
+            "lista",
+            "reunión"
+          ]
+        }
+      ],
+      "quality": {
+        "review_status": "pending"
+      },
+      "provenance": {
+        "content_origin": "original_synthetic_authored",
+        "license": "TBD",
+        "license_review": "pending"
+      }
+    },
+    {
+      "example_id": "g021-correction-001",
+      "task_family": "corrección_y_actualización",
+      "domain": "cambio de horario",
+      "messages": [
+        {
+          "role": "user",
+          "content": "La práctica estaba prevista para las 8:00 a. m. en el laboratorio."
+        },
+        {
+          "role": "assistant",
+          "content": "Entonces la práctica sería a las 8:00 a. m. en el laboratorio."
+        },
+        {
+          "role": "user",
+          "content": "Corrección: el profesor cambió la hora a las 9:30 a. m.; el lugar sigue igual."
+        },
+        {
+          "role": "assistant",
+          "content": "Actualizo el dato: la práctica será a las 9:30 a. m. en el laboratorio. La hora anterior de 8:00 a. m. queda reemplazada."
+        }
+      ],
+      "turn_checks": [
+        {
+          "assistant_index": 1,
+          "terms": [
+            "8:00 a. m.",
+            "laboratorio"
+          ]
+        },
+        {
+          "assistant_index": 3,
+          "terms": [
+            "9:30 a. m.",
+            "laboratorio",
+            "reemplazada"
+          ]
+        }
+      ],
+      "quality": {
+        "review_status": "pending"
+      },
+      "provenance": {
+        "content_origin": "original_synthetic_authored",
+        "license": "TBD",
+        "license_review": "pending"
+      }
+    },
+    {
+      "example_id": "g021-correction-002",
+      "task_family": "corrección_y_actualización",
+      "domain": "cantidad de materiales",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Para la actividad calculamos que necesitamos 24 hojas de papel."
+        },
+        {
+          "role": "assistant",
+          "content": "La cantidad inicial es de 24 hojas de papel."
+        },
+        {
+          "role": "user",
+          "content": "Revisé la lista: en realidad son 42 hojas, no 24."
+        },
+        {
+          "role": "assistant",
+          "content": "Gracias por corregirlo. La cantidad actualizada es de 42 hojas; sustituyo el dato anterior de 24 para evitar que queden dos cantidades como si ambas fueran válidas."
+        }
+      ],
+      "turn_checks": [
+        {
+          "assistant_index": 1,
+          "terms": [
+            "24 hojas"
+          ]
+        },
+        {
+          "assistant_index": 3,
+          "terms": [
+            "42 hojas",
+            "24",
+            "actualizada"
+          ]
+        }
+      ],
+      "quality": {
+        "review_status": "pending"
+      },
+      "provenance": {
+        "content_origin": "original_synthetic_authored",
+        "license": "TBD",
+        "license_review": "pending"
+      }
+    },
+    {
+      "example_id": "g021-correction-003",
+      "task_family": "corrección_y_actualización",
+      "domain": "nombre de archivo",
+      "messages": [
+        {
+          "role": "user",
+          "content": "El archivo que debemos revisar se llama informe_final.docx."
+        },
+        {
+          "role": "assistant",
+          "content": "El documento pendiente de revisión es informe_final.docx."
+        },
+        {
+          "role": "user",
+          "content": "Me equivoqué al escribirlo: el nombre correcto es informe_entrega.docx."
+        },
+        {
+          "role": "assistant",
+          "content": "Entendido: el nombre correcto para continuar es informe_entrega.docx. No uses informe_final.docx como referencia, porque ese nombre fue corregido."
+        }
+      ],
+      "turn_checks": [
+        {
+          "assistant_index": 1,
+          "terms": [
+            "informe_final.docx"
+          ]
+        },
+        {
+          "assistant_index": 3,
+          "terms": [
+            "informe_entrega.docx",
+            "informe_final.docx",
+            "corregido"
+          ]
+        }
+      ],
+      "quality": {
+        "review_status": "pending"
+      },
+      "provenance": {
+        "content_origin": "original_synthetic_authored",
+        "license": "TBD",
+        "license_review": "pending"
+      }
+    },
+    {
+      "example_id": "g021-clarify-001",
+      "task_family": "aclaración_de_ambigüedad",
+      "domain": "referencia ambigua",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tengo dos versiones del resumen: una corta y otra completa."
+        },
+        {
+          "role": "assistant",
+          "content": "Conviene identificar cada versión por su contenido o nombre antes de elegir cuál compartir."
+        },
+        {
+          "role": "user",
+          "content": "Mándale la segunda."
+        },
+        {
+          "role": "assistant",
+          "content": "¿Te refieres a la versión completa o a la segunda en el orden en que aparecen tus archivos? Quiero confirmar cuál es antes de preparar el mensaje."
+        }
+      ],
+      "turn_checks": [
+        {
+          "assistant_index": 1,
+          "terms": [
+            "versión",
+            "identificar"
+          ]
+        },
+        {
+          "assistant_index": 3,
+          "terms": [
+            "versión completa",
+            "confirmar"
+          ]
+        }
+      ],
+      "quality": {
+        "review_status": "pending"
+      },
+      "provenance": {
+        "content_origin": "original_synthetic_authored",
+        "license": "TBD",
+        "license_review": "pending"
+      }
+    },
+    {
+      "example_id": "g021-clarify-002",
+      "task_family": "aclaración_de_ambigüedad",
+      "domain": "instrucción incompleta",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Necesito que me ayudes a preparar una presentación para clase."
+        },
+        {
+          "role": "assistant",
+          "content": "Puedo ayudarte a organizar las diapositivas y el contenido principal."
+        },
+        {
+          "role": "user",
+          "content": "Hazla corta y que incluya lo importante."
+        },
+        {
+          "role": "assistant",
+          "content": "¿Sobre qué tema es la presentación y cuánto tiempo tendrás para exponer? Con esos dos datos puedo seleccionar lo esencial sin inventar contenido."
+        }
+      ],
+      "turn_checks": [
+        {
+          "assistant_index": 1,
+          "terms": [
+            "diapositivas",
+            "contenido"
+          ]
+        },
+        {
+          "assistant_index": 3,
+          "terms": [
+            "tema",
+            "cuánto tiempo",
+            "sin inventar"
+          ]
+        }
+      ],
+      "quality": {
+        "review_status": "pending"
+      },
+      "provenance": {
+        "content_origin": "original_synthetic_authored",
+        "license": "TBD",
+        "license_review": "pending"
+      }
+    },
+    {
+      "example_id": "g021-clarify-003",
+      "task_family": "aclaración_de_ambigüedad",
+      "domain": "solicitud de edición",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Quiero mejorar este texto para enviarlo al grupo."
+        },
+        {
+          "role": "assistant",
+          "content": "Puedo hacerlo más claro y ordenado, conservando el significado."
+        },
+        {
+          "role": "user",
+          "content": "Que suene mejor, pero no demasiado formal."
+        },
+        {
+          "role": "assistant",
+          "content": "Claro. Envíame el texto y lo ajustaré con un tono natural y respetuoso, sin volverlo demasiado formal ni cambiar lo que quieres comunicar."
+        }
+      ],
+      "turn_checks": [
+        {
+          "assistant_index": 1,
+          "terms": [
+            "conservando el significado"
+          ]
+        },
+        {
+          "assistant_index": 3,
+          "terms": [
+            "tono natural",
+            "sin",
+            "cambiar"
+          ]
+        }
+      ],
+      "quality": {
+        "review_status": "pending"
+      },
+      "provenance": {
+        "content_origin": "original_synthetic_authored",
+        "license": "TBD",
+        "license_review": "pending"
+      }
+    },
+    {
+      "example_id": "g021-state-001",
+      "task_family": "estado_de_tarea",
+      "domain": "tarea por completar",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tengo tres pendientes: terminar la portada, revisar las fuentes y exportar el documento en PDF."
+        },
+        {
+          "role": "assistant",
+          "content": "El orden puede ser terminar la portada, revisar las fuentes y exportar el documento en PDF."
+        },
+        {
+          "role": "user",
+          "content": "Ya terminé la portada. ¿Qué queda?"
+        },
+        {
+          "role": "assistant",
+          "content": "Quedan dos tareas: revisar las fuentes y exportar el documento en PDF. La portada ya está terminada, así que no hace falta repetirla."
+        }
+      ],
+      "turn_checks": [
+        {
+          "assistant_index": 1,
+          "terms": [
+            "portada",
+            "fuentes",
+            "PDF"
+          ]
+        },
+        {
+          "assistant_index": 3,
+          "terms": [
+            "revisar las fuentes",
+            "exportar",
+            "PDF",
+            "portada"
+          ]
+        }
+      ],
+      "quality": {
+        "review_status": "pending"
+      },
+      "provenance": {
+        "content_origin": "original_synthetic_authored",
+        "license": "TBD",
+        "license_review": "pending"
+      }
+    },
+    {
+      "example_id": "g021-state-002",
+      "task_family": "estado_de_tarea",
+      "domain": "revisión de proyecto",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Para el prototipo debemos comprobar navegación, formulario y vista móvil."
+        },
+        {
+          "role": "assistant",
+          "content": "La lista de revisión incluye navegación, formulario y vista móvil."
+        },
+        {
+          "role": "user",
+          "content": "La navegación ya funciona. El formulario todavía falla."
+        },
+        {
+          "role": "assistant",
+          "content": "Entonces la navegación queda marcada como comprobada, pero el formulario sigue pendiente. También falta revisar la vista móvil; no debemos dar el prototipo por terminado hasta verificar esos dos puntos."
+        }
+      ],
+      "turn_checks": [
+        {
+          "assistant_index": 1,
+          "terms": [
+            "navegación",
+            "formulario",
+            "vista móvil"
+          ]
+        },
+        {
+          "assistant_index": 3,
+          "terms": [
+            "navegación",
+            "formulario",
+            "vista móvil",
+            "pendiente"
+          ]
+        }
+      ],
+      "quality": {
+        "review_status": "pending"
+      },
+      "provenance": {
+        "content_origin": "original_synthetic_authored",
+        "license": "TBD",
+        "license_review": "pending"
+      }
+    },
+    {
+      "example_id": "g021-state-003",
+      "task_family": "estado_de_tarea",
+      "domain": "preparación de entrega",
+      "messages": [
+        {
+          "role": "user",
+          "content": "La entrega requiere un archivo PDF y una imagen de portada. Todavía no he preparado ninguno."
+        },
+        {
+          "role": "assistant",
+          "content": "Necesitas preparar el PDF y la imagen de portada antes de completar la entrega."
+        },
+        {
+          "role": "user",
+          "content": "Ya tengo la imagen. ¿Qué falta ahora?"
+        },
+        {
+          "role": "assistant",
+          "content": "Falta preparar el archivo PDF. La imagen de portada ya está lista, así que el siguiente paso es revisar el documento y exportarlo en ese formato."
+        }
+      ],
+      "turn_checks": [
+        {
+          "assistant_index": 1,
+          "terms": [
+            "PDF",
+            "imagen de portada"
+          ]
+        },
+        {
+          "assistant_index": 3,
+          "terms": [
+            "PDF",
+            "imagen de portada",
+            "exportarlo"
+          ]
+        }
+      ],
+      "quality": {
+        "review_status": "pending"
+      },
+      "provenance": {
+        "content_origin": "original_synthetic_authored",
+        "license": "TBD",
+        "license_review": "pending"
+      }
+    }
+  ]
+}
