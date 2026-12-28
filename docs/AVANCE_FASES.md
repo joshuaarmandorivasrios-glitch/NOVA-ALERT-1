@@ -1104,3 +1104,17 @@ Documento: `docs/NOVA_PERSONAL_AGENT_JARVIS_ROADMAP.md`.
 - [~] Pendiente: ejecución local, suite G0 completa y confirmación de GitHub Actions.
 - [!] No seleccionar arquitectura ni alterar corpus/pesos hasta analizar el informe.
 
+
+
+## G0.12 — Auditoría causal por intervenciones
+
+- [x] Revisar en GitHub el HEAD, la rama, el plan maestro, el registro de avance y la implementación G0.11 antes de continuar.
+- [x] Crear una auditoría que conserva los splits y el presupuesto sintético de G0.11.
+- [x] Añadir intervenciones aisladas sobre copias del modelo: embeddings posicionales, salida de atención y salida de MLP.
+- [x] Comparar contexto causal completo frente a una ventana de los dos últimos tokens.
+- [x] Añadir un control algorítmico-oráculo que debe resolver el 100% de las composiciones.
+- [x] Añadir pruebas de contrato y conectar auditoría/pruebas al workflow de G0.
+- [~] Pendiente: ejecutar G0.12 en Termux y revisar sus resultados por semilla.
+- [~] Pendiente: confirmar el workflow de GitHub Actions para el nuevo commit.
+
+**Límite:** G0.12 sigue siendo un diagnóstico de reglas sintéticas. No mide comprensión del español ni modifica arquitectura, corpus, pesos de producción o modelo estable.
