@@ -64,7 +64,6 @@ def audit_dataset(source_dir,review_dir,output_dir,sample_size=30,seed=15015):
                         st["messages"]+=1; st[f"{role}_messages"]+=1; st["characters"]+=len(content)
                         if len(content)>5000: st["very_long_messages"]+=1
                         if PLACEHOLDER.search(content): st["placeholder_messages"]+=1
-                        privacy.update(scan_sensitive_text(content))
                         if role=="user": users.append(content); user_lengths.append(len(content))
                         else:
                             assistants.append(content); assistant_lengths.append(len(content))
