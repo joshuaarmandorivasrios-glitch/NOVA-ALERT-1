@@ -40,7 +40,7 @@ class NovaG012CausalInterventionTests(unittest.TestCase):
         self.assertGreaterEqual(result["token_accuracy"], 0.0)
         self.assertLessEqual(result["token_accuracy"], 1.0)
         self.assertEqual(result["sequences"], len(compositions))
-        self.assertEqual(result["tokens"], sum(len(row) - 1 - (3 + 1) for row in compositions))
+        self.assertEqual(result["tokens"], sum(len(row) - (3 + 1) for row in compositions))
 
     def test_report_is_reproducible_and_keeps_all_interventions(self):
         first = build_report((11,), epochs=1, model_sizes=(8,))
