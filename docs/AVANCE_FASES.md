@@ -1065,14 +1065,15 @@ Documento: `docs/NOVA_PERSONAL_AGENT_JARVIS_ROADMAP.md`.
 **Estado real:** implementación publicada; resultados aún no validados. El benchmark sigue siendo sintético y no demuestra comprensión del español.
 
 
-## NOVA G0.9 — diseño del diagnóstico (2026-12-28)
+## NOVA G0.9 — implementación del diagnóstico (2026-12-28)
 
-- [x] Revisar HEAD, rama, modelo, runner G0.8 y registro de avance en GitHub antes de continuar.
-- [x] Definir una comparación controlada entre embeddings posicionales aprendidos y una condición sin señal posicional aprendida.
-- [x] Separar evaluación de longitud dentro de distribución, extrapolación de longitud, desplazamiento posicional, regla conocida y regla reservada.
-- [x] Establecer controles de semillas, splits, objetivos, métricas, auditoría y límites de interpretación.
-- [ ] Implementar runner y pruebas G0.9 sin cambiar la configuración predeterminada ni pesos de producción.
-- [ ] Ejecutar pruebas, experimento y suite G0 en Termux.
-- [ ] Confirmar GitHub Actions y analizar resultados por longitud, posición, regla y semilla.
+- [x] Revisar HEAD, rama, modelo, runner G0.8 y workflow en GitHub antes de implementar.
+- [x] Añadir comparación emparejada de embeddings absolutos aprendidos y matriz posicional proyectada a cero después de cada actualización.
+- [x] Separar validación de longitud 5, extrapolación de longitud 9 y desplazamientos con prefijos de uno y dos tokens.
+- [x] Mantener siete folds de regla reservada, tres semillas predeterminadas, métricas por dimensión y fingerprints de splits.
+- [x] Añadir runner, pruebas unitarias y pasos/rutas al workflow G0.
+- [x] Mantener intactos la configuración predeterminada, los pesos de producción y los corpus lingüísticos.
+- [ ] Ejecutar pruebas G0.9, experimento y suite G0 en Termux.
+- [ ] Confirmar GitHub Actions y analizar resultados reales por longitud, posición, regla y semilla.
 
-**Estado real:** solo está publicada la especificación. No hay runner G0.9 ni resultados experimentales todavía. El benchmark será sintético y no medirá comprensión del español.
+**Estado real:** implementación publicada; no se ha ejecutado ni validado localmente o en CI todavía. Benchmark sintético; no mide comprensión del español. El control de desplazamiento usa prefijos fijos y tiene alcance experimental limitado.

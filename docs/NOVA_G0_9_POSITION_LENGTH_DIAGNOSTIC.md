@@ -1,56 +1,26 @@
-# NOVA G0.9 — diagnóstico de extrapolación posicional y de longitud
+# NOVA G0.9 — diagnóstico posicional y de extrapolación de longitud
 
-**Estado:** especificación; no implementada ni ejecutada.
+**Estado:** implementación publicada; pendiente de ejecución local y CI.
 
-## Motivación
+## Protocolo implementado
 
-G0.8 mostró ajuste alto en secuencias de entrenamiento, transferencia parcial a nuevos inicios de reglas conocidas y transferencia muy baja a reglas reservadas. Antes de cambiar el Transformer, G0.9 aislará una pregunta más concreta: ¿el modelo falla cuando debe procesar posiciones o longitudes que apenas vio, incluso cuando la regla matemática sigue siendo conocida?
+- Dos condiciones emparejadas: embeddings absolutos aprendidos y matriz posicional proyectada exactamente a cero después de cada actualización Adam.
+- Datos modulares sintéticos de vocabulario 8. Entrenamiento con secuencias de longitud 5; validación con inicios disjuntos para reglas conocidas; extrapolación con longitud 9.
+- Controles de desplazamiento: el mismo patrón se evalúa después de prefijos fijos de uno y dos tokens. Solo se puntúan objetivos que ya cuentan con dos tokens de la progresión como contexto.
+- Siete folds: cada incremento modular se reserva por completo una vez y se informa aparte.
+- Tres semillas predeterminadas, pérdida y exactitud por condición/fold/dimensión, fingerprints de splits y presupuesto emparejado.
+- Contexto experimental 12; no cambia la configuración predeterminada ni pesos de producción.
 
-Este benchmark no sustituye la evaluación de reglas reservadas de G0.8. Separa extrapolación posicional/longitudinal de inferencia de reglas.
+## Límites e interpretación
 
-## Hipótesis y condiciones
+El prefijo de desplazamiento es un control sintético, no una simulación completa de posiciones arbitrarias en lenguaje natural. Las reglas reservadas no se usan para seleccionar hiperparámetros. Una comparación entre condiciones no prueba por sí sola causalidad general ni comprensión del español.
 
-Comparar dos representaciones bajo el mismo protocolo:
+Solo se usan fixtures sintéticos. No se leen conversaciones, V1/V2/V3 ni el piloto pendiente.
 
-1. **Posición absoluta aprendida:** configuración experimental normal, con embeddings posicionales entrenables.
-2. **Sin señal posicional aprendida:** embeddings posicionales fijados exactamente en cero durante toda la ejecución. No basta con inicializarlos en cero si el optimizador puede modificarlos.
+## Ejecución
 
-Ambas condiciones usan la misma arquitectura pequeña, semillas, ejemplos, orden de lotes, objetivo contextual y presupuesto. Solo cambia la señal posicional. El modelo predeterminado y los pesos de producción no se modifican.
+`python -m unittest tests.test_nova_g0_9_position_length_diagnostic -v`
 
-## Evaluaciones separadas
+`python scripts/run_nova_g0_9_position_length_diagnostic.py`
 
-- **Longitud dentro de distribución:** secuencias de longitudes usadas en entrenamiento, con inicios reservados para evaluación.
-- **Longitud extrapolada:** secuencias más largas que las vistas durante el entrenamiento, pero dentro de max_context.
-- **Desplazamiento de posición:** evaluar el mismo patrón desde posiciones iniciales distintas, evitando confundir longitud con identidad de regla.
-- **Control de regla conocida:** mantener fijo un incremento conocido para medir si el fallo proviene de posición/longitud y no de una regla nueva.
-- **Control de regla reservada:** reportarlo por separado y nunca usarlo para elegir condición ni hiperparámetros.
-
-## Requisitos de rigor
-
-- Usar al menos tres semillas fijas y publicar resultados por semilla, media y desviación estándar.
-- Definir y auditar splits antes de entrenar; no compartir secuencias exactas entre entrenamiento y evaluación.
-- Alinear exactamente los objetivos contextuales supervisados en ambas condiciones.
-- Informar pérdida y exactitud por longitud, posición, regla y semilla.
-- Comprobar que los embeddings posicionales permanecen en cero en la condición sin posición.
-- Validar argumentos, reproducibilidad y límites de contexto.
-- No realizar búsqueda de hiperparámetros mirando held-out.
-- Mantener intactos arquitectura predeterminada, pesos de producción y corpus lingüísticos.
-- Usar únicamente fixtures sintéticos; no acceder a conversaciones ni al piloto V3 pendiente.
-
-## Criterios de interpretación
-
-- Si ambas condiciones fallan al aumentar longitud, investigar optimización, contexto y señal de entrenamiento antes de atribuirlo a embeddings.
-- Si la condición absoluta funciona en longitudes vistas pero cae en longitudes extrapoladas, hay evidencia de dependencia de posiciones aprendidas que no se extrapolan.
-- Si la condición sin posición mejora el desplazamiento pero empeora el orden/longitud, la posición aporta información útil y debe estudiarse una representación que generalice; no concluir que eliminar posiciones sea la solución.
-- Si ambas transfieren a longitudes conocidas pero fallan en reglas reservadas, la limitación principal sigue siendo inferencia de regla, no longitud.
-- Ningún resultado de este benchmark equivale a comprensión del español.
-
-## Entregables previstos
-
-- Runner reproducible y pruebas unitarias.
-- Informe por semilla y desgloses por longitud/posición.
-- Auditoría de splits y comprobación de embeddings cero.
-- Integración en el workflow G0 con tiempo acotado.
-- Actualización de este documento con resultados reales solo después de ejecución local y CI.
-
-**Siguiente paso:** implementar el protocolo sin tocar la configuración predeterminada; ejecutar pruebas, runner y suite G0 en Termux, y contrastar con GitHub Actions.
+**Siguiente paso:** ejecutar ambas órdenes y la suite G0 en Termux; después revisar GitHub Actions y actualizar este documento con resultados reales.
