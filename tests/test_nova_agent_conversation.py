@@ -113,11 +113,11 @@ class ConversationSessionTests(unittest.TestCase):
     def test_confirmation_rechecks_tool_risk_and_handler(self):
         response = self.session.submit("Revisa mi proyecto", ("demo",))
         spec = self.runtime.registry.get("inspect_project")
-        self.runtime.registry.register(ToolSpec(
+        self.runtime.registry._tools[spec.name] = ToolSpec(
             name=spec.name, description=spec.description, risk=ToolRisk.SENSITIVE,
             required_args=spec.required_args, allowed_args=spec.allowed_args,
             handler=spec.handler,
-        ))
+        )
         result = self.session.confirm(response["plan_id"], approved=True)
         self.assertEqual(result["status"], "blocked")
         self.assertEqual(result["reason"], "tool_not_read_only_or_unavailable")
