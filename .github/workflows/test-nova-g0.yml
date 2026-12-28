@@ -1,4 +1,5 @@
 name: Pruebas de Nova G0 (Python)
+# G0.2: integra el experimento conversacional sintético y la validación held-out.
 
 on:
   push:
