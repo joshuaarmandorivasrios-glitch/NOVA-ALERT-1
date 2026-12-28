@@ -1,0 +1,39 @@
+name: Pruebas de NOVA Personal Agent
+
+on:
+  push:
+    branches:
+      - feat/nova-professional-experience
+    paths:
+      - "nova_agent/**"
+      - "tests/test_nova_agent_*.py"
+      - ".github/workflows/test-nova-agent.yml"
+  pull_request:
+    branches:
+      - feat/nova-professional-experience
+    paths:
+      - "nova_agent/**"
+      - "tests/test_nova_agent_*.py"
+      - ".github/workflows/test-nova-agent.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nova-agent-python-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  agent-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Ejecutar pruebas de NOVA Personal J1 + J2
+        run: python -m unittest discover -s tests -p 'test_nova_agent_*.py' -v
