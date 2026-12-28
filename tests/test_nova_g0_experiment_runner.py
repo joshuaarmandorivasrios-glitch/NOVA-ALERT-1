@@ -38,6 +38,7 @@ class DialogueExperimentRunnerTests(unittest.TestCase):
             generation = report["generation"]
             self.assertIn(generation["dialogue_id"], report["validation_dialogue_ids"])
             self.assertFalse(generation["used_for_training"])
+            self.assertNotIn("Una estrella es una esfera de plasma", generation["prompt"])
             self.assertTrue((output / "report.json").is_file())
             self.assertTrue((output / "checkpoint.npz").is_file())
 

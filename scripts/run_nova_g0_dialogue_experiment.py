@@ -76,7 +76,7 @@ def run_experiment(*, dataset_path, output_dir, seed=17, epochs=3, batch_size=2,
     optimizer = Adam(learning_rate=float(learning_rate))
     tokenizer = ByteTokenizer()
     held_out = validation_dialogues[0]
-    prompt_text = _dialogue_prompt(held_out.messages)
+    prompt_text = _dialogue_prompt(held_out.messages[:-1])
     prompt_ids = tokenizer.encode(prompt_text)[-max_context:]
     if not prompt_ids:
         raise ValueError("el prompt de validación quedó vacío")
