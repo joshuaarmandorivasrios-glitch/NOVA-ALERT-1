@@ -180,3 +180,13 @@ El usuario validó J1 + J2 + J2.2 en Termux con **32/32 pruebas aprobadas**. En 
 J2.3 añade `nova_agent/execution_gate.py`, una política fail-closed que exige evidencia de un backend local de confianza y controles de aislamiento completos. Incluso cuando todas las condiciones se marcan como satisfechas, el resultado sigue bloqueado porque aún no existe un ejecutor implementado. No aceptar evidencia declarada por el modelo ni por texto del usuario.
 
 **Siguiente puerta:** validar las pruebas de J2.3 en Termux y luego investigar una integración remota efímera, opt-in y con controles explícitos. No ejecutar código de proyectos en Android ni usar GitHub Actions para datos privados sin un diseño de privacidad y autorización independiente.
+
+## Addendum — J2.4 planificación conservadora de solicitudes (2026-12-27)
+
+Se añadió nova_agent/request_planner.py con RequestPlanner y RequestOrchestrator. El primer componente reconoce un subconjunto explícito de frases en español para inspeccionar la estructura de un proyecto autorizado, leer un archivo o consultar Git. Puede crear planes compuestos de inspección + Git y lectura + Git. Si falta el ID del proyecto, hay varios proyectos posibles o el ID no está autorizado, pide aclaración y no inventa sustituciones.
+
+El orquestador conecta el plan tipado con AgentRuntime y simula por defecto. Solo puede utilizar inspect_project, read_file y git_status, vuelve a comprobar que la herramienta esté registrada como QUERY y tenga handler, y requiere opt-in explícito del integrador para ejecutar esos handlers. Intenciones de escritura o ejecución se rechazan. No genera comandos shell ni aplica parches.
+
+Se añadieron 22 pruebas en tests/test_nova_agent_request_planner.py y el documento docs/NOVA_J2_4_REQUEST_PLANNING.md. **Pendiente:** validación local en Termux y resultado de GitHub Actions. Este parser no es un LLM ni está conectado a G0; no debe presentarse como comprensión general del lenguaje.
+
+**Siguiente puerta:** validar J2.4 y después diseñar la interacción de aclaración, vista previa y confirmación. Mantener escritura y ejecución de código deshabilitadas.
