@@ -171,3 +171,12 @@ El adaptador J2 se sincronizó y probó en Termux: **27/27 pruebas J1 + J2 aprob
 Se añadió J2.2 como diagnóstico pasivo del entorno en `nova_agent/sandbox_probe.py`. Consulta la presencia de posibles herramientas de aislamiento y algunos indicadores del kernel, sin ejecutar binarios ni modificar el sistema. GitHub Actions validó el bloque combinado con **32/32 pruebas aprobadas** (run 52231260658). La ejecución local del diagnóstico en Termux sigue pendiente.
 
 **Puerta pendiente:** ejecutar el diagnóstico en el Android/Termux real, revisar los resultados y decidir si existe una opción técnicamente defendible. No se habilitará ejecución de código de proyectos por detectar simplemente un binario. Si no puede garantizarse aislamiento suficiente, esa función permanecerá deshabilitada en Android y se estudiará una alternativa remota, explícita y separada.
+
+
+## 11. J2.2 diagnóstico Android y J2.3 puerta de ejecución (2026-12-27)
+
+El usuario validó J1 + J2 + J2.2 en Termux con **32/32 pruebas aprobadas**. En Android 13 ARM64 se detectaron `proot` y `unshare`, namespaces visibles y ausencia visible de cgroup v2. Estos indicadores no demuestran aislamiento real; la ejecución local de proyectos permanece deshabilitada.
+
+J2.3 añade `nova_agent/execution_gate.py`, una política fail-closed que exige evidencia de un backend local de confianza y controles de aislamiento completos. Incluso cuando todas las condiciones se marcan como satisfechas, el resultado sigue bloqueado porque aún no existe un ejecutor implementado. No aceptar evidencia declarada por el modelo ni por texto del usuario.
+
+**Siguiente puerta:** validar las pruebas de J2.3 en Termux y luego investigar una integración remota efímera, opt-in y con controles explícitos. No ejecutar código de proyectos en Android ni usar GitHub Actions para datos privados sin un diseño de privacidad y autorización independiente.
