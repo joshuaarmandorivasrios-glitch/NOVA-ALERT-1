@@ -921,7 +921,19 @@ Documento: `docs/NOVA_PERSONAL_AGENT_JARVIS_ROADMAP.md`.
 - [x] Crear `nova_agent/execution_gate.py`, contrato que falla cerrado y exige evidencia de backend confiable, aislamiento de filesystem/procesos, red deshabilitada, límites de recursos, workspace temporal, fuente de solo lectura, timeout y salida limitada.
 - [x] Añadir siete pruebas de política; incluso evidencia completa no habilita ejecución porque el runner todavía no existe.
 - [x] Exportar el contrato desde `nova_agent` y documentar `docs/NOVA_J2_3_EXECUTION_GATE.md`.
-- [ ] Ejecutar en Termux la suite combinada J1 + J2 + J2.2 + J2.3.
+- [x] Usuario sincronizó hasta `8bd3a5b` y ejecutó en Termux la suite combinada J1 + J2 + J2.2 + J2.3: **39/39 pruebas aprobadas**.
 - [ ] Decidir backend solo después de verificar aislamiento real; no activar ejecución en Android por ahora.
 
 **Límite:** no existe `run_tests_sandboxed`, no se ejecutan comandos de proyectos y no se considera `proot` una sandbox fuerte. La política J2.3 es un contrato de decisión, no una frontera de seguridad ni un ejecutor.
+
+
+### Validación local J2.3 — 2026-12-27
+
+- [x] Fast-forward local de `a5df2f2` a `8bd3a5b` en `feat/nova-professional-experience`.
+- [x] Suite `python -m unittest discover -s tests -p 'test_nova_agent_*.py' -v` ejecutada por el usuario en Termux: **39 tests, OK**.
+- [x] GitHub Actions run `52231538970`: job `agent-tests` completado con `success`.
+- [x] Confirmado que `audits/` y los directorios `__pycache__/` permanecen como elementos locales sin seguimiento; no se eliminaron.
+
+**Estado real:** J1 + J2 + J2.2 + J2.3 quedan validados en Termux y CI. La puerta de ejecución continúa cerrada: no hay runner, no se ejecuta código de proyectos y la evidencia completa de sandbox no habilita ejecución por sí sola. El estado `execution_enabled=false` se conserva.
+
+**Siguiente paso:** diseñar la siguiente etapa del agente sin activar ejecución: mejorar la traducción de solicitudes a planes tipados y la verificación de resultados de herramientas de solo lectura. Mantener propuestas de cambios como diff no aplicado.
