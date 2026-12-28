@@ -216,6 +216,30 @@ class AgentRuntime:
         if len(encoded) > 16_000:
             raise AgentError("Los argumentos superan 16 KB.")
 
+    @staticmethod
+    def _validate_plan(plan: AgentPlan) -> None:
+        if not isinstance(plan.plan_id, str) or not plan.plan_id.strip() or len(plan.plan_id) > 80:
+            raise AgentError("ID de plan inválido.")
+        if not isinstance(plan.goal, str) or not plan.goal.strip() or len(plan.goal) > Planner.MAX_GOAL_LENGTH:
+            raise AgentError("Objetivo de plan inválido.")
+        if not isinstance(plan.created_at, str) or not plan.created_at:
+            raise AgentError("Fecha de creación inválida.")
+        if not isinstance(plan.steps, tuple) or not plan.steps or len(plan.steps) > Planner.MAX_STEPS:
+            raise AgentError("Cantidad de pasos inválida.")
+        seen: set[str] = set()
+        for step in plan.steps:
+            if not isinstance(step, PlanStep):
+                raise AgentError("Paso de plan inválido.")
+            if not isinstance(step.step_id, str) or not re.fullmatch(r"step-[0-9]{2}", step.step_id):
+                raise AgentError("ID de paso inválido.")
+            if step.step_id in seen:
+                raise AgentError("IDs de paso duplicados.")
+            seen.add(step.step_id)
+            if not isinstance(step.tool, str) or not isinstance(step.args, Mapping):
+                raise AgentError("Herramienta o argumentos inválidos.")
+            if not isinstance(step.purpose, str) or not step.purpose.strip() or len(step.purpose) > 500:
+                raise AgentError("Propósito de paso inválido.")
+
     def run(
         self,
         plan: AgentPlan,
@@ -224,7 +248,8 @@ class AgentRuntime:
         approved_step_ids: set[str] | None = None,
     ) -> dict[str, Any]:
         if not isinstance(plan, AgentPlan):
-            raise AgentError("Se requiere un AgentPlan validado.")
+            raise AgentError("Se requiere un AgentPlan.")
+        self._validate_plan(plan)
         if not isinstance(dry_run, bool):
             raise AgentError("dry_run debe ser booleano.")
         approvals = set(approved_step_ids or ())
