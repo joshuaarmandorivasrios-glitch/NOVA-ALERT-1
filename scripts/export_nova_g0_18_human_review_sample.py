@@ -165,6 +165,8 @@ def export_review_sample(*, review_dir: str | Path, quality_dir: str | Path,
 
     report, queue_path = _validate_quality_artifacts(quality)
     candidates = _load_queue(queue_path)
+    if report.get("train_review_queue", {}).get("records") != len(candidates):
+        raise ValueError("El conteo de candidatos no coincide con el informe G0.17")
     wanted = set(candidates)
     found = {}
     train_path = review / "train.pending.jsonl"
