@@ -1184,3 +1184,17 @@ Se implementó un primer experimento posterior a G0.12 enfocado en una intervenc
 - La validación automática no sustituye revisión humana de calidad, semántica, factualidad ni licencia.
 
 **Estado:** implementación publicada; pendiente de pruebas locales y CI.
+
+
+## NOVA G0.21 — banco original de diálogos multi-turno (2026-12-28)
+
+- [x] Revisar en GitHub el estado de G0.20, el cargador de diálogos aprobados, el entrenador enmascarado y el workflow antes del bloque.
+- [x] Crear 12 diálogos originales de cuatro mensajes (user/assistant/user/assistant), tres por familia: seguimiento de contexto, corrección/actualización, aclaración de ambigüedad y estado de tarea.
+- [x] Añadir 24 comprobaciones de anclajes por respuesta del asistente para detectar pérdida literal de datos relevantes entre turnos.
+- [x] Añadir validador fail-closed de roles, longitud, IDs, privacidad, duplicados finales, procedencia y estado pendiente.
+- [x] Añadir 9 pruebas unitarias y pasos/rutas al workflow G0.
+- [ ] Validar el commit y el banco en GitHub Actions.
+- [ ] Ejecutar pruebas G0.21 y suite completa en Termux.
+- [ ] Revisar manualmente los 12 diálogos y decidir licencia/condiciones de uso antes de cualquier aprobación.
+
+**Estado:** borradores locales del repositorio; revisión editorial pendiente, licencia TBD/pending, cero registros aprobados y entrenamiento bloqueado. Las comprobaciones de términos no prueban comprensión semántica. El paquete no está conectado al cargador ni al entrenador y no modifica pesos.
