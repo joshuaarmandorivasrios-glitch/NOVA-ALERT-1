@@ -1172,3 +1172,15 @@ Se implementó un primer experimento posterior a G0.12 enfocado en una intervenc
 - [ ] Revisar manualmente la muestra y documentar decisión de calidad/licencia antes de cualquier aprobación.
   
 **Límites:** duplicados exactos normalizados no detectan paráfrasis; heurísticas de privacidad no garantizan ausencia de datos sensibles; las señales de repetición/longitud no son decisiones automáticas. No entrenar con registros pendientes.
+
+
+## NOVA G0.20 — paquete original y validadores por tarea (2026-12-28)
+
+- Se incorporan 18 ejemplos originales propuestos, tres por familia: matemáticas, explicación, diálogo, resumen, reescritura y programación.
+- Se añaden validadores específicos: aritmética comprobable, conceptos requeridos, anclaje contextual, fidelidad a texto fuente y tokens de código esenciales.
+- Se comprueban IDs únicos, respuestas idénticas entre prompts distintos, roles y señales conocidas de privacidad.
+- Todos los registros permanecen pendientes; la licencia está marcada TBD, sin asignación automática.
+- No se modifica el corpus externo, el cargador de aprobados, los pesos ni el entrenador. Entrenamiento bloqueado.
+- La validación automática no sustituye revisión humana de calidad, semántica, factualidad ni licencia.
+
+**Estado:** implementación publicada; pendiente de pruebas locales y CI.
