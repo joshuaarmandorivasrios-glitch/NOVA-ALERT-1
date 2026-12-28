@@ -991,3 +991,13 @@ La exactitud media held-out por regla fue aproximadamente 8.57% (baseline), 8.45
 Se implementa un diagnóstico con una condición fija, sin barrido ni selección por held-out. Para cada regla reservada y semilla, el runner registra el ajuste sobre las mismas secuencias de entrenamiento (control de memorización), la transferencia a nuevos inicios de reglas conocidas (pérdida y exactitud por época) y la transferencia final a una regla completa no vista. Incluye media/desviación entre semillas, oráculo aritmético y auditoría de solapamiento de transiciones.
 
 El experimento conserva el modelo pequeño y el objetivo contextual de G0.6. No cambia la arquitectura predeterminada, pesos de producción ni datos lingüísticos. La implementación está publicada; la ejecución local completa y CI siguen pendientes. Los resultados no se deben interpretar como comprensión del español.
+
+
+## Addendum — G0.11 auditoría integral (2026-12-28)
+
+Se prepara un único diagnóstico amplio para reducir el ciclo de experimentos fragmentados. G0.11 inventaría la arquitectura y el costo real del tokenizer byte-level, mide memorización frente a inicios reservados, transferencia composicional de dos reglas conocidas, cobertura de triples locales, diferencia entre teacher-forced y free-run, sensibilidad posicional y una comparación acotada de capacidad (d_model 8 y 16).
+
+El entrenamiento usa únicamente reglas modulares sintéticas. Los fixtures españoles escritos en el script se usan exclusivamente para medir bytes UTF-8 y round-trip; no miden comprensión lingüística. El modelo predeterminado, los pesos publicados, los corpus y las conversaciones permanecen intactos. Las composiciones reservadas nunca se usan para optimización ni selección.
+
+**Criterio de decisión:** analizar conjuntamente las brechas train/validation/composition/free-run, cobertura local, sensibilidad posicional, memoria y diferencias entre tamaños. G0.11 produce un mapa de síntomas e hipótesis; no atribuye una causa raíz única sin evidencia ni promueve automáticamente una arquitectura.
+

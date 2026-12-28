@@ -1091,3 +1091,16 @@ Documento: `docs/NOVA_PERSONAL_AGENT_JARVIS_ROADMAP.md`.
 - [ ] Confirmar GitHub Actions del nuevo commit y analizar resultados antes de diseñar G0.11.
 
 **Límite:** experimento sintético modular. La repetición de ejemplos iguala el número de actualizaciones, pero no convierte las condiciones en cantidades iguales de información única. No mide comprensión del español ni modifica el modelo de producción.
+
+
+### G0.11 — auditoría integral del cerebro (2026-12-28)
+
+- [x] Reunir en una ejecución arquitectura, tokenizer, memorización, transferencia, composición, generación autoregresiva, sensibilidad posicional y capacidad.
+- [x] Separar entrenamiento elemental de composiciones reservadas de dos reglas conocidas.
+- [x] Añadir cobertura de triples locales para diferenciar falta de ejemplos locales de dificultad de composición.
+- [x] Comparar d_model 8 y 16 con tres semillas y presupuesto fijo.
+- [x] Registrar pérdidas, exactitud, free-run, secuencias exactas, fingerprints, solapamientos y tiempos.
+- [x] Añadir pruebas automatizadas y documentación.
+- [~] Pendiente: ejecución local, suite G0 completa y confirmación de GitHub Actions.
+- [!] No seleccionar arquitectura ni alterar corpus/pesos hasta analizar el informe.
+
