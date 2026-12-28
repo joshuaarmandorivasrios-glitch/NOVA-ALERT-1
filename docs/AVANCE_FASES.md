@@ -888,9 +888,9 @@ Documento: `docs/NOVA_PERSONAL_AGENT_JARVIS_ROADMAP.md`.
 - [x] Rechazar rutas absolutas, traversal, enlaces simbólicos, rutas sensibles comunes, binarios y archivos grandes.
 - [x] Conectar las cuatro herramientas al registro allowlist de J1 sin modificar ni escribir archivos.
 - [x] Añadir pruebas para límites de ruta, symlinks, privacidad, tamaño, UTF-8, diff no aplicado, Git status y runtime.
-- [ ] Ejecutar pruebas J2 y J1+J2 en Termux.
+- [ ] Ejecutar pruebas J2 y J1+J2 en Termux.\n- [x] GitHub Actions: suite combinada J1 + J2 **27/27 aprobadas** (run 52230939215; commit de código 9941d3b).
 - [ ] Revisar suite completa y CI antes de habilitar cualquier ejecución de pruebas de proyectos.
 
-**Estado real:** código y pruebas publicados; validación local pendiente. No existe escritura de archivos ni ejecución arbitraria de comandos. `propose_patch` solo devuelve un diff; no lo aplica. `git_status` usa una invocación fija de solo lectura.
+**Estado real:** código y pruebas publicados; GitHub Actions confirmó 27/27 pruebas J1+J2 aprobadas. Validación local en Termux pendiente. No existe escritura de archivos ni ejecución arbitraria de comandos. `propose_patch` solo devuelve un diff; no lo aplica. `git_status` usa una invocación fija de solo lectura.
 
 **Siguiente paso:** sincronizar, ejecutar pruebas y corregir los resultados antes de diseñar un ejecutor aislado.
