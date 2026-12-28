@@ -20,6 +20,7 @@ def sample(example_id, split, *, messages=None, license_id=LICENSE, origin="orig
             "split": split, "license": license_id,
             "source_attribution": "SFT-General-Spanish-50K authors; CC BY 4.0",
             "content_origin": origin,
+            "task_family": "explicacion", "domain": "aprendizaje autonomo",
         },
     }
 
@@ -56,6 +57,8 @@ class SpanishDatasetImportTests(unittest.TestCase):
             self.assertTrue(row["quality"]["synthetic"])
             self.assertEqual(row["provenance"]["license_review"], "pending")
             self.assertEqual(row["provenance"]["dataset_id"], DATASET_ID)
+            self.assertEqual(row["metadata"]["task_family"], "explicacion")
+            self.assertEqual(row["metadata"]["domain"], "aprendizaje autonomo")
             self.assertNotIn("system", json.dumps(row["messages"]))
 
     def test_rejects_license_and_origin_mismatch(self):
