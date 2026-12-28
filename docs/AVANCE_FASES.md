@@ -1156,3 +1156,19 @@ Se implementó un primer experimento posterior a G0.12 enfocado en una intervenc
 - Se agregan pruebas unitarias y ejecución en GitHub Actions.
 
 **Estado al publicar:** implementación preparada; pendientes pruebas locales en Termux, CI y revisión editorial/licencia del conjunto. No se autoriza todavía entrenar con estos registros.
+
+
+## NOVA G0.15 — auditoría local del corpus español (2026-12-28)
+
+- [x] Revisar rama, importador G0.14, contrato de los archivos pendientes, escáner de privacidad y workflow antes de implementar.
+- [x] Añadir auditoría streaming que compara los JSONL originales con los archivos pendientes, sin modificar el corpus.
+- [x] Medir conteos por split, familias/tópicos declarados, dominios, longitudes, mensajes muy largos/cortos, placeholders, duplicados exactos y repetición de respuestas.
+- [x] Reexaminar señales de privacidad en todos los mensajes originales, incluidos los mensajes system eliminados por el importador.
+- [x] Exportar una muestra determinista de train para revisión humana; validation y test no se exportan ni se mezclan.
+- [x] Añadir informe agregado, hashes de artefactos y pruebas automatizadas.
+- [x] Mantener revisión editorial/licencia pendientes y entrenamiento deshabilitado.
+- [ ] Ejecutar las pruebas G0.15 y la suite completa en Termux.
+- [ ] Ejecutar auditoría sobre los 50,413 registros y revisar informe/muestra.
+- [ ] Revisar manualmente la muestra y documentar decisión de calidad/licencia antes de cualquier aprobación.
+  
+**Límites:** duplicados exactos normalizados no detectan paráfrasis; heurísticas de privacidad no garantizan ausencia de datos sensibles; las señales de repetición/longitud no son decisiones automáticas. No entrenar con registros pendientes.
