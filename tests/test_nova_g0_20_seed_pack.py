@@ -45,7 +45,7 @@ class G020OriginalSeedPackTests(unittest.TestCase):
     def test_rejects_wrong_arithmetic_answer(self):
         self.pack["records"][0]["messages"][1]["content"] = "El resultado es 46."
         self.write()
-        with self.assertRaisesRegex(ValueError, "expected numeric"):
+        with self.assertRaisesRegex(ValueError, "expected_numeric"):
             validate_pack(self.path)
 
     def test_rejects_summary_that_drops_a_source_fact(self):
@@ -57,7 +57,7 @@ class G020OriginalSeedPackTests(unittest.TestCase):
 
     def test_rejects_rewrite_that_invents_a_forbidden_detail(self):
         row = next(item for item in self.pack["records"] if item["task_family"] == "reescritura")
-        row["messages"][1]["content"] += " También queda aprobado el documento."
+        row["messages"][1]["content"] += " El documento aprobado se entregará."
         self.write()
         with self.assertRaisesRegex(ValueError, "prohibido"):
             validate_pack(self.path)
