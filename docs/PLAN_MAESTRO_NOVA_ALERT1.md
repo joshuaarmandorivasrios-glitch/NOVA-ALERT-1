@@ -940,3 +940,26 @@ J2.3 cierra la puerta de política fail-closed, no la ejecución. `ExecutionGate
 Las carpetas locales `audits/` y `__pycache__/` observadas por el usuario permanecen sin seguimiento y no se modificaron.
 
 **Siguiente paso recomendado:** diseñar la etapa de interpretación y planificación de solicitudes naturales hacia planes tipados, junto con la verificación de herramientas de solo lectura. Mantener `propose_patch` como vista previa y no introducir ejecución hasta contar con un backend de aislamiento real y verificado.
+
+## Addendum — cambio de prioridad: cerebro generativo primero (2026-12-27)
+
+El usuario validó J2.5 localmente en Termux en 122edab con **79/79 pruebas aprobadas**. Se tomó una decisión explícita de producto: pausar nuevas ampliaciones de J2.6, parser e interfaz del agente. J1–J2.5 se conservan como infraestructura de soporte: runtime, adaptador de lectura, políticas de permisos, planificación acotada y sesión efímera con vista previa/confirmación. Estas capas **no son el cerebro generativo**, no se conectan todavía a G0 y no deben confundirse con comprensión lingüística general.
+
+La prioridad vuelve a la línea principal NOVA/Alert 1: un decoder-only Transformer propio desde inicialización aleatoria, con tokenizer y pesos propios, entrenado para predecir y generar texto. El orden inmediato es: (1) fortalecer preparación de diálogos y máscaras de objetivos, (2) verificar entrenamiento y checkpoints, (3) realizar experimentos controlados y reproducibles, (4) medir pérdida de entrenamiento/validación y generación inspeccionada, (5) ampliar el corpus solo después de revisión humana y de licencia. Los benchmarks reservados permanecen fuera del entrenamiento.
+
+### G0.1 — puente de diálogos aprobados a entrenamiento supervisado
+
+Se añadió nova_g0/dialogue_data.py con:
+- load_approved_dialogues(): lector JSONL estricto que exige schema_version=nova-own-data-v1, IDs únicos, mensajes alternos user/assistant, revisión editorial approved y revisión de licencia approved. Cualquier registro pendiente, rechazado o malformado detiene la carga.
+- build_dialogue_training_examples(): serializa turnos con prefijos Usuario: y NOVA:, crea ventanas limitadas por max_context y divide respuestas largas en fragmentos sin superar el contexto.
+- Las máscaras supervisan únicamente bytes de contenido escritos por assistant; los mensajes del usuario y el historial anterior sirven como contexto y no reciben pérdida directa.
+- to_training_arrays() adapta las secuencias y máscaras a train_batch_step() / train_epochs() existentes.
+
+**Límite fundamental:** el puente no entrena ni modifica pesos, no aprueba contenido y no convierte datos sintéticos en conversaciones humanas. El piloto V3 sigue con review_status=needs_revision y license_review=pending; por tanto, el cargador debe rechazarlo. No se autoriza entrenamiento con ese piloto todavía.
+
+**Validación:** código y pruebas publicados; pendientes CI y ejecución local. No marcar G0.1 como validado hasta revisar ambas.
+
+### Regla de enfoque actual
+
+No añadir más respuestas fijas ni expandir reglas de intención como sustituto del modelo. Las respuestas de prueba pueden existir como fixtures, pero la capacidad lingüística debe provenir de pesos aprendidos y evaluaciones reservadas. El agente JARVIS queda como una capa separada que se conectará cuando el cerebro tenga capacidad suficiente.
+
