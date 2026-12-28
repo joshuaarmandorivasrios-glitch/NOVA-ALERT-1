@@ -201,3 +201,10 @@ La sesión no persiste mensajes ni historial, limita las aclaraciones a tres int
 Se añadieron pruebas en tests/test_nova_agent_conversation.py y documentación en docs/NOVA_J2_5_CONVERSATION_SESSION.md. GitHub Actions run 52233012903 confirmó **79/79 pruebas combinadas aprobadas**. **Pendiente:** validación local en Termux.
 
 **Siguiente puerta:** validar J2.5; luego diseñar el adaptador de interfaz que muestre vista previa, proyecto/herramientas, confirmar y cancelar como acciones separadas. Mantener cerrada la ejecución arbitraria.
+
+## Prioridad revisada — cerebro propio antes de ampliar JARVIS (2026-12-27)
+
+J1–J2.5 se conservan como infraestructura ya construida, pero se pausa el desarrollo de nuevas capas de interfaz/parser (J2.6 queda pospuesto). No son el cerebro ni están conectadas al Transformer G0. La prioridad inmediata es entrenar y evaluar el modelo generativo propio de NOVA/Alert 1 desde inicialización aleatoria. No sustituirlo por un wrapper de modelos externos ni por una colección de respuestas prefabricadas.
+
+El siguiente bloque G0.1 prepara diálogos aprobados y máscaras de entrenamiento que supervisan únicamente el contenido del asistente. La preparación no aprueba datos ni entrena pesos. Ningún lote con revisión editorial o licencia pendiente se puede usar; el piloto V3 permanece bloqueado hasta revisión humana y legal. Después de validar G0.1, se trabajará en experimentos reproducibles de entrenamiento, checkpoints, evaluación de validación y generación inspeccionada. La integración JARVIS se retomará como una capa posterior.
+
