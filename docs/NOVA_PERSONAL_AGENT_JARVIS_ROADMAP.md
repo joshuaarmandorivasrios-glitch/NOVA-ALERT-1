@@ -168,6 +168,6 @@ Se publicó una primera implementación en `nova_agent/`, separada del modelo ex
 
 El adaptador J2 se sincronizó y probó en Termux: **27/27 pruebas J1 + J2 aprobadas**. Sus capacidades siguen limitadas a inspección, lectura, estado Git de solo lectura y vista previa de diffs.
 
-Se añadió J2.2 como diagnóstico pasivo del entorno en `nova_agent/sandbox_probe.py`. Consulta la presencia de posibles herramientas de aislamiento y algunos indicadores del kernel, sin ejecutar binarios ni modificar el sistema.
+Se añadió J2.2 como diagnóstico pasivo del entorno en `nova_agent/sandbox_probe.py`. Consulta la presencia de posibles herramientas de aislamiento y algunos indicadores del kernel, sin ejecutar binarios ni modificar el sistema. GitHub Actions validó el bloque combinado con **32/32 pruebas aprobadas** (run 52231260658). La ejecución local del diagnóstico en Termux sigue pendiente.
 
 **Puerta pendiente:** ejecutar el diagnóstico en el Android/Termux real, revisar los resultados y decidir si existe una opción técnicamente defendible. No se habilitará ejecución de código de proyectos por detectar simplemente un binario. Si no puede garantizarse aislamiento suficiente, esa función permanecerá deshabilitada en Android y se estudiará una alternativa remota, explícita y separada.
