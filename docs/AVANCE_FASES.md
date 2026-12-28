@@ -955,3 +955,21 @@ Documento: `docs/NOVA_PERSONAL_AGENT_JARVIS_ROADMAP.md`.
 **Límite:** J2.4 es un parser basado en reglas, no comprensión generativa ni integración con G0. Solo cubre intents expresamente implementados. No habilita escritura, terminal, ejecución de pruebas ni control de dispositivos.
 
 **Siguiente paso:** validar J2.4 en Termux/CI; después diseñar una interfaz de conversación que gestione aclaraciones, vista previa y confirmación sin elevar permisos.
+
+
+## NOVA Personal — J2.5 sesión conversacional segura (2026-12-27)
+
+- [x] Revisar HEAD, planificador, runtime, adaptador, pruebas y workflow en GitHub antes del bloque.
+- [x] Añadir ConversationSession como capa efímera sobre J2.4.
+- [x] Separar submit/vista previa, reply/aclaración, confirmación explícita y cancelación.
+- [x] Asegurar que submit y reply nunca invocan handlers; un «sí» en texto no confirma.
+- [x] Ligar la confirmación al ID exacto del plan pendiente y revalidar allowlist, argumentos, riesgo QUERY y handler.
+- [x] Limitar a un turno pendiente, tres intentos de aclaración y proyectos previamente autorizados.
+- [x] Descartar el plan al cancelar o completar; no persistir historial ni mensajes.
+- [x] Añadir tests/test_nova_agent_conversation.py y docs/NOVA_J2_5_CONVERSATION_SESSION.md.
+- [x] Exportar ConversationSession desde nova_agent.
+- [ ] Ejecutar la suite completa local en Termux y revisar CI.
+
+**Límite:** J2.5 solo gestiona conversación y confirmación de consultas de solo lectura. No es interfaz gráfica, no está conectado a G0, no añade memoria persistente, escritura, terminal, ejecución de código, Android ni voz. La ejecución de código de proyectos sigue deshabilitada.
+
+**Siguiente paso:** sincronizar y validar J2.5 en Termux; después diseñar el adaptador de interfaz con controles separados para confirmar y cancelar.
