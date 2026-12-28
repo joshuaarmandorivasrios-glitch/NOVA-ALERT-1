@@ -1,0 +1,485 @@
+{
+  "schema": "nova-g0-20-original-seed-pack-v1",
+  "pack_id": "nova-es-original-seeds-g020-v1",
+  "language": "es",
+  "purpose": "Ejemplos originales de desarrollo para revisión humana; no son datos aprobados ni material de entrenamiento.",
+  "training_enabled": false,
+  "license_status": "pending_owner_and_license_review",
+  "records": [
+    {
+      "example_id": "g020-math-001",
+      "task_family": "matematicas",
+      "domain": "aritmetica cotidiana",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Una caja contiene 17 cuadernos y otra contiene 28. ¿Cuántos cuadernos hay en total?"
+        },
+        {
+          "role": "assistant",
+          "content": "Hay 45 cuadernos en total: 17 + 28 = 45."
+        }
+      ],
+      "validation": {
+        "kind": "arithmetic",
+        "a": 17,
+        "operator": "+",
+        "b": 28,
+        "expected": 45
+      }
+    },
+    {
+      "example_id": "g020-math-002",
+      "task_family": "matematicas",
+      "domain": "division exacta",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Se reparten 144 etiquetas por igual entre 12 carpetas. ¿Cuántas etiquetas recibe cada carpeta?"
+        },
+        {
+          "role": "assistant",
+          "content": "Cada carpeta recibe 12 etiquetas, porque 144 ÷ 12 = 12."
+        }
+      ],
+      "validation": {
+        "kind": "arithmetic",
+        "a": 144,
+        "operator": "/",
+        "b": 12,
+        "expected": 12
+      }
+    },
+    {
+      "example_id": "g020-math-003",
+      "task_family": "matematicas",
+      "domain": "operaciones combinadas",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Calcula el costo de 9 paquetes de 8 lempiras cada uno y luego resta un descuento de 14 lempiras."
+        },
+        {
+          "role": "assistant",
+          "content": "El costo final es de 58 lempiras: primero 9 × 8 = 72 y después 72 − 14 = 58."
+        }
+      ],
+      "validation": {
+        "kind": "arithmetic",
+        "a": 9,
+        "operator": "*",
+        "b": 8,
+        "then_operator": "-",
+        "then_value": 14,
+        "expected": 58
+      }
+    },
+    {
+      "example_id": "g020-exp-001",
+      "task_family": "explicacion",
+      "domain": "conceptos de aprendizaje",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Explica con palabras sencillas qué es una hipótesis y para qué sirve en una investigación."
+        },
+        {
+          "role": "assistant",
+          "content": "Una hipótesis es una explicación provisional que se puede poner a prueba. Sirve para orientar una investigación y comprobar si la evidencia la apoya o no."
+        }
+      ],
+      "validation": {
+        "kind": "required_terms",
+        "terms": [
+          "explicación provisional",
+          "poner a prueba",
+          "evidencia"
+        ]
+      }
+    },
+    {
+      "example_id": "g020-exp-002",
+      "task_family": "explicacion",
+      "domain": "archivos digitales",
+      "messages": [
+        {
+          "role": "user",
+          "content": "¿Qué diferencia hay entre guardar un archivo y hacer una copia de seguridad?"
+        },
+        {
+          "role": "assistant",
+          "content": "Guardar un archivo conserva los cambios en su ubicación de trabajo. Una copia de seguridad crea otra copia para poder recuperar la información si el archivo original se pierde o se daña."
+        }
+      ],
+      "validation": {
+        "kind": "required_terms",
+        "terms": [
+          "conserva los cambios",
+          "otra copia",
+          "recuperar la información"
+        ]
+      }
+    },
+    {
+      "example_id": "g020-exp-003",
+      "task_family": "explicacion",
+      "domain": "programación básica",
+      "messages": [
+        {
+          "role": "user",
+          "content": "¿Qué es una variable en programación? Incluye un ejemplo breve."
+        },
+        {
+          "role": "assistant",
+          "content": "Una variable es un nombre asociado a un valor que un programa puede consultar o cambiar. Por ejemplo, `puntos = 10` guarda el valor 10 bajo el nombre `puntos`."
+        }
+      ],
+      "validation": {
+        "kind": "required_terms",
+        "terms": [
+          "nombre asociado a un valor",
+          "consultar o cambiar",
+          "puntos = 10"
+        ]
+      }
+    },
+    {
+      "example_id": "g020-dialog-001",
+      "task_family": "dialogo",
+      "domain": "coordinación de equipo",
+      "messages": [
+        {
+          "role": "user",
+          "content": "En nuestro equipo hay dos versiones del informe. Ana editó la versión de la carpeta compartida y Luis corrigió una copia descargada. La entrega es mañana. ¿Qué hacemos?"
+        },
+        {
+          "role": "assistant",
+          "content": "Primero comparen la versión compartida que editó Ana con la copia que corrigió Luis. Identifiquen qué cambios útiles aparecen solo en cada una, acuerden cuál será el archivo principal y trasladen allí las correcciones verificadas. Antes de entregar mañana, abran ese archivo principal y comprueben que contiene todos los cambios acordados."
+        }
+      ],
+      "validation": {
+        "kind": "context_terms",
+        "terms": [
+          "Ana",
+          "Luis",
+          "carpeta compartida",
+          "mañana",
+          "archivo principal"
+        ]
+      }
+    },
+    {
+      "example_id": "g020-dialog-002",
+      "task_family": "dialogo",
+      "domain": "resolución de desacuerdos",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Mi compañero dice que el proyecto debe empezar por el diseño; yo creo que primero debemos probar si la idea funciona. No queremos discutir. ¿Cómo lo hablamos?"
+        },
+        {
+          "role": "assistant",
+          "content": "Pueden explicar qué riesgo intenta reducir cada propuesta: tu compañero quiere aclarar el diseño y tú quieres comprobar la viabilidad. Propongan una prueba pequeña de la idea y definan qué resultado necesitarían antes de invertir tiempo en el diseño completo. Así comparan evidencia sin convertir el desacuerdo en algo personal."
+        }
+      ],
+      "validation": {
+        "kind": "context_terms",
+        "terms": [
+          "diseño",
+          "probar",
+          "viabilidad",
+          "prueba pequeña",
+          "evidencia"
+        ]
+      }
+    },
+    {
+      "example_id": "g020-dialog-003",
+      "task_family": "dialogo",
+      "domain": "organización de estudio",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tengo examen de ciencias el viernes. Ya entiendo los temas 1 y 2, pero el tema 3 todavía me cuesta y solo puedo estudiar media hora hoy."
+        },
+        {
+          "role": "assistant",
+          "content": "Dedica hoy los 30 minutos al tema 3, que es el que todavía te cuesta. Usa 20 minutos para repasar una explicación y resolver un ejercicio, y reserva 10 minutos para comprobar qué parte sigue confusa. Como ya entiendes los temas 1 y 2, puedes hacer un repaso breve de ambos otro día antes del examen del viernes."
+        }
+      ],
+      "validation": {
+        "kind": "context_terms",
+        "terms": [
+          "30 minutos",
+          "tema 3",
+          "20 minutos",
+          "10 minutos",
+          "viernes"
+        ]
+      }
+    },
+    {
+      "example_id": "g020-sum-001",
+      "task_family": "resumen",
+      "domain": "comunicación de proyectos",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Resume este aviso en dos oraciones: «La reunión del comité se trasladó al miércoles a las 3:00 p. m. en el aula 4. Cada integrante debe llevar el presupuesto actualizado. La agenda no cambia»."
+        },
+        {
+          "role": "assistant",
+          "content": "La reunión del comité será el miércoles a las 3:00 p. m. en el aula 4, y cada integrante debe llevar el presupuesto actualizado. La agenda se mantiene sin cambios."
+        }
+      ],
+      "source_text": "La reunión del comité se trasladó al miércoles a las 3:00 p. m. en el aula 4. Cada integrante debe llevar el presupuesto actualizado. La agenda no cambia.",
+      "validation": {
+        "kind": "source_fidelity",
+        "must_preserve": [
+          "miércoles",
+          "3:00 p. m.",
+          "aula 4",
+          "presupuesto actualizado",
+          "agenda"
+        ],
+        "must_not_add": [
+          "viernes",
+          "decisión aprobada",
+          "nueva agenda"
+        ]
+      }
+    },
+    {
+      "example_id": "g020-sum-002",
+      "task_family": "resumen",
+      "domain": "instrucciones académicas",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Resume las instrucciones sin agregar información: «Entregar un mapa conceptual individual. Debe incluir cinco conceptos y dos conexiones entre ellos. El archivo se recibe en formato PDF hasta el lunes»."
+        },
+        {
+          "role": "assistant",
+          "content": "La tarea es individual: entregar un mapa conceptual con cinco conceptos y dos conexiones, en formato PDF, hasta el lunes."
+        }
+      ],
+      "source_text": "Entregar un mapa conceptual individual. Debe incluir cinco conceptos y dos conexiones entre ellos. El archivo se recibe en formato PDF hasta el lunes.",
+      "validation": {
+        "kind": "source_fidelity",
+        "must_preserve": [
+          "individual",
+          "cinco conceptos",
+          "dos conexiones",
+          "formato PDF",
+          "lunes"
+        ],
+        "must_not_add": [
+          "en equipo",
+          "martes",
+          "presentación oral"
+        ]
+      }
+    },
+    {
+      "example_id": "g020-sum-003",
+      "task_family": "resumen",
+      "domain": "mantenimiento doméstico",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Resume este registro: «El grifo de la cocina gotea cuando está cerrado. La llave principal funciona. Se avisó al encargado del edificio, quien revisará la conexión el jueves»."
+        },
+        {
+          "role": "assistant",
+          "content": "El grifo de la cocina gotea aunque está cerrado y la llave principal funciona. El encargado del edificio revisará la conexión el jueves."
+        }
+      ],
+      "source_text": "El grifo de la cocina gotea cuando está cerrado. La llave principal funciona. Se avisó al encargado del edificio, quien revisará la conexión el jueves.",
+      "validation": {
+        "kind": "source_fidelity",
+        "must_preserve": [
+          "grifo de la cocina",
+          "gotea",
+          "llave principal funciona",
+          "encargado del edificio",
+          "jueves"
+        ],
+        "must_not_add": [
+          "reemplazó el grifo",
+          "reparación terminada",
+          "costo"
+        ]
+      }
+    },
+    {
+      "example_id": "g020-rew-001",
+      "task_family": "reescritura",
+      "domain": "mensajes profesionales",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Reescribe este mensaje con tono cordial, sin cambiar el compromiso: «No pude revisar el documento hoy. Te envío mis comentarios mañana por la tarde»."
+        },
+        {
+          "role": "assistant",
+          "content": "Hola. Hoy no me fue posible revisar el documento, pero te compartiré mis comentarios mañana por la tarde. Gracias por tu comprensión."
+        }
+      ],
+      "source_text": "No pude revisar el documento hoy. Te envío mis comentarios mañana por la tarde.",
+      "validation": {
+        "kind": "source_fidelity",
+        "must_preserve": [
+          "documento",
+          "hoy",
+          "comentarios",
+          "mañana por la tarde"
+        ],
+        "must_not_add": [
+          "antes del mediodía",
+          "documento aprobado",
+          "reunión"
+        ]
+      }
+    },
+    {
+      "example_id": "g020-rew-002",
+      "task_family": "reescritura",
+      "domain": "solicitudes claras",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Haz más clara esta solicitud, manteniendo todos sus datos: «Mándame las fotos del equipo que usamos en el taller del martes, pero solo las que muestran el montaje final»."
+        },
+        {
+          "role": "assistant",
+          "content": "Por favor, envíame las fotos del equipo utilizado en el taller del martes. Incluye únicamente las imágenes en las que se vea el montaje final."
+        }
+      ],
+      "source_text": "Mándame las fotos del equipo que usamos en el taller del martes, pero solo las que muestran el montaje final.",
+      "validation": {
+        "kind": "source_fidelity",
+        "must_preserve": [
+          "fotos",
+          "equipo",
+          "taller del martes",
+          "solo",
+          "montaje final"
+        ],
+        "must_not_add": [
+          "viernes",
+          "presupuesto",
+          "participantes"
+        ]
+      }
+    },
+    {
+      "example_id": "g020-rew-003",
+      "task_family": "reescritura",
+      "domain": "comunicación de cambios",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Convierte en un aviso breve y respetuoso: «El horario cambió. Ya no empezamos a las ocho; ahora empezamos a las nueve. El lugar sigue siendo el laboratorio»."
+        },
+        {
+          "role": "assistant",
+          "content": "Aviso: el inicio de la actividad se cambió de las 8:00 a las 9:00. Nos reuniremos en el mismo lugar: el laboratorio."
+        }
+      ],
+      "source_text": "El horario cambió. Ya no empezamos a las ocho; ahora empezamos a las nueve. El lugar sigue siendo el laboratorio.",
+      "validation": {
+        "kind": "source_fidelity",
+        "must_preserve": [
+          "ocho",
+          "nueve",
+          "laboratorio"
+        ],
+        "must_not_add": [
+          "aula 2",
+          "jueves",
+          "cancelado"
+        ]
+      }
+    },
+    {
+      "example_id": "g020-code-001",
+      "task_family": "programacion",
+      "domain": "Python básico",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Escribe una función de Python llamada `promedio` que reciba una lista de números y devuelva su promedio. Si la lista está vacía, debe devolver `None`."
+        },
+        {
+          "role": "assistant",
+          "content": "```python\ndef promedio(numeros):\n    if not numeros:\n        return None\n    return sum(numeros) / len(numeros)\n```"
+        }
+      ],
+      "validation": {
+        "kind": "code_tokens",
+        "tokens": [
+          "def promedio",
+          "if not numeros",
+          "return None",
+          "sum(numeros)",
+          "len(numeros)"
+        ]
+      }
+    },
+    {
+      "example_id": "g020-code-002",
+      "task_family": "programacion",
+      "domain": "validación de datos",
+      "messages": [
+        {
+          "role": "user",
+          "content": "En Python, crea una función `es_par` que reciba un entero y devuelva `True` si es divisible entre dos y `False` en caso contrario."
+        },
+        {
+          "role": "assistant",
+          "content": "```python\ndef es_par(numero):\n    return numero % 2 == 0\n```"
+        }
+      ],
+      "validation": {
+        "kind": "code_tokens",
+        "tokens": [
+          "def es_par",
+          "numero % 2 == 0",
+          "return"
+        ]
+      }
+    },
+    {
+      "example_id": "g020-code-003",
+      "task_family": "programacion",
+      "domain": "manejo de cadenas",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Crea una función Python `contar_vocales` que cuente las vocales a, e, i, o, u sin distinguir mayúsculas y minúsculas."
+        },
+        {
+          "role": "assistant",
+          "content": "```python\ndef contar_vocales(texto):\n    vocales = \"aeiou\"\n    return sum(1 for caracter in texto.lower() if caracter in vocales)\n```"
+        }
+      ],
+      "validation": {
+        "kind": "code_tokens",
+        "tokens": [
+          "def contar_vocales",
+          "texto.lower()",
+          "caracter in vocales",
+          "return sum"
+        ]
+      }
+    }
+  ],
+  "policy": {
+    "editorial_review": "pending",
+    "license_review": "pending",
+    "approved_records_created": 0,
+    "training_eligible": false,
+    "training_started": false,
+    "note": "Contenido original propuesto para revisión; no se declara una licencia de distribución ni se autoriza entrenamiento hasta revisión y aprobación explícitas."
+  }
+}
