@@ -1076,3 +1076,8 @@ Los ejemplos no se conectan al cargador de entrenamiento, no se aprueban automá
 G0.21 amplía el material propio con 12 diálogos de cuatro mensajes, distribuidos en cuatro capacidades: seguimiento de contexto, actualización ante correcciones, aclaración de referencias ambiguas y seguimiento de tareas. Cada respuesta del asistente tiene anclajes explícitos para comprobar que conserva información relevante del turno correspondiente.
 
 El validador es independiente del cargador aprobado. Todos los ejemplos permanecen en borrador, con revisión editorial pendiente y licencia TBD/pending. No se aprueba, exporta al formato de entrenamiento ni entrena ningún registro. Los anclajes son controles mecánicos y requieren revisión humana de naturalidad, exactitud, coherencia y utilidad.
+
+
+## G0.22 — expansión controlada de diálogos originales
+
+G0.22 amplía la cobertura conversacional sintética con 16 diálogos de tres turnos en ocho familias. Mantenerlos aislados de los cargadores aprobados: editorial pending, license TBD/pending, training_enabled=false. Tras validar localmente y en CI, priorizar revisión humana y política de procedencia/licencia; no convertir fixtures automáticamente en entrenamiento.
