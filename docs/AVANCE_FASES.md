@@ -1129,3 +1129,19 @@ Una revisión posterior detectó que la primera transición bajo la segunda regl
 La corrección excluye ese único objetivo no identificable de composición, free-run, cobertura de triples y evaluación por ventana; el primer token de la segunda regla pasa a ser contexto observado para predecir el sufijo restante. Se añaden pruebas que verifican el conteo de objetivos y que el oráculo no aprovecha el objetivo siguiente. Los resultados originales de composición G0.11/G0.12 quedan reemplazados y deben volver a ejecutarse. No se cambian arquitectura, corpus ni pesos.
 
 **Estado:** corrección preparada en la rama; pendientes CI y validación local posterior a la sincronización.
+
+
+## Addendum — G0.13 comparación de estrategias de aprendizaje (2026-12-28)
+
+Se implementó un primer experimento posterior a G0.12 enfocado en una intervención concreta del entrenamiento: comparar Adam con tasa constante (0.01) frente a decaimiento cosenoidal (0.01 → 0.001). Ambas condiciones reinician desde la misma inicialización por semilla y tamaño, recorren los mismos ejemplos en el mismo orden y reciben el mismo presupuesto de actualizaciones. Se usan semillas 11/29/41, d_model 8/16 y ocho épocas.
+
+- Script: `scripts/run_nova_g0_13_learning_schedule.py`.
+- Pruebas: `tests/test_nova_g0_13_learning_schedule.py`.
+- Documento: `docs/NOVA_G0_13_LEARNING_SCHEDULE.md`.
+- CI ejecuta el experimento y sus pruebas.
+- Los splits elementales de G0.11 se mantienen fijos; las composiciones reservadas no entran al entrenamiento ni a la selección. La selección exploratoria usa solo pérdida de validation.
+- Se reportan train, validation, composición secundaria, free-run, presupuesto, fingerprints, tiempo y finitud de parámetros.
+
+**Estado:** implementación publicada; pendiente CI y ejecución local. No hay todavía un resultado ganador ni se promueven pesos. El fixture es sintético y no mide comprensión del español. No se cargan corpus conversacionales ni el piloto V3 pendiente.
+
+**Siguiente paso:** validar G0.12 corregido ejecutando su auditoría completa y revisar los resultados comparativos G0.13 antes de decidir si el decay merece una siguiente prueba.
