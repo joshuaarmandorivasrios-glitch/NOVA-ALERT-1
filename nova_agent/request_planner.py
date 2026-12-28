@@ -119,7 +119,7 @@ class RequestPlanner:
                 reason="write_or_execution_intent_not_supported",
             )
 
-        file_match = FILE_RE.search(normalized)
+        file_match = FILE_RE.search(request)
         wants_git = bool(GIT_RE.search(normalized))
         wants_inspection = bool(INSPECT_RE.search(normalized)) and file_match is None
         if file_match is None and not wants_git and not wants_inspection:
