@@ -5,6 +5,10 @@ from .byte_tokenizer import ByteTokenizer
 from .checkpoint import load_checkpoint, save_checkpoint
 from .checkpoint_training import train_epochs_checkpointed
 from .generation import generate
+from .dialogue_data import (
+    ApprovedDialogue, DialogueTrainingExample, build_dialogue_training_examples,
+    load_approved_dialogues, to_training_arrays,
+)
 from .loss import next_token_cross_entropy, next_token_cross_entropy_with_gradient
 from .model import TransformerConfig, TransformerG0
 from .optimizer import Adam
@@ -15,6 +19,11 @@ from .ops import layer_norm_backward, layer_norm_forward, linear_backward, linea
 
 __all__ = [
     "Adam",
+    "ApprovedDialogue",
+    "DialogueTrainingExample",
+    "build_dialogue_training_examples",
+    "load_approved_dialogues",
+    "to_training_arrays",
     "ByteTokenizer",
     "load_checkpoint",
     "generate",
