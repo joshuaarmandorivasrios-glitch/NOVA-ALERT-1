@@ -7,6 +7,7 @@ from .runtime import (
 from .project_adapter import ProjectAccessError, ProjectAdapter, register_project_tools
 from .execution_gate import ExecutionGateDecision, SandboxEvidence, evaluate_execution_gate
 from .request_planner import RequestOrchestrator, RequestPlanner, RequestPlanningResult
+from .conversation import ConversationSession
 
 __all__ = [
     "AgentError", "AgentPlan", "AgentRuntime", "AuditJournal",
@@ -15,4 +16,5 @@ __all__ = [
     "ProjectAccessError", "ProjectAdapter", "register_project_tools",
     "ExecutionGateDecision", "SandboxEvidence", "evaluate_execution_gate",
     "RequestOrchestrator", "RequestPlanner", "RequestPlanningResult",
+    "ConversationSession",
 ]
