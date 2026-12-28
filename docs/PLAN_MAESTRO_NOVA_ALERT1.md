@@ -1005,7 +1005,7 @@ El entrenamiento usa únicamente reglas modulares sintéticas. Los fixtures espa
 
 ## G0.12 — Auditoría causal por intervenciones
 
-**Estado:** [~] Implementada y publicada en la rama de desarrollo; pendiente de ejecución local y confirmación de CI.
+**Estado:** [!] Implementación original ejecutada localmente y en CI, pero revisión posterior detectó una fuga del primer objetivo composicional no identificable en el oráculo. Corrección metodológica publicada en curso; no usar las métricas composicionales previas como resultado definitivo.
 
 ### Objetivo
 Distinguir qué componentes y qué alcance de contexto contribuyen al rendimiento del Transformer G0 en el fixture modular sintético, sin modificar la arquitectura ni promover pesos.
@@ -1022,3 +1022,12 @@ Las ablaciones son intervenciones diagnósticas dentro de este fixture; no prueb
 
 ### Criterio de cierre
 Ejecutar la auditoría local y en CI, revisar las métricas por semilla y decidir con evidencia qué componente requiere una investigación o cambio posterior.
+
+
+## Addendum — corrección metodológica G0.12 (2026-12-28)
+
+Una revisión posterior detectó que la primera transición bajo la segunda regla (token en índice 4) no puede predecirse con el prefijo anterior: la regla nueva todavía no es observable. La implementación original puntuaba ese objetivo y el oráculo infería la segunda regla usando el propio token que después puntuaba, creando fuga de objetivo.
+
+La corrección excluye ese único objetivo no identificable de composición, free-run, cobertura de triples y evaluación por ventana; el primer token de la segunda regla pasa a ser contexto observado para predecir el sufijo restante. Se añaden pruebas que verifican el conteo de objetivos y que el oráculo no aprovecha el objetivo siguiente. Los resultados originales de composición G0.11/G0.12 quedan reemplazados y deben volver a ejecutarse. No se cambian arquitectura, corpus ni pesos.
+
+**Estado:** corrección preparada en la rama; pendientes CI y validación local posterior a la sincronización.
