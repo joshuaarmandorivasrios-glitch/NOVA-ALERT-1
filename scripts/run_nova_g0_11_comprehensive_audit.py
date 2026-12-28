@@ -74,19 +74,19 @@ def _shift(rows,count):
     return [[(7+i+j)%VOCAB_SIZE for j in range(count)]+row for i,row in enumerate(rows)]
 
 def _composition_metrics(model,rows,shift=0):
-    return _score(model,_shift(rows,shift),first_target=SWITCH_AFTER+shift)
+    return _score(model,_shift(rows,shift),first_target=SWITCH_AFTER+1+shift)
 
 def _triple_coverage(train,compositions):
     seen={(r[i-2],r[i-1],r[i]) for r in train for i in range(2,len(r))}
-    targets=[(r[i-2],r[i-1],r[i]) for r in compositions for i in range(SWITCH_AFTER+1,len(r))]
+    targets=[(r[i-2],r[i-1],r[i]) for r in compositions for i in range(SWITCH_AFTER+2,len(r))]
     covered=sum(x in seen for x in targets)
     return {"seen_local_triples":covered,"composition_targets":len(targets),"local_triple_coverage":covered/len(targets)}
 
 def _free_run(model,rows):
     exact=correct=total=0
     for row in rows:
-        expected=row[SWITCH_AFTER+1:]
-        predicted=generate(model,row[:SWITCH_AFTER+1],max_new_tokens=len(expected),temperature=0)
+        expected=row[SWITCH_AFTER+2:]
+        predicted=generate(model,row[:SWITCH_AFTER+2],max_new_tokens=len(expected),temperature=0)
         correct+=sum(a==b for a,b in zip(predicted,expected)); total+=len(expected)
         exact+=int(predicted==expected)
     return {"token_accuracy":correct/total,"exact_sequence_accuracy":exact/len(rows),
