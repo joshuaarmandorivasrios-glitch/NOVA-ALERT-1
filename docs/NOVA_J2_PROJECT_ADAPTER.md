@@ -1,6 +1,6 @@
 # NOVA Personal — J2 adaptador de proyectos (solo lectura)
 
-**Estado:** implementación publicada; validación local y CI pendientes.
+**Estado:** implementación publicada. GitHub Actions ejecutó la suite combinada J1 + J2: **27/27 pruebas aprobadas** en el run 52230939215 (commit de código 9941d3b). La ejecución local en Termux sigue pendiente.
 **Base revisada:** rama `feat/nova-professional-experience`, HEAD J1 validado por el usuario `cad175c`.
 
 ## Capacidades
