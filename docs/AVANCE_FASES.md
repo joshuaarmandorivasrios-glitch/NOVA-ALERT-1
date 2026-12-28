@@ -1114,7 +1114,18 @@ Documento: `docs/NOVA_PERSONAL_AGENT_JARVIS_ROADMAP.md`.
 - [x] Comparar contexto causal completo frente a una ventana de los dos últimos tokens.
 - [x] Añadir un control algorítmico-oráculo que debe resolver el 100% de las composiciones.
 - [x] Añadir pruebas de contrato y conectar auditoría/pruebas al workflow de G0.
-- [~] Pendiente: ejecutar G0.12 en Termux y revisar sus resultados por semilla.
-- [~] Pendiente: confirmar el workflow de GitHub Actions para el nuevo commit.
+- [x] Usuario ejecutó G0.12 en Termux: 6/6 pruebas específicas aprobadas y auditoría completada.
+- [x] Usuario ejecutó la suite G0 completa: 285 pruebas, OK.
+- [x] GitHub Actions run #181 (ID `52328363787`): pasos de auditoría y pruebas G0.12 completados con `success`.
+- [!] Revisión posterior detectó que la primera transición bajo la segunda regla no era identificable antes de observar su token; el oráculo anterior reutilizaba ese token. Se prepara una corrección del evaluador y los resultados composicionales previos quedan reemplazados.
 
 **Límite:** G0.12 sigue siendo un diagnóstico de reglas sintéticas. No mide comprensión del español ni modifica arquitectura, corpus, pesos de producción o modelo estable.
+
+
+## Addendum — corrección metodológica G0.12 (2026-12-28)
+
+Una revisión posterior detectó que la primera transición bajo la segunda regla (token en índice 4) no puede predecirse con el prefijo anterior: la regla nueva todavía no es observable. La implementación original puntuaba ese objetivo y el oráculo infería la segunda regla usando el propio token que después puntuaba, creando fuga de objetivo.
+
+La corrección excluye ese único objetivo no identificable de composición, free-run, cobertura de triples y evaluación por ventana; el primer token de la segunda regla pasa a ser contexto observado para predecir el sufijo restante. Se añaden pruebas que verifican el conteo de objetivos y que el oráculo no aprovecha el objetivo siguiente. Los resultados originales de composición G0.11/G0.12 quedan reemplazados y deben volver a ejecutarse. No se cambian arquitectura, corpus ni pesos.
+
+**Estado:** corrección preparada en la rama; pendientes CI y validación local posterior a la sincronización.
