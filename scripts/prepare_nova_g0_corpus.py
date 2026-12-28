@@ -114,6 +114,7 @@ def prepare_corpus(*, root: str | Path, manifest: str | Path,
         prefix=f".{output_path.name}.tmp-", dir=str(output_path.parent)
     ))
     streams = {}
+    connection = None
     try:
         database_path = temporary / ".dedupe.sqlite3"
         connection = sqlite3.connect(database_path)
@@ -562,6 +563,11 @@ def prepare_corpus(*, root: str | Path, manifest: str | Path,
         os.rename(temporary, output_path)
         return report
     except Exception:
+        if connection is not None:
+            try:
+                connection.close()
+            except sqlite3.Error:
+                pass
         for stream in streams.values():
             try:
                 stream.close()

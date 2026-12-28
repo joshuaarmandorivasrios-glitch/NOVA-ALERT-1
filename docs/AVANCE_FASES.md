@@ -993,3 +993,15 @@ Documento: `docs/NOVA_PERSONAL_AGENT_JARVIS_ROADMAP.md`.
 
 **Siguiente bloque:** validar G0.1; después preparar un experimento de sobreajuste controlado y evaluación de pérdida/generación, usando solo un microconjunto separado y autorizado. La prioridad es que el modelo aprenda a predecir texto, no ampliar plantillas de respuesta.
 
+
+
+### NOVA G0.2 — experimento conversacional reproducible
+
+- [x] Añadir runner end-to-end para JSONL aprobado y split determinista por diálogo.
+- [x] Registrar pérdida train/validation tras cada época; validation no actualiza pesos.
+- [x] Generar desde un prompt reservado de validation y registrar que no se usó para entrenamiento.
+- [x] Guardar informe y checkpoint fuera del repositorio; self-test temporal para CI.
+- [ ] Ejecutar suite G0 completa en Termux y confirmar workflow de GitHub Actions.
+- [ ] Analizar tendencia de pérdidas y revisar manualmente la generación; no promover el modelo por una sola corrida.
+
+**Alcance:** experimento técnico pequeño, byte-level y desde pesos aleatorios. No demuestra todavía calidad conversacional. El piloto V3 sigue bloqueado hasta aprobación editorial y de licencia.

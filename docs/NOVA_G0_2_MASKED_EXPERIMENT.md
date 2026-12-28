@@ -1,45 +1,52 @@
-# NOVA G0.2 — entrenamiento conversacional enmascarado
+# NOVA G0.2 — experimento conversacional reproducible
 
-**Estado:** base técnica implementada; experimento end-to-end y generación de validación quedan para el siguiente subbloque.
+**Estado:** runner end-to-end implementado; pendiente de ejecución local y CI.
 
-## Qué incorpora este bloque
+## Flujo
 
-- Split determinista por `example_id`, manteniendo cada diálogo completo en train o validation.
-- Evaluación next-token con pérdida solo sobre las posiciones marcadas como respuesta de NOVA.
-- Entrenamiento por épocas con `target_masks` del puente G0.1.
-- Checkpoint atómico con pesos y estado Adam; fingerprint SHA-256 conjunto de secuencias y máscaras.
-- Reanudación que rechaza cambios de dataset, máscara, configuración, semilla, batch o clipping antes de copiar pesos.
-- Protección contra sobrescribir un checkpoint existente si no se solicita explícitamente `resume=True`.
+1. Carga JSONL con load_approved_dialogues; cada registro exige revisión editorial y licencia aprobadas.
+2. Divide por diálogo completo, sin repartir fragmentos de una conversación.
+3. Construye secuencias byte-level y máscaras que supervisan únicamente contenido de NOVA.
+4. Entrena un Transformer pequeño inicializado aleatoriamente.
+5. Tras cada época calcula pérdida train y validation. La evaluación no actualiza pesos.
+6. Genera desde el contexto de un diálogo reservado de validation que nunca se entrega al optimizador.
+7. Guarda informe JSON y checkpoint localmente, fuera del repositorio.
 
-## Uso desde Python
+## Prueba sintética
 
-```python
-from nova_g0.dialogue_data import load_approved_dialogues
-from nova_g0.experiment import (
-    split_dialogues, build_dialogue_arrays,
-    evaluate_masked_loss, train_masked_epochs_checkpointed,
-)
+    python scripts/run_nova_g0_dialogue_experiment.py --self-test --epochs 2
 
-dialogues = load_approved_dialogues("ruta/local/dialogues.approved.jsonl")
-train_dialogues, validation_dialogues = split_dialogues(dialogues, seed=17)
-train_x, train_masks = build_dialogue_arrays(train_dialogues, max_context=64)
-validation_x, validation_masks = build_dialogue_arrays(validation_dialogues, max_context=64)
-```
+El modo self-test crea ocho diálogos sintéticos originales en un directorio temporal y elimina los datos/resultados al terminar. No usa el piloto V3 ni fuentes externas.
 
-Después se crea `TransformerG0` y `Adam` con configuración limitada para el dispositivo, se entrena con `train_masked_epochs_checkpointed` y se mide validation con `evaluate_masked_loss`. Los archivos de corpus, informes y checkpoints deben permanecer fuera de Git.
+## Ejecutar con datos revisados
 
-## Límites y protección de datos
+    python scripts/run_nova_g0_dialogue_experiment.py \
+      --dataset /ruta/local/dialogues.approved.jsonl \
+      --output /ruta/local/nova-g0-run-001 \
+      --seed 17 --epochs 3 --batch-size 2
 
-- El split es por conversación, no por fragmento; evita que turnos de un mismo diálogo aparezcan en ambos conjuntos.
-- La validación no debe pasarse al entrenador ni utilizarse para actualizar pesos.
-- La evaluación devuelve pérdida y cantidad de tokens supervisados; no implica comprensión semántica.
-- Este módulo no aprueba datos, no descarga corpus y no autoriza uso comercial.
-- El piloto V3 continúa bloqueado hasta revisión editorial y de licencia explícita.
-- Usa únicamente un microcorpus sintético original para verificar la mecánica. No entrenes con datos personales ni con registros pendientes.
-- Este bloque todavía no genera un informe completo ni genera texto desde un prompt de validación; esas tareas son el siguiente subbloque G0.2.
+La carpeta de salida debe ser nueva y estar fuera del repositorio. Contiene report.json y checkpoint.npz. No subirlos a GitHub. El tamaño del modelo y los límites de épocas/lotes están acotados.
+
+## Interpretación
+
+- train_loss y validation_loss son pérdidas next-token solo sobre bytes supervisados de respuestas del asistente.
+- Validation se calcula tras cada época sin gradientes ni actualizaciones.
+- La generación de validation demuestra la ruta de inferencia, no calidad ni comprensión.
+- Una pérdida menor no garantiza respuestas correctas, útiles, seguras ni generalizables.
+- El tokenizador es byte-level; no hay vocabulario subword aprendido.
+- El modelo es pequeño y parte de pesos aleatorios; no es todavía el asistente completo.
+
+## Integridad y límites
+
+- El cargador rechaza datos pendientes o rechazados; no existe aprobación automática.
+- El piloto V3 continúa bloqueado hasta revisión editorial y de licencia.
+- No se admiten conversaciones privadas sin consentimiento y revisión adecuados.
+- El informe contiene el prompt reservado y el texto generado; mantener toda la carpeta local y privada.
+- El checkpoint guarda pesos y estado Adam; la reanudación valida fingerprints de secuencias y máscaras.
+- El runner no sobrescribe carpetas de resultados existentes.
 
 ## Pruebas
 
-`python -m unittest tests.test_nova_g0_experiment -v`
+    python -m unittest tests.test_nova_g0_experiment tests.test_nova_g0_experiment_runner -v
 
-La suite cubre split determinista, ausencia de solapamiento, evaluación sin mutación, conteo de objetivos, checkpoint, reanudación exacta, rechazo de máscaras modificadas y protección contra sobrescritura.
+El workflow también ejecuta self-test con datos sintéticos, sin depender de corpus reales.
