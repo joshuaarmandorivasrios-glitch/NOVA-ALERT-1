@@ -63,6 +63,7 @@ class AgentRuntimeTests(unittest.TestCase):
         self.assertEqual(result["steps"][0]["status"], StepStatus.EXECUTED)
         self.assertTrue(result["steps"][0]["verified"])
         self.assertTrue(result["completed"])
+        self.assertEqual(result["steps"][0]["output"], {"files": 2})
         self.assertEqual(len(self.calls), 1)
 
     def test_sensitive_tool_requires_step_approval(self):
