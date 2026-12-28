@@ -17,6 +17,7 @@ on:
       - "scripts/run_nova_g0_split_generalization.py"
       - "scripts/run_nova_g0_split_generalization_sweep.py"
       - "scripts/run_nova_g0_3_generalization_audit.py"
+      - "scripts/run_nova_g0_4_position_ablation.py"
       - "docs/NOVA_G0_3_GENERALIZATION_AUDIT.md"
       - ".github/workflows/test-nova-g0.yml"
   pull_request:
@@ -34,6 +35,7 @@ on:
       - "scripts/run_nova_g0_split_generalization.py"
       - "scripts/run_nova_g0_split_generalization_sweep.py"
       - "scripts/run_nova_g0_3_generalization_audit.py"
+      - "scripts/run_nova_g0_4_position_ablation.py"
       - "docs/NOVA_G0_3_GENERALIZATION_AUDIT.md"
       - ".github/workflows/test-nova-g0.yml"
   workflow_dispatch:
@@ -78,3 +80,7 @@ jobs:
         run: python scripts/run_nova_g0_3_generalization_audit.py
       - name: Pruebas de auditoría G0.3
         run: python -m unittest tests.test_nova_g0_3_generalization_audit -v
+      - name: Ablación G0.4 de embeddings posicionales
+        run: python scripts/run_nova_g0_4_position_ablation.py
+      - name: Pruebas de ablación G0.4
+        run: python -m unittest tests.test_nova_g0_4_position_ablation -v
