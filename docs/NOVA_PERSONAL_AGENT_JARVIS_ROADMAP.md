@@ -153,6 +153,12 @@ Las pruebas reservadas no se incorporan al corpus de entrenamiento.
 
 Estas decisiones se reconsiderarán en una fase futura, después de que NOVA Personal tenga utilidad, seguridad, privacidad y resultados medibles.
 
-## 9. Próximo paso técnico
+## 9. Primer bloque técnico J1 — runtime inicial (2026-12-27)
 
-Terminar la revisión y validación del piloto de programación actual. Después diseñar un primer contrato de herramientas del agente (sin conceder todavía ejecución libre): `inspect_project`, `read_file`, `propose_patch`, `run_tests_sandboxed`, `git_status` y `verify_result`. Cada herramienta tendrá esquema, permisos, límites, errores y pruebas. El primer prototipo deberá operar sobre un proyecto de prueba, no sobre archivos personales sin confirmación.
+Se publicó una primera implementación en `nova_agent/`, separada del modelo experimental `nova_g0`. Incluye contratos tipados, registro allowlist de herramientas, validación de argumentos, planificador estructural de hasta 20 pasos, política de riesgo, simulación predeterminada, verificador con evidencia explícita y diario local opcional con metadatos mínimos. Las pruebas están en `tests/test_nova_agent_runtime.py`.
+
+**Límites actuales:** el planificador no interpreta lenguaje natural ni llama al modelo G0; el runtime no trae handlers reales para archivos, terminal, Git, Android, voz o Blender. Las acciones críticas quedan bloqueadas. Las sensibles requieren aprobación ligada al ID de paso. El modo `dry_run=True` no invoca handlers.
+
+**Estado de validación:** código y pruebas publicados; ejecución local y CI pendientes. No considerar J1 aceptado hasta que Termux ejecute las pruebas y se revise cualquier fallo.
+
+**Siguiente paso:** validar el runtime; después implementar J2 con un adaptador de proyecto limitado a raíces autorizadas, lectura acotada, propuestas de parche revisables, Git status y pruebas aisladas. No habilitar terminal libre.
