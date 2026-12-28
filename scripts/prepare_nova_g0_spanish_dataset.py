@@ -81,6 +81,10 @@ def _convert(row, split):
         "schema_version": "nova-own-data-v1",
         "example_id": example_id.strip(),
         "messages": clean,
+        "metadata": {
+            "task_family": str(meta.get("task_family") or "unspecified"),
+            "domain": str(meta.get("domain") or "unspecified"),
+        },
         "quality": {
             "review_status": "pending",
             "synthetic": True,
