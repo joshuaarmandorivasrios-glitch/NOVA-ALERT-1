@@ -937,3 +937,21 @@ Documento: `docs/NOVA_PERSONAL_AGENT_JARVIS_ROADMAP.md`.
 **Estado real:** J1 + J2 + J2.2 + J2.3 quedan validados en Termux y CI. La puerta de ejecución continúa cerrada: no hay runner, no se ejecuta código de proyectos y la evidencia completa de sandbox no habilita ejecución por sí sola. El estado `execution_enabled=false` se conserva.
 
 **Siguiente paso:** diseñar la siguiente etapa del agente sin activar ejecución: mejorar la traducción de solicitudes a planes tipados y la verificación de resultados de herramientas de solo lectura. Mantener propuestas de cambios como diff no aplicado.
+
+## NOVA Personal — J2.4 planificador conservador de solicitudes (2026-12-27)
+
+- [x] Revisar rama, runtime, adaptador, puerta de ejecución, pruebas y workflow en GitHub antes del bloque.
+- [x] Añadir intérprete determinista de un conjunto acotado de órdenes en español.
+- [x] Convertir solicitudes de inspección, lectura y Git a planes tipados.
+- [x] Resolver proyectos solo desde IDs autorizados; preguntar ante ausencia, ambigüedad o ID desconocido.
+- [x] Admitir planes compuestos de inspección + Git y lectura + Git.
+- [x] Conectar planificador y runtime mediante RequestOrchestrator, con simulación por defecto.
+- [x] Exigir opt-in explícito del integrador para ejecutar handlers de consulta; volver a comprobar allowlist, riesgo QUERY y handler.
+- [x] Rechazar intenciones de escritura/ejecución y no generar shell ni aplicar parches.
+- [x] Añadir 22 pruebas nuevas para interpretación, aclaraciones, límites, riesgos, simulación y ejecución explícita.
+- [x] Exportar API y documentar el bloque en docs/NOVA_J2_4_REQUEST_PLANNING.md.
+- [ ] Ejecutar suite completa local en Termux y confirmar GitHub Actions.
+
+**Límite:** J2.4 es un parser basado en reglas, no comprensión generativa ni integración con G0. Solo cubre intents expresamente implementados. No habilita escritura, terminal, ejecución de pruebas ni control de dispositivos.
+
+**Siguiente paso:** validar J2.4 en Termux/CI; después diseñar una interfaz de conversación que gestione aclaraciones, vista previa y confirmación sin elevar permisos.
