@@ -1,0 +1,162 @@
+{
+  "schema": "nova-g0-16-editorial-proposal-v1",
+  "dataset": "OysterCoreAI/SFT-General-Spanish-50K",
+  "source_sample": "train_human_sample.csv",
+  "sample_size": 30,
+  "review_status": "propuesta_pendiente_de_aprobacion",
+  "human_approval": "pending",
+  "license_review": "pending",
+  "training_eligible": false,
+  "decisions": [
+    {
+      "example_id": "sgs50k-019294",
+      "proposed_decision": "REVISAR",
+      "notes": "Comparación útil pero genérica; añadir diferencias concretas entre calendario visual y hoja de ruta."
+    },
+    {
+      "example_id": "sgs50k-048820",
+      "proposed_decision": "REVISAR",
+      "notes": "Casi duplica la comparación anterior; adaptar criterios a nota compartida y carpeta por tema."
+    },
+    {
+      "example_id": "sgs50k-032618",
+      "proposed_decision": "REVISAR",
+      "notes": "Microescena cumple extensión y diálogo, pero repite casi la misma historia; diversificar."
+    },
+    {
+      "example_id": "sgs50k-034326",
+      "proposed_decision": "RECHAZAR",
+      "notes": "Escena de jardín comunitario conserva elementos incoherentes de biblioteca."
+    },
+    {
+      "example_id": "sgs50k-025968",
+      "proposed_decision": "REVISAR",
+      "notes": "Escena de biblioteca correcta en marco, pero casi idéntica a otras microescenas."
+    },
+    {
+      "example_id": "sgs50k-014138",
+      "proposed_decision": "RECHAZAR",
+      "notes": "Escena de mercado conserva elementos incoherentes de biblioteca."
+    },
+    {
+      "example_id": "sgs50k-021988",
+      "proposed_decision": "REVISAR",
+      "notes": "Marco útil, pero genérico; desarrollar criterios específicos para presupuesto."
+    },
+    {
+      "example_id": "sgs50k-001618",
+      "proposed_decision": "REVISAR",
+      "notes": "Duplica respuesta anterior; adaptar al público de estudiantes de secundaria."
+    },
+    {
+      "example_id": "sgs50k-024094",
+      "proposed_decision": "REVISAR",
+      "notes": "Tono respetuoso, pero no resuelve la interpretación distinta; acordar qué entendió cada compañero."
+    },
+    {
+      "example_id": "sgs50k-026208",
+      "proposed_decision": "RECHAZAR",
+      "notes": "Responde como si la persona ya hubiera contestado, contradiciendo el escenario."
+    },
+    {
+      "example_id": "sgs50k-002127",
+      "proposed_decision": "REVISAR",
+      "notes": "Plan de 35 minutos válido, pero una prioridad aparece copiada literalmente dentro de la actividad."
+    },
+    {
+      "example_id": "sgs50k-022371",
+      "proposed_decision": "RECHAZAR",
+      "notes": "Prioridad copiada como contenido; conexión débil entre carpeta compartida y pensamiento científico."
+    },
+    {
+      "example_id": "sgs50k-041273",
+      "proposed_decision": "RECHAZAR",
+      "notes": "Definición incorrecta de restricción y contaminación por instrucción literal."
+    },
+    {
+      "example_id": "sgs50k-031954",
+      "proposed_decision": "RECHAZAR",
+      "notes": "Explicación gramatical imprecisa respecto de la corrección realizada."
+    },
+    {
+      "example_id": "sgs50k-045142",
+      "proposed_decision": "REVISAR",
+      "notes": "Oración corregida adecuada; explicar concretamente por qué, está y explícame."
+    },
+    {
+      "example_id": "sgs50k-037530",
+      "proposed_decision": "RECHAZAR",
+      "notes": "Infiere un orden total que no se desprende de la restricción parcial."
+    },
+    {
+      "example_id": "sgs50k-044894",
+      "proposed_decision": "RECHAZAR",
+      "notes": "Mismo error lógico; conjunto de tareas incompleto."
+    },
+    {
+      "example_id": "sgs50k-000010",
+      "proposed_decision": "RECHAZAR",
+      "notes": "La restricción solo establece una cadena parcial, no primero/último absolutos."
+    },
+    {
+      "example_id": "sgs50k-048743",
+      "proposed_decision": "ACEPTAR",
+      "notes": "Cálculo correcto y procedimiento verificable: 11×5=55; 99−55=44."
+    },
+    {
+      "example_id": "sgs50k-019889",
+      "proposed_decision": "ACEPTAR",
+      "notes": "Cálculo correcto y procedimiento verificable: 3×7=21; 68−21=47."
+    },
+    {
+      "example_id": "sgs50k-037879",
+      "proposed_decision": "ACEPTAR",
+      "notes": "Cálculo correcto y procedimiento verificable: 7×6=42; 96−42=54."
+    },
+    {
+      "example_id": "sgs50k-034289",
+      "proposed_decision": "RECHAZAR",
+      "notes": "Prioridad copiada literalmente; plan genérico y poco adaptado al dominio."
+    },
+    {
+      "example_id": "sgs50k-010181",
+      "proposed_decision": "REVISAR",
+      "notes": "Estructura clara, pero prioridad copiada y repetida; adaptar pasos al presupuesto local."
+    },
+    {
+      "example_id": "sgs50k-025333",
+      "proposed_decision": "RECHAZAR",
+      "notes": "Error de concordancia («reconocería»); prioridad repetida mecánicamente."
+    },
+    {
+      "example_id": "sgs50k-037545",
+      "proposed_decision": "REVISAR",
+      "notes": "Pseudocódigo no define el criterio temporal para considerar archivos recientes."
+    },
+    {
+      "example_id": "sgs50k-035634",
+      "proposed_decision": "RECHAZAR",
+      "notes": "Reescritura inventa nota de proyecto, fecha límite y datos ausentes."
+    },
+    {
+      "example_id": "sgs50k-022181",
+      "proposed_decision": "RECHAZAR",
+      "notes": "Resumen inventa decisión y próximos pasos no presentes en la fuente."
+    },
+    {
+      "example_id": "sgs50k-014243",
+      "proposed_decision": "RECHAZAR",
+      "notes": "Resumen omite el contenido central y agrega acciones inventadas."
+    },
+    {
+      "example_id": "sgs50k-029461",
+      "proposed_decision": "RECHAZAR",
+      "notes": "Resumen no corresponde al texto fuente; añade acciones inexistentes."
+    },
+    {
+      "example_id": "sgs50k-042467",
+      "proposed_decision": "RECHAZAR",
+      "notes": "Falla de fidelidad: omite problemas y acuerdo concreto de probar convención de nombres."
+    }
+  ]
+}
