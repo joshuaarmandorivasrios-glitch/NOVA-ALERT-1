@@ -202,7 +202,7 @@
         },
         {
           "role": "assistant",
-          "content": "Primero comparen la versión compartida que editó Ana con la copia que corrigió Luis. Identifiquen qué cambios útiles aparecen solo en cada una, acuerden cuál será el archivo principal y trasladen allí las correcciones verificadas. Antes de entregar mañana, abran ese archivo principal y comprueben que contiene todos los cambios acordados."
+          "content": "Primero comparen la versión de la carpeta compartida que editó Ana con la copia descargada que corrigió Luis. Identifiquen qué cambios útiles aparecen solo en cada una, acuerden cuál será el archivo principal y trasladen allí las correcciones verificadas. Antes de entregar mañana, abran ese archivo principal y comprueben que contiene todos los cambios acordados."
         }
       ],
       "validation": {
@@ -456,7 +456,7 @@
         },
         {
           "role": "assistant",
-          "content": "Por favor, envíame las fotos del equipo utilizado en el taller del martes. Incluye únicamente las imágenes en las que se vea el montaje final."
+          "content": "Por favor, envíame las fotos del equipo utilizado en el taller del martes. Incluye solo las imágenes en las que se vea el montaje final."
         }
       ],
       "source_text": "Mándame las fotos del equipo que usamos en el taller del martes, pero solo las que muestran el montaje final.",
