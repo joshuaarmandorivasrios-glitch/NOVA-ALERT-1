@@ -1,6 +1,6 @@
 import unittest
 from scripts.run_nova_g0_11_comprehensive_audit import (
-    SWITCH_AFTER, _tokenizer_audit, build_report, build_splits, make_composition,
+    SWITCH_AFTER, _composition_metrics, _tokenizer_audit, build_report, build_splits, make_composition, _triple_coverage,
 )
 
 class NovaG011ComprehensiveAuditTests(unittest.TestCase):
@@ -13,6 +13,16 @@ class NovaG011ComprehensiveAuditTests(unittest.TestCase):
         self.assertEqual((len(train),len(val),len(comp)),(42,14,336))
         self.assertFalse(set(map(tuple,train))&set(map(tuple,val)))
         self.assertFalse(set(map(tuple,train))&set(map(tuple,comp)))
+
+    def test_composition_metrics_exclude_unidentifiable_first_switch_token(self):
+        train, _, compositions = build_splits()
+        from scripts.run_nova_g0_11_comprehensive_audit import _config
+        from nova_g0.model import TransformerG0
+        model = TransformerG0(_config(8), seed=11)
+        metrics = _composition_metrics(model, compositions)
+        coverage = _triple_coverage(train, compositions)
+        self.assertEqual(metrics["tokens"], len(compositions) * 3)
+        self.assertEqual(coverage["composition_targets"], len(compositions) * 3)
 
     def test_composition_rejects_invalid_or_identical_rules(self):
         for args in ((1,1,0),(0,2,0),(2,8,0),(2,5,9)):
