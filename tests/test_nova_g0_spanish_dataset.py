@@ -7,13 +7,15 @@ from scripts.prepare_nova_g0_spanish_dataset import DATASET_ID, LICENSE, FILES, 
 
 
 def sample(example_id, split, *, messages=None, license_id=LICENSE, origin="original_synthetic_editorial"):
+    if messages is None:
+        messages = [
+            {"role": "system", "content": "Eres un asistente útil."},
+            {"role": "user", "content": f"¿Qué significa aprender en el contexto {split}?"},
+            {"role": "assistant", "content": f"En {split}, aprender es adquirir conocimientos o habilidades."},
+        ]
     return {
         "id": example_id,
-        "messages": messages or [
-            {"role": "system", "content": "Eres un asistente útil."},
-            {"role": "user", "content": "¿Qué significa aprender?"},
-            {"role": "assistant", "content": "Aprender es adquirir conocimientos o habilidades."},
-        ],
+        "messages": messages,
         "metadata": {
             "split": split, "license": license_id,
             "source_attribution": "SFT-General-Spanish-50K authors; CC BY 4.0",
@@ -88,7 +90,11 @@ class SpanishDatasetImportTests(unittest.TestCase):
 
     def test_rejects_duplicate_ids_and_duplicate_dialogues_across_splits(self):
         repeated_id = sample("same-id", "train")
-        repeated_dialogue = sample("different-id", "validation")
+        repeated_dialogue = sample("different-id", "validation", messages=[
+            {"role": "system", "content": "Eres un asistente útil."},
+            {"role": "user", "content": "¿Qué significa aprender en el contexto train?"},
+            {"role": "assistant", "content": "En train, aprender es adquirir conocimientos o habilidades."},
+        ])
         unique = sample("unique", "test", messages=[
             {"role": "system", "content": "system"},
             {"role": "user", "content": "¿Cómo se organiza una biblioteca?"},
