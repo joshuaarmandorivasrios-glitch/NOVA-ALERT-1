@@ -12,7 +12,7 @@
 - Tres condiciones de cobertura: 2, 4 o 6 inicios de entrenamiento por cada regla conocida.
 - Validation conserva siempre los inicios 6 y 7; held-out conserva los ocho inicios de la regla excluida.
 - Todas las condiciones ejecutan exactamente 36 actualizaciones Adam por época. Cuando hay menos ejemplos únicos, se repiten de forma equilibrada para igualar el presupuesto.
-- Se usan tres semillas predeterminadas (11, 29, 41), secuencias de longitud 5 y supervisión solo de objetivos con al menos dos tokens previos.
+- Se usan tres semillas predeterminadas (11, 29, 41), secuencias de longitud 7 y supervisión solo de objetivos con al menos dos tokens previos.
 - Se registran pérdida, exactitud, métricas por semilla, fingerprints de particiones y auditorías de solapamiento.
 
 ## Interpretación

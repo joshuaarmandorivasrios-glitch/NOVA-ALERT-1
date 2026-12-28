@@ -24,7 +24,7 @@ DEFAULT_SEEDS = (11, 29, 41)
 DEFAULT_EPOCHS = 12
 LEARNING_RATE = 0.01
 UPDATES_PER_EPOCH = 36
-TARGET_MASK = (False, True, True, True)
+TARGET_MASK = (False,) + (True,) * (SEQUENCE_LENGTH - 2)
 
 
 def make_sequences(increment: int, starts: tuple[int, ...]) -> list[list[int]]:
@@ -219,7 +219,6 @@ def build_report(
             })
 
         reference_validation = conditions[0]["per_seed"]
-        reference_heldout = conditions[0]["per_seed"]
         for condition in conditions[1:]:
             for base, candidate in zip(reference_validation, condition["per_seed"]):
                 if (
