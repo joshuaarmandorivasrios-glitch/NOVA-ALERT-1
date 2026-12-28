@@ -65,7 +65,7 @@ def main():
     data = json.loads(source.read_text(encoding="utf-8"))
     report = validate_registry(data)
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + chr(10), encoding="utf-8")
     print("NOVA G0.16 — VALIDACIÓN DE PROPUESTA EDITORIAL")
     print(f"Ejemplos: {report['sample_size']}")
     for key, value in report["decision_counts"].items():
