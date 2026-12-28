@@ -1069,3 +1069,10 @@ G0.20 introduce un paquete separado de 18 ejemplos originales redactados para se
 El validador aplica controles concretos: recalcula operaciones, exige conceptos clave, comprueba que el diálogo use el contexto, contrasta resúmenes y reescrituras con sus textos fuente, y verifica componentes esenciales de código. También detecta respuestas idénticas asociadas a prompts distintos y señales conocidas de privacidad. Son comprobaciones automáticas acotadas, no una certificación semántica.
 
 Los ejemplos no se conectan al cargador de entrenamiento, no se aprueban automáticamente y no modifican pesos ni checkpoints. El paso siguiente es validar en Termux y realizar revisión humana antes de decidir licencia, correcciones o expansión del paquete.
+
+
+## G0.21 — banco conversacional multi-turno original
+
+G0.21 amplía el material propio con 12 diálogos de cuatro mensajes, distribuidos en cuatro capacidades: seguimiento de contexto, actualización ante correcciones, aclaración de referencias ambiguas y seguimiento de tareas. Cada respuesta del asistente tiene anclajes explícitos para comprobar que conserva información relevante del turno correspondiente.
+
+El validador es independiente del cargador aprobado. Todos los ejemplos permanecen en borrador, con revisión editorial pendiente y licencia TBD/pending. No se aprueba, exporta al formato de entrenamiento ni entrena ningún registro. Los anclajes son controles mecánicos y requieren revisión humana de naturalidad, exactitud, coherencia y utilidad.
