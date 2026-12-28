@@ -3,6 +3,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from nova_g0.batching import train_batch_step
+from nova_g0.model import TransformerConfig, TransformerG0
+from nova_g0.optimizer import Adam
+
 from nova_g0.byte_tokenizer import ByteTokenizer
 from nova_g0.dialogue_data import (
     ApprovedDialogue,
@@ -205,6 +209,36 @@ class DialogueTargetMaskTests(unittest.TestCase):
     def test_arrays_reject_empty_input(self):
         with self.assertRaises(ValueError):
             to_training_arrays([])
+
+    def test_prepared_dialogue_batch_connects_to_real_g0_trainer(self):
+        examples = build_dialogue_training_examples(
+            [self.dialogue], self.tokenizer, max_context=32, target_chunk_size=8
+        )
+        sequences, masks = to_training_arrays(examples)
+        model = TransformerG0(
+            TransformerConfig(
+                vocab_size=256, max_context=32, d_model=8,
+                num_heads=2, num_layers=1, d_ff=16,
+            ),
+            seed=17,
+        )
+        optimizer = Adam(learning_rate=0.001)
+        metrics = train_batch_step(
+            model, optimizer, sequences, target_masks=masks
+        )
+        self.assertEqual(metrics["tokens"], sum(sum(mask) for mask in masks))
+        self.assertEqual(metrics["optimizer_step"], 1)
+        self.assertGreater(metrics["tokens"], 0)
+
+    def test_current_v3_pilot_is_blocked_until_review_and_license_approval(self):
+        pilot = (
+            Path(__file__).resolve().parents[1]
+            / "data/own_data/pilot/nova_es_general_pilot_v3_draft.jsonl"
+        )
+        if not pilot.is_file():
+            self.skipTest("el piloto V3 no está presente en este checkout")
+        with self.assertRaisesRegex(ValueError, "no aprobado editorialmente"):
+            load_approved_dialogues(pilot)
 
 
 if __name__ == "__main__":
