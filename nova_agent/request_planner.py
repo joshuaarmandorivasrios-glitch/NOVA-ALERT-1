@@ -26,7 +26,7 @@ FILE_RE = re.compile(
 GIT_RE = re.compile(r"\b(?:git\s+(?:status|estado)|estado\s+(?:de\s+)?git|estado\s+del\s+repositorio)\b")
 INSPECT_RE = re.compile(
     r"\b(?:inspecciona|inspeccionar|explora|explorar|lista|listar|"
-    r"estructura|archivos|contenido\s+del\s+proyecto|revisa\s+(?:mi\s+)?proyecto)\b"
+    r"estructura|archivos|contenido\s+del\s+proyecto|revisa\s+(?:(?:mi|el)\s+)?proyecto)\b"
 )
 MUTATION_RE = re.compile(
     r"\b(?:modifica|modificar|edita|editar|escribe|escribir|crea|crear|"
