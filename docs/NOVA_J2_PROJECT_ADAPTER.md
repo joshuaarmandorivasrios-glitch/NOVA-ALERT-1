@@ -1,6 +1,6 @@
 # NOVA Personal — J2 adaptador de proyectos (solo lectura)
 
-**Estado:** implementación publicada; validación local pendiente.
+**Estado:** implementación publicada; validación local y CI pendientes.
 **Base revisada:** rama `feat/nova-professional-experience`, HEAD J1 validado por el usuario `cad175c`.
 
 ## Capacidades
@@ -10,7 +10,7 @@
 - `read_file`: solo texto UTF-8, hasta 128 KiB, dentro de la raíz autorizada.
 - `git_status`: comando fijo de solo lectura, sin shell, sin argumentos de comando aportados por el usuario, timeout de 5 segundos y sin listar archivos no rastreados.
 - `propose_patch`: genera un diff de vista previa condicionado al SHA-256 actual. Nunca escribe el archivo.
-- Todas las herramientas se conectan al runtime J1 y respetan su allowlist, simulación y verificador.
+- Todas las herramientas se conectan al runtime J1 y respetan su allowlist, simulación y verificador. El runtime devuelve la salida de handlers exitosos al llamador; el diario local sigue excluyendo el contenido.
 
 ## Límites de seguridad
 
