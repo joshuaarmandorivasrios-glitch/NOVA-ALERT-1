@@ -210,14 +210,19 @@ def main() -> None:
     print("NOVA G0.9 — DIAGNÓSTICO POSICIONAL Y DE LONGITUD")
     print("Datos modulares sintéticos; no miden comprensión del español.")
     print(f"Semillas: {seeds} | épocas: {args.epochs} | LR: {LEARNING_RATE}")
-    labels = ("known_rule_same_length", "known_rule_extrapolated_length",
-              "known_rule_shifted_position", "known_rule_shifted_position_2", "heldout_rule")
-    print(f"{'REGLA':>5} {'CONDICIÓN':<18} " + " ".join(f"{x[:12]:>13}" for x in labels))
+    metric_keys = ("known_rule_same_length", "known_rule_extrapolated_length",
+                   "known_rule_shifted_position", "known_rule_shifted_position_2", "heldout_rule")
+    display_labels = ("MISMA_LEN", "LONGITUD", "DESPLAZ_1", "DESPLAZ_2", "RESERVADA")
+    print(f"{'REGLA':>5} {'CONDICIÓN':<18} " +
+          " ".join(f"{label:>11}" for label in display_labels))
     for fold in report["folds"]:
         for condition, result in fold["conditions"].items():
-            values = [result["summary"][f"{label}.contextual_accuracy"]["mean"] for label in labels]
+            values = [
+                result["summary"][f"{key}.contextual_accuracy"]["mean"]
+                for key in metric_keys
+            ]
             print(f"{fold['heldout_increment']:>5} {condition:<18} " +
-                  " ".join(f"{value:>12.2%}" for value in values))
+                  " ".join(f"{value:>10.2%}" for value in values))
             if condition == "zero_position" and any(
                 row["position_embedding_max_abs"] != 0.0 for row in result["per_seed"]
             ):

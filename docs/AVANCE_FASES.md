@@ -1077,3 +1077,17 @@ Documento: `docs/NOVA_PERSONAL_AGENT_JARVIS_ROADMAP.md`.
 - [ ] Confirmar GitHub Actions y analizar resultados reales por longitud, posición, regla y semilla.
 
 **Estado real:** implementación publicada; no se ha ejecutado ni validado localmente o en CI todavía. Benchmark sintético; no mide comprensión del español. El control de desplazamiento usa prefijos fijos y tiene alcance experimental limitado.
+
+
+## NOVA G0.10 — cobertura de inicios con presupuesto fijo (2026-12-28)
+
+- [x] Revisar HEAD, modelo, entrenamiento, diagnósticos G0.8/G0.9 y workflow en GitHub antes del bloque.
+- [x] Añadir comparación de 2, 4 y 6 inicios de entrenamiento por regla.
+- [x] Mantener 36 actualizaciones por época en todas las condiciones, repitiendo ejemplos de forma equilibrada cuando sea necesario.
+- [x] Mantener validation (inicios 6 y 7) y held-out idénticos entre condiciones.
+- [x] Añadir métricas por semilla, fingerprints, auditorías de solapamiento, pruebas y ejecución en CI.
+- [x] Corregir encabezados truncados de la tabla G0.9 y actualizar su estado documentado.
+- [ ] Ejecutar pruebas G0.10, experimento y suite completa G0 en Termux.
+- [ ] Confirmar GitHub Actions del nuevo commit y analizar resultados antes de diseñar G0.11.
+
+**Límite:** experimento sintético modular. La repetición de ejemplos iguala el número de actualizaciones, pero no convierte las condiciones en cantidades iguales de información única. No mide comprensión del español ni modifica el modelo de producción.

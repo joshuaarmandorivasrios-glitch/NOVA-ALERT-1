@@ -9,27 +9,8 @@ on:
       - "nova_g0/**"
       - "tests/test_nova_g0_*.py"
       - "scripts/prepare_nova_g0_corpus.py"
-      - "scripts/run_nova_g0_dialogue_experiment.py"
-      - "scripts/run_nova_g0_microtraining.py"
-      - "scripts/run_nova_g0_generalization.py"
-      - "scripts/run_nova_g0_generalization_sweep.py"
-      - "scripts/run_nova_g0_context_diagnostic.py"
-      - "scripts/run_nova_g0_split_generalization.py"
-      - "scripts/run_nova_g0_split_generalization_sweep.py"
-      - "scripts/run_nova_g0_3_generalization_audit.py"
-      - "scripts/run_nova_g0_4_position_ablation.py"
-      - "scripts/run_nova_g0_5_rule_holdout.py"
-      - "scripts/run_nova_g0_6_objective_alignment.py"
-      - "scripts/run_nova_g0_7_regularization.py"
-      - "scripts/run_nova_g0_8_representation_diagnostic.py"
-      - "scripts/run_nova_g0_9_position_length_diagnostic.py"
-      - "docs/NOVA_G0_8_REPRESENTATION_DIAGNOSTIC.md"
-      - "docs/NOVA_G0_9_POSITION_LENGTH_DIAGNOSTIC.md"
-      - "docs/NOVA_G0_3_GENERALIZATION_AUDIT.md"
-      - "docs/NOVA_G0_4_POSITION_ABLATION.md"
-      - "docs/NOVA_G0_5_RULE_HOLDOUT.md"
-      - "docs/NOVA_G0_6_OBJECTIVE_ALIGNMENT.md"
-      - "docs/NOVA_G0_7_REGULARIZATION.md"
+      - "scripts/run_nova_g0_*.py"
+      - "docs/NOVA_G0_*.md"
       - ".github/workflows/test-nova-g0.yml"
   pull_request:
     branches:
@@ -38,23 +19,8 @@ on:
       - "nova_g0/**"
       - "tests/test_nova_g0_*.py"
       - "scripts/prepare_nova_g0_corpus.py"
-      - "scripts/run_nova_g0_dialogue_experiment.py"
-      - "scripts/run_nova_g0_microtraining.py"
-      - "scripts/run_nova_g0_generalization.py"
-      - "scripts/run_nova_g0_generalization_sweep.py"
-      - "scripts/run_nova_g0_context_diagnostic.py"
-      - "scripts/run_nova_g0_split_generalization.py"
-      - "scripts/run_nova_g0_split_generalization_sweep.py"
-      - "scripts/run_nova_g0_3_generalization_audit.py"
-      - "scripts/run_nova_g0_4_position_ablation.py"
-      - "scripts/run_nova_g0_5_rule_holdout.py"
-      - "scripts/run_nova_g0_8_representation_diagnostic.py"
-      - "scripts/run_nova_g0_9_position_length_diagnostic.py"
-      - "docs/NOVA_G0_8_REPRESENTATION_DIAGNOSTIC.md"
-      - "docs/NOVA_G0_9_POSITION_LENGTH_DIAGNOSTIC.md"
-      - "docs/NOVA_G0_3_GENERALIZATION_AUDIT.md"
-      - "docs/NOVA_G0_4_POSITION_ABLATION.md"
-      - "docs/NOVA_G0_5_RULE_HOLDOUT.md"
+      - "scripts/run_nova_g0_*.py"
+      - "docs/NOVA_G0_*.md"
       - ".github/workflows/test-nova-g0.yml"
   workflow_dispatch:
 
@@ -122,3 +88,7 @@ jobs:
         run: python scripts/run_nova_g0_9_position_length_diagnostic.py
       - name: Pruebas G0.9 posicionales y de longitud
         run: python -m unittest tests.test_nova_g0_9_position_length_diagnostic -v
+      - name: Diagnóstico G0.10 de cobertura con presupuesto fijo
+        run: python scripts/run_nova_g0_10_training_coverage.py
+      - name: Pruebas G0.10 de cobertura de entrenamiento
+        run: python -m unittest tests.test_nova_g0_10_training_coverage -v
