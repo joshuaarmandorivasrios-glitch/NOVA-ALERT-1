@@ -97,3 +97,7 @@ jobs:
         run: python scripts/run_nova_g0_11_comprehensive_audit.py
       - name: Pruebas de auditoría integral G0.11
         run: python -m unittest tests.test_nova_g0_11_comprehensive_audit -v
+      - name: Auditoría causal G0.12 por intervenciones
+        run: python scripts/run_nova_g0_12_causal_intervention_audit.py
+      - name: Pruebas de auditoría causal G0.12
+        run: python -m unittest tests.test_nova_g0_12_causal_intervention_audit -v
