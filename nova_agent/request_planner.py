@@ -17,8 +17,10 @@ READ_ONLY_TOOLS = frozenset({"inspect_project", "read_file", "git_status"})
 PROJECT_RE = re.compile(r"\bproyecto\s+([a-zA-Z0-9][a-zA-Z0-9_-]{0,39})\b", re.IGNORECASE)
 FILE_RE = re.compile(
     r"\b(?:lee|leer|abre|abrir|muestra|mostrar|revisa|revisar|analiza|analizar)"
-    r"\s+(?:el\s+)?(?:contenido\s+del\s+)?(?:archivo\s+)?"
-    r"([a-zA-Z0-9_.-]+(?:/[a-zA-Z0-9_.-]+)*)",
+    r"\s+(?:(?:el|la)\s+)?(?:archivo|documento)\s+"
+    r"([a-zA-Z0-9_.-]+(?:/[a-zA-Z0-9_.-]+)*)"
+    r"|\b(?:lee|leer|abre|abrir|muestra|mostrar|revisa|revisar|analiza|analizar)"
+    r"\s+([a-zA-Z0-9_.-]+(?:/[a-zA-Z0-9_.-]+)*\.[a-zA-Z0-9_-]+)",
     re.IGNORECASE,
 )
 GIT_RE = re.compile(r"\b(?:git\s+(?:status|estado)|estado\s+(?:de\s+)?git|estado\s+del\s+repositorio)\b")
@@ -143,7 +145,7 @@ class RequestPlanner:
                 "purpose": "Inspeccionar la estructura limitada del proyecto autorizado.",
             })
         if file_match is not None:
-            path = file_match.group(1).rstrip(".,;:")
+            path = (file_match.group(1) or file_match.group(2)).rstrip(".,;:")
             if path.casefold() in {"archivo", "proyecto", "git", "estado"}:
                 return RequestPlanningResult(
                     "clarification_required", "Se detectó una lectura, pero no un nombre de archivo válido.",
