@@ -1060,3 +1060,12 @@ G0.15 añade un auditor local, de lectura únicamente, para el corpus SFT-Genera
 El auditor no aprueba ni rechaza automáticamente ejemplos, no cambia los archivos de G0.14, no modifica pesos y deja review editorial/licencia pendientes. Sus heurísticas no detectan todas las paráfrasis ni garantizan ausencia absoluta de datos sensibles. La licencia CC BY 4.0 y la atribución siguen pendientes de revisión antes de cualquier uso comercial.
 
 **Puerta siguiente:** ejecutar pruebas y auditoría completa en Termux; inspeccionar la muestra y el informe; solo después definir un proceso explícito de aprobación y de preservación de los splits.
+
+
+## G0.20 — empezar una fuente original con controles por tarea
+
+G0.20 introduce un paquete separado de 18 ejemplos originales redactados para seis familias: matemáticas, explicación, diálogo, resumen, reescritura y programación. El paquete no deriva de conversaciones privadas ni del corpus externo CC BY. Su licencia permanece TBD y la revisión editorial y de licencia siguen pendientes.
+
+El validador aplica controles concretos: recalcula operaciones, exige conceptos clave, comprueba que el diálogo use el contexto, contrasta resúmenes y reescrituras con sus textos fuente, y verifica componentes esenciales de código. También detecta respuestas idénticas asociadas a prompts distintos y señales conocidas de privacidad. Son comprobaciones automáticas acotadas, no una certificación semántica.
+
+Los ejemplos no se conectan al cargador de entrenamiento, no se aprueban automáticamente y no modifican pesos ni checkpoints. El paso siguiente es validar en Termux y realizar revisión humana antes de decidir licencia, correcciones o expansión del paquete.
