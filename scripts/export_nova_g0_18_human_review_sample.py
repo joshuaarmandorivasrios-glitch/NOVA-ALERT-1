@@ -193,9 +193,9 @@ def export_review_sample(*, review_dir: str | Path, quality_dir: str | Path,
                 raise ValueError("Todos los candidatos deben seguir pendientes")
             provenance = record.get("provenance", {})
             if provenance.get("license_review") != "pending":
+                raise ValueError("La revisión de licencia debe seguir pendiente")
             if provenance.get("license") != "CC-BY-4.0":
                 raise ValueError("La licencia de origen no coincide con la release revisada")
-                raise ValueError("La revisión de licencia debe seguir pendiente")
             metadata = record.get("metadata", {})
             candidate = candidates[eid]
             family = str(metadata.get("task_family") or "unspecified")
