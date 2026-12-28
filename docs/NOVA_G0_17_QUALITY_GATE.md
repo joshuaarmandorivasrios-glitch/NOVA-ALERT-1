@@ -8,9 +8,12 @@ Convertir las señales del corpus completo en una cola de trabajo revisable, sin
 
 ~~~bash
 cd ~/NOVA-ALERT-1 || exit 1
+python scripts/prepare_nova_g0_spanish_dataset.py \\
+  --input-dir "$HOME/nova-spanish-source" \\
+  --output-dir "$HOME/nova-spanish-review-v2"
 python -m unittest tests.test_nova_g0_17_quality_gate -v
 python scripts/audit_nova_g0_17_quality_gate.py \
-  --review-dir "$HOME/nova-spanish-review-v1" \
+  --review-dir "$HOME/nova-spanish-review-v2" \
   --registry data/reviews/nova_g0_16_editorial_proposal.json \
   --output-dir "$HOME/nova-g0-17-quality-v1"
 ~~~
