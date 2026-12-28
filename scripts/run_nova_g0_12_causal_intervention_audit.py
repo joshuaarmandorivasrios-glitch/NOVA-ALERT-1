@@ -82,7 +82,7 @@ def _apply_intervention(model: TransformerG0, name: str) -> TransformerG0:
 def _oracle_accuracy(rows: list[list[int]]) -> dict[str, Any]:
     correct = total = exact = 0
     for row in rows:
-        expected = row[SWITCH_AFTER + 1 :]
+        expected = row[SWITCH_AFTER + 2 :]
         predicted = []
         second_increment = (row[SWITCH_AFTER + 1] - row[SWITCH_AFTER]) % 8
         # The first second-rule token is observed context, not a predictable target.
