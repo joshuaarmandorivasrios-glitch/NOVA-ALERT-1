@@ -871,10 +871,26 @@ Documento: `docs/NOVA_PERSONAL_AGENT_JARVIS_ROADMAP.md`.
 - [x] Añadir verificador conservador que exige evidencia explícita para marcar un paso como verificado.
 - [x] Añadir diario local opcional con metadatos mínimos, sin argumentos ni contenido privado.
 - [x] Añadir pruebas unitarias para simulación, permisos, argumentos, errores, verificación y privacidad del diario.
-- [ ] Ejecutar las pruebas J1 en Termux y corregir cualquier fallo.
+- [x] Ejecutar las pruebas J1 en Termux: **13/13 aprobadas** el 2026-12-27.
 - [ ] Ejecutar la suite Python completa y la suite JavaScript existente.
 - [ ] Revisar CI y completar una auditoría de seguridad antes de conectar herramientas reales.
 
-**Estado real:** implementación inicial publicada en `nova_agent/runtime.py`, exportaciones en `nova_agent/__init__.py`, pruebas en `tests/test_nova_agent_runtime.py` y explicación en `docs/NOVA_J1_RUNTIME.md`. El código está escrito, pero las pruebas aún no han sido ejecutadas/confirmadas. El planificador actual valida pasos estructurados; todavía no convierte lenguaje natural en planes ni está conectado a G0. No existen aún adaptadores reales para archivos, terminal, Git, Android, voz o Blender.
+**Estado real:** implementación publicada y validada localmente por el usuario: **13/13 pruebas J1 aprobadas**. El planificador valida pasos estructurados; todavía no convierte lenguaje natural en planes ni está conectado a G0. CI y la suite completa siguen pendientes. J2 añade ahora un adaptador de solo lectura para proyectos; su validación local está pendiente.
 
 **Siguiente paso:** sincronizar y ejecutar las pruebas J1 en Termux. No avanzar a ejecución real de herramientas hasta revisar los resultados.
+
+
+## NOVA Personal — J2 adaptador de proyectos (2026-12-27)
+
+- [x] Revisar en GitHub el HEAD J1 validado (`cad175c`), los contratos del runtime y la configuración de pruebas.
+- [x] Crear `nova_agent/project_adapter.py` con raíces autorizadas declaradas por ID.
+- [x] Implementar inspección de estructura limitada, lectura UTF-8 acotada, Git status fijo de solo lectura y vista previa de parches condicionada por SHA-256.
+- [x] Rechazar rutas absolutas, traversal, enlaces simbólicos, rutas sensibles comunes, binarios y archivos grandes.
+- [x] Conectar las cuatro herramientas al registro allowlist de J1 sin modificar ni escribir archivos.
+- [x] Añadir pruebas para límites de ruta, symlinks, privacidad, tamaño, UTF-8, diff no aplicado, Git status y runtime.
+- [ ] Ejecutar pruebas J2 y J1+J2 en Termux.
+- [ ] Revisar suite completa y CI antes de habilitar cualquier ejecución de pruebas de proyectos.
+
+**Estado real:** código y pruebas publicados; validación local pendiente. No existe escritura de archivos ni ejecución arbitraria de comandos. `propose_patch` solo devuelve un diff; no lo aplica. `git_status` usa una invocación fija de solo lectura.
+
+**Siguiente paso:** sincronizar, ejecutar pruebas y corregir los resultados antes de diseñar un ejecutor aislado.
