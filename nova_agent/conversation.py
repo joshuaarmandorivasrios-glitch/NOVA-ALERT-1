@@ -192,8 +192,6 @@ class ConversationSession:
         """Ejecuta únicamente el plan pendiente tras una aprobación explícita."""
         if not isinstance(approved, bool):
             raise AgentError("approved debe ser booleano.")
-        if not approved:
-            return self.cancel()
         pending = self._pending
         if pending is None or pending.planning.plan is None:
             return self._response(
@@ -208,6 +206,8 @@ class ConversationSession:
                 plan_id=pending.planning.plan.plan_id,
                 reason="plan_id_mismatch",
             )
+        if not approved:
+            return self.cancel()
 
         plan = pending.planning.plan
         # Revalidar cada herramienta justo antes de invocar el runtime.
