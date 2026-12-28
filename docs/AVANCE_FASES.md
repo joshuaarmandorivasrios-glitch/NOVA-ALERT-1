@@ -894,3 +894,18 @@ Documento: `docs/NOVA_PERSONAL_AGENT_JARVIS_ROADMAP.md`.
 **Estado real:** código y pruebas publicados; GitHub Actions confirmó 27/27 pruebas J1+J2 aprobadas. Validación local en Termux pendiente. No existe escritura de archivos ni ejecución arbitraria de comandos. `propose_patch` solo devuelve un diff; no lo aplica. `git_status` usa una invocación fija de solo lectura.
 
 **Siguiente paso:** sincronizar, ejecutar pruebas y corregir los resultados antes de diseñar un ejecutor aislado.
+
+
+## NOVA Personal — J2 validación local y J2.2 diagnóstico de aislamiento (2026-12-27)
+
+- [x] Usuario sincronizó la rama hasta `547c13a` con fast-forward.
+- [x] Usuario ejecutó la suite combinada J1 + J2 en Termux: **27/27 aprobadas**.
+- [x] Confirmar que `audits/` y directorios `__pycache__/` permanecen como archivos locales sin seguimiento; no borrarlos.
+- [x] Revisar en GitHub la rama, el adaptador, sus pruebas, el runtime y el workflow antes del siguiente bloque.
+- [x] Crear `nova_agent/sandbox_probe.py`: diagnóstico pasivo de binarios candidatos, namespaces visibles y cgroup v2.
+- [x] Añadir cinco pruebas unitarias del diagnóstico pasivo.
+- [x] Documentar límites y puerta de aceptación en `docs/NOVA_J2_2_SANDBOX_ASSESSMENT.md`.
+- [ ] Ejecutar en Termux el diagnóstico pasivo y sus cinco pruebas.
+- [ ] Evaluar el resultado real antes de elegir backend de aislamiento.
+
+**Límite:** J2.2 no ejecuta código ni tests de proyectos. La presencia de `proot`, `unshare`, namespaces o cgroups no se considera prueba de sandbox seguro. `execution_enabled` permanece siempre en `false`. No existe todavía `run_tests_sandboxed`.
