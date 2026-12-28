@@ -1063,3 +1063,16 @@ Documento: `docs/NOVA_PERSONAL_AGENT_JARVIS_ROADMAP.md`.
 - [ ] Confirmar GitHub Actions del commit de implementación.
 
 **Estado real:** implementación publicada; resultados aún no validados. El benchmark sigue siendo sintético y no demuestra comprensión del español.
+
+
+## NOVA G0.9 — diseño del diagnóstico (2026-12-28)
+
+- [x] Revisar HEAD, rama, modelo, runner G0.8 y registro de avance en GitHub antes de continuar.
+- [x] Definir una comparación controlada entre embeddings posicionales aprendidos y una condición sin señal posicional aprendida.
+- [x] Separar evaluación de longitud dentro de distribución, extrapolación de longitud, desplazamiento posicional, regla conocida y regla reservada.
+- [x] Establecer controles de semillas, splits, objetivos, métricas, auditoría y límites de interpretación.
+- [ ] Implementar runner y pruebas G0.9 sin cambiar la configuración predeterminada ni pesos de producción.
+- [ ] Ejecutar pruebas, experimento y suite G0 en Termux.
+- [ ] Confirmar GitHub Actions y analizar resultados por longitud, posición, regla y semilla.
+
+**Estado real:** solo está publicada la especificación. No hay runner G0.9 ni resultados experimentales todavía. El benchmark será sintético y no medirá comprensión del español.
