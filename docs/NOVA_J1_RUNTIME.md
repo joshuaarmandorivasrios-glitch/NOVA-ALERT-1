@@ -32,7 +32,7 @@ python -m unittest discover -s tests -p 'test_nova_agent_runtime.py' -v
 
 Las pruebas cubren simulación, allowlist, argumentos, aprobación sensible, bloqueo crítico, evidencia de verificación, aislamiento de excepciones y registro sin contenido privado.
 
-**Resultado local confirmado por el usuario (2026-12-27): 13/13 pruebas aprobadas en Termux.** La suite completa de Python y CI aún no están confirmadas.
+**Resultado local confirmado por el usuario (2026-12-27): 13/13 pruebas J1 aprobadas en Termux.** Después, GitHub Actions ejecutó la suite combinada J1 + J2: **27/27 pruebas aprobadas** en el run 52230939215. La suite Python completa aún no está confirmada.
 
 ## Próximas puertas
 
