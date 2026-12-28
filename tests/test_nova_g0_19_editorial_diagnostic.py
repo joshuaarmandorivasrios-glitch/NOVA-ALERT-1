@@ -42,7 +42,8 @@ class G019EditorialDiagnosticTests(unittest.TestCase):
         report = diagnose_corpus(review_dir=self.review, output_dir=self.output)
         self.assertEqual(report["records_analyzed"], 5)
         self.assertEqual(report["identical_answer_groups_across_distinct_prompts"], 1)
-        rows = list(csv.DictReader((self.output / "train_editorial_diagnostic.csv").open(encoding="utf-8-sig")))
+        with (self.output / "train_editorial_diagnostic.csv").open(encoding="utf-8-sig") as stream:
+            rows = list(csv.DictReader(stream))
         by_id = {row["example_id"]: row["diagnostic_flags"] for row in rows}
         self.assertIn("instruction_phrase_priority", by_id["a"])
         self.assertIn("identical_answer_for_different_prompts", by_id["b"])
