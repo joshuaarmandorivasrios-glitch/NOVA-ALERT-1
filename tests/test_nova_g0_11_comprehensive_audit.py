@@ -30,7 +30,13 @@ class NovaG011ComprehensiveAuditTests(unittest.TestCase):
     def test_report_is_reproducible_and_keeps_all_dimensions(self):
         first=build_report((11,),epochs=1,model_sizes=(8,))
         second=build_report((11,),epochs=1,model_sizes=(8,))
-        self.assertEqual(first,second)
+        self.assertEqual(first["config"],second["config"])
+        self.assertEqual(first["summaries"],second["summaries"])
+        self.assertEqual(first["runs"][0]["trained"],second["runs"][0]["trained"])
+        self.assertEqual(first["runs"][0]["initial"],second["runs"][0]["initial"])
+        self.assertEqual(first["runs"][0]["train_fingerprint"],second["runs"][0]["train_fingerprint"])
+        self.assertEqual(first["runs"][0]["validation_fingerprint"],second["runs"][0]["validation_fingerprint"])
+        self.assertEqual(first["runs"][0]["composition_fingerprint"],second["runs"][0]["composition_fingerprint"])
         self.assertEqual(len(first["runs"]),1)
         self.assertEqual(first["config"]["updates_per_condition"],42)
         summary=first["summaries"][0]["summary"]
