@@ -1051,3 +1051,12 @@ Se prepara un adaptador para SFT-General-Spanish-50K v1.0.0. La fuente declara C
 El adaptador conserva train/validation/test por separado, elimina mensajes system, convierte únicamente los turnos user/assistant al esquema propio y aplica comprobaciones de estructura, origen declarado, licencia declarada, duplicados y señales de privacidad. La salida se marca siempre como pendiente de revisión editorial y de licencia. No se entrena ni se habilita la carga de registros pendientes.
 
 **Puerta obligatoria:** revisar manualmente calidad, factualidad, sesgos, datos sensibles y condiciones de atribución; aprobar registros explícitamente; mantener validation/test reservados. La licencia CC BY 4.0 no equivale a garantía automática de idoneidad comercial del producto. Una futura colección hondureña/centroamericana se revisará por separado.
+
+
+## Addendum — NOVA G0.15: auditoría del corpus español (2026-12-28)
+
+G0.15 añade un auditor local, de lectura únicamente, para el corpus SFT-General-Spanish-50K preparado por G0.14. Compara originales y archivos pending por ID y alineación, vuelve a escanear privacidad incluyendo mensajes system, resume familias/domínios declarados, longitudes, placeholders, repeticiones y duplicados exactos tras normalización. Produce un informe sin contenido conversacional y una muestra determinista de train para revisión humana. Validation y test no se exportan a la muestra ni se usan para entrenamiento.
+
+El auditor no aprueba ni rechaza automáticamente ejemplos, no cambia los archivos de G0.14, no modifica pesos y deja review editorial/licencia pendientes. Sus heurísticas no detectan todas las paráfrasis ni garantizan ausencia absoluta de datos sensibles. La licencia CC BY 4.0 y la atribución siguen pendientes de revisión antes de cualquier uso comercial.
+
+**Puerta siguiente:** ejecutar pruebas y auditoría completa en Termux; inspeccionar la muestra y el informe; solo después definir un proceso explícito de aprobación y de preservación de los splits.
