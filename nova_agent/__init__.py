@@ -5,10 +5,12 @@ from .runtime import (
     ToolRisk, ToolSpec,
 )
 from .project_adapter import ProjectAccessError, ProjectAdapter, register_project_tools
+from .execution_gate import ExecutionGateDecision, SandboxEvidence, evaluate_execution_gate
 
 __all__ = [
     "AgentError", "AgentPlan", "AgentRuntime", "AuditJournal",
     "PermissionPolicy", "PlanStep", "Planner", "ResultVerifier",
     "StepStatus", "ToolRegistry", "ToolResult", "ToolRisk", "ToolSpec",
     "ProjectAccessError", "ProjectAdapter", "register_project_tools",
+    "ExecutionGateDecision", "SandboxEvidence", "evaluate_execution_gate",
 ]
