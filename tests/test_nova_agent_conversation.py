@@ -60,6 +60,15 @@ class ConversationSessionTests(unittest.TestCase):
         self.assertEqual(result["status"], "cancelled")
         self.assertFalse(self.session.has_pending_turn)
 
+    def test_stale_negative_confirmation_cannot_cancel_newer_plan(self):
+        first = self.session.submit("Revisa mi proyecto", ("demo",))
+        second = self.session.submit("Consulta el estado de git", ("demo",))
+        result = self.session.confirm(first["plan_id"], approved=False)
+        self.assertEqual(result["status"], "stale_confirmation")
+        self.assertTrue(self.session.has_pending_turn)
+        final = self.session.confirm(second["plan_id"], approved=False)
+        self.assertEqual(final["status"], "cancelled")
+
     def test_project_clarification_accepts_only_an_authorized_exact_id(self):
         response = self.session.submit("Revisa mi proyecto", ("demo", "other"))
         self.assertEqual(response["status"], "clarification_required")
