@@ -1,7 +1,7 @@
 # NOVA Personal — J2 adaptador de proyectos (solo lectura)
 
-**Estado:** implementación publicada. GitHub Actions ejecutó la suite combinada J1 + J2: **27/27 pruebas aprobadas** en el run 52230939215 (commit de código 9941d3b). La ejecución local en Termux sigue pendiente.
-**Base revisada:** rama `feat/nova-professional-experience`, HEAD J1 validado por el usuario `cad175c`.
+**Estado:** implementación publicada y validada por el usuario en Termux: **27/27 pruebas J1 + J2 aprobadas**. GitHub Actions también confirmó 27/27 en el run 52230939215 (commit de código 9941d3b).
+**Base revisada:** rama `feat/nova-professional-experience`; J2 validado localmente sobre HEAD `547c13a`.
 
 ## Capacidades
 
@@ -30,7 +30,7 @@ Después ejecutar la prueba combinada J1 + J2:
 python -m unittest discover -s tests -p 'test_nova_agent_*.py' -v
 ```
 
-No declarar J2 validado hasta que el usuario ejecute las pruebas en Termux.
+J2 quedó validado localmente por el usuario con 27/27 pruebas J1 + J2.
 
 ## Siguiente puerta
 
