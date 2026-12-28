@@ -18,6 +18,14 @@ class NovaG012CausalInterventionTests(unittest.TestCase):
         result = _oracle_accuracy(compositions)
         self.assertEqual(result["token_accuracy"], 1.0)
         self.assertEqual(result["exact_sequence_accuracy"], 1.0)
+        self.assertEqual(result["tokens"], len(compositions) * 3)
+
+    def test_oracle_does_not_leak_the_first_unidentifiable_target(self):
+        row = [0, 1, 2, 3, 5, 6, 1, 3]
+        result = _oracle_accuracy([row])
+        self.assertEqual(result["tokens"], 3)
+        self.assertAlmostEqual(result["token_accuracy"], 2 / 3)
+        self.assertEqual(result["exact_sequence_accuracy"], 0.0)
 
     def test_interventions_operate_on_copy_without_mutating_original(self):
         original = TransformerG0(_config(8), seed=11)
@@ -40,7 +48,7 @@ class NovaG012CausalInterventionTests(unittest.TestCase):
         self.assertGreaterEqual(result["token_accuracy"], 0.0)
         self.assertLessEqual(result["token_accuracy"], 1.0)
         self.assertEqual(result["sequences"], len(compositions))
-        self.assertEqual(result["tokens"], sum(len(row) - (3 + 1) for row in compositions))
+        self.assertEqual(result["tokens"], sum(len(row) - (3 + 2) for row in compositions))
 
     def test_report_is_reproducible_and_keeps_all_interventions(self):
         first = build_report((11,), epochs=1, model_sizes=(8,))
