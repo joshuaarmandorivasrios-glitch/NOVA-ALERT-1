@@ -44,7 +44,7 @@ class ApprovedDialogueLoaderTests(unittest.TestCase):
             load_approved_dialogues(self.write_jsonl([record(review="needs_revision")]))
 
     def test_rejects_pending_license_review(self):
-        with self.assertRaisesRegex(ValueError, "Licencia no aprobada"):
+        with self.assertRaisesRegex(ValueError, "licencia no aprobada"):
             load_approved_dialogues(self.write_jsonl([record(license_review="pending")]))
 
     def test_rejects_malformed_json(self):
