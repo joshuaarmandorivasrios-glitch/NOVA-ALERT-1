@@ -162,3 +162,12 @@ Se publicó una primera implementación en `nova_agent/`, separada del modelo ex
 **Estado de validación:** el usuario ejecutó las pruebas J1 en Termux y confirmó **13/13 aprobadas**. La suite completa y CI siguen pendientes.
 
 **J2 — adaptador de proyectos (2026-12-27):** se publicó `nova_agent/project_adapter.py` con `inspect_project`, `read_file`, `git_status` y `propose_patch`. Solo accede a raíces declaradas explícitamente; rechaza traversal, symlinks, rutas sensibles comunes, binarios y archivos mayores de 128 KiB. Git status usa un comando fijo de solo lectura. Las propuestas de parche devuelven un diff con hash de origen y nunca escriben. Se añadieron pruebas en `tests/test_nova_agent_project_adapter.py`; ejecución local pendiente.\n\n**Siguiente paso:** validar J2 en Termux. La ejecución de tests de proyectos, terminal libre, escritura y aplicación automática de parches siguen fuera de alcance hasta diseñar y probar aislamiento real.
+
+
+## 10. J2 validado y diagnóstico previo de sandbox (2026-12-27)
+
+El adaptador J2 se sincronizó y probó en Termux: **27/27 pruebas J1 + J2 aprobadas**. Sus capacidades siguen limitadas a inspección, lectura, estado Git de solo lectura y vista previa de diffs.
+
+Se añadió J2.2 como diagnóstico pasivo del entorno en `nova_agent/sandbox_probe.py`. Consulta la presencia de posibles herramientas de aislamiento y algunos indicadores del kernel, sin ejecutar binarios ni modificar el sistema.
+
+**Puerta pendiente:** ejecutar el diagnóstico en el Android/Termux real, revisar los resultados y decidir si existe una opción técnicamente defendible. No se habilitará ejecución de código de proyectos por detectar simplemente un binario. Si no puede garantizarse aislamiento suficiente, esa función permanecerá deshabilitada en Android y se estudiará una alternativa remota, explícita y separada.
