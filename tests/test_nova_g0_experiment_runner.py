@@ -1,4 +1,6 @@
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -23,6 +25,14 @@ def write_dialogues(path, count=8, *, review="approved", license_review="approve
 
 
 class DialogueExperimentRunnerTests(unittest.TestCase):
+    def test_cli_self_test_runs_when_invoked_as_script(self):
+        script = Path(__file__).resolve().parents[1] / "scripts" / "run_nova_g0_dialogue_experiment.py"
+        result = subprocess.run(
+            [sys.executable, str(script), "--self-test", "--epochs", "1"],
+            cwd=Path(__file__).resolve().parents[1],
+            check=True, capture_output=True, text=True, timeout=30,
+        )
+        self.assertIn("NOVA G0.2 SELF-TEST COMPLETADO", result.stdout)
     def test_end_to_end_reports_each_epoch_and_generates_from_held_out(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

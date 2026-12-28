@@ -4,9 +4,15 @@ Los datos, checkpoints e informes se escriben en una carpeta local fuera del
 repositorio. --self-test crea únicamente datos sintéticos temporales.
 """
 from __future__ import annotations
-import argparse, hashlib, json, os, shutil, tempfile
+import argparse, hashlib, json, os, shutil, sys, tempfile
 from pathlib import Path
 from typing import Any
+
+# Al ejecutar este archivo directamente, Python coloca scripts/ en sys.path.
+# Añadimos la raíz del repositorio para que nova_g0/ sea importable en Termux.
+_REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+if str(_REPOSITORY_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPOSITORY_ROOT))
 
 from nova_g0.byte_tokenizer import ByteTokenizer
 from nova_g0.dialogue_data import load_approved_dialogues
