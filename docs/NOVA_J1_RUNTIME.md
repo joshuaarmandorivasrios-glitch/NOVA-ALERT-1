@@ -27,7 +27,7 @@ Las herramientas iniciales planeadas siguen siendo contratos para fases posterio
 Ejecutar:
 
 ```bash
-python -m unittest tests.test_nova_agent_runtime -v
+python -m unittest discover -s tests -p 'test_nova_agent_runtime.py' -v
 ```
 
 Las pruebas cubren simulación, allowlist, argumentos, aprobación sensible, bloqueo crítico, evidencia de verificación, aislamiento de excepciones y registro sin contenido privado.
