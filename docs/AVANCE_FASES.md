@@ -968,7 +968,8 @@ Documento: `docs/NOVA_PERSONAL_AGENT_JARVIS_ROADMAP.md`.
 - [x] Descartar el plan al cancelar o completar; no persistir historial ni mensajes.
 - [x] Añadir tests/test_nova_agent_conversation.py y docs/NOVA_J2_5_CONVERSATION_SESSION.md.
 - [x] Exportar ConversationSession desde nova_agent.
-- [ ] Ejecutar la suite completa local en Termux y revisar CI.
+- [x] GitHub Actions run 52233012903: suite combinada J1–J2.5 **79/79 aprobadas**.
+- [ ] Ejecutar la suite completa local en Termux.
 
 **Límite:** J2.5 solo gestiona conversación y confirmación de consultas de solo lectura. No es interfaz gráfica, no está conectado a G0, no añade memoria persistente, escritura, terminal, ejecución de código, Android ni voz. La ejecución de código de proyectos sigue deshabilitada.
 
