@@ -905,6 +905,7 @@ Documento: `docs/NOVA_PERSONAL_AGENT_JARVIS_ROADMAP.md`.
 - [x] Crear `nova_agent/sandbox_probe.py`: diagnóstico pasivo de binarios candidatos, namespaces visibles y cgroup v2.
 - [x] Añadir cinco pruebas unitarias del diagnóstico pasivo.
 - [x] Documentar límites y puerta de aceptación en `docs/NOVA_J2_2_SANDBOX_ASSESSMENT.md`.
+- [x] GitHub Actions: suite combinada J1 + J2 + J2.2 **32/32 aprobadas** (run 52231260658).
 - [ ] Ejecutar en Termux el diagnóstico pasivo y sus cinco pruebas.
 - [ ] Evaluar el resultado real antes de elegir backend de aislamiento.
 
