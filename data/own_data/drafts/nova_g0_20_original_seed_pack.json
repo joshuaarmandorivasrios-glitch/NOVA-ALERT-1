@@ -26,6 +26,14 @@
         "operator": "+",
         "b": 28,
         "expected": 45
+      },
+      "quality": {
+        "review_status": "pending"
+      },
+      "provenance": {
+        "content_origin": "original_synthetic_authored",
+        "license": "TBD",
+        "license_review": "pending"
       }
     },
     {
@@ -48,6 +56,14 @@
         "operator": "/",
         "b": 12,
         "expected": 12
+      },
+      "quality": {
+        "review_status": "pending"
+      },
+      "provenance": {
+        "content_origin": "original_synthetic_authored",
+        "license": "TBD",
+        "license_review": "pending"
       }
     },
     {
@@ -72,6 +88,14 @@
         "then_operator": "-",
         "then_value": 14,
         "expected": 58
+      },
+      "quality": {
+        "review_status": "pending"
+      },
+      "provenance": {
+        "content_origin": "original_synthetic_authored",
+        "license": "TBD",
+        "license_review": "pending"
       }
     },
     {
@@ -95,6 +119,14 @@
           "poner a prueba",
           "evidencia"
         ]
+      },
+      "quality": {
+        "review_status": "pending"
+      },
+      "provenance": {
+        "content_origin": "original_synthetic_authored",
+        "license": "TBD",
+        "license_review": "pending"
       }
     },
     {
@@ -118,6 +150,14 @@
           "otra copia",
           "recuperar la información"
         ]
+      },
+      "quality": {
+        "review_status": "pending"
+      },
+      "provenance": {
+        "content_origin": "original_synthetic_authored",
+        "license": "TBD",
+        "license_review": "pending"
       }
     },
     {
@@ -141,6 +181,14 @@
           "consultar o cambiar",
           "puntos = 10"
         ]
+      },
+      "quality": {
+        "review_status": "pending"
+      },
+      "provenance": {
+        "content_origin": "original_synthetic_authored",
+        "license": "TBD",
+        "license_review": "pending"
       }
     },
     {
@@ -166,6 +214,14 @@
           "mañana",
           "archivo principal"
         ]
+      },
+      "quality": {
+        "review_status": "pending"
+      },
+      "provenance": {
+        "content_origin": "original_synthetic_authored",
+        "license": "TBD",
+        "license_review": "pending"
       }
     },
     {
@@ -191,6 +247,14 @@
           "prueba pequeña",
           "evidencia"
         ]
+      },
+      "quality": {
+        "review_status": "pending"
+      },
+      "provenance": {
+        "content_origin": "original_synthetic_authored",
+        "license": "TBD",
+        "license_review": "pending"
       }
     },
     {
@@ -216,6 +280,14 @@
           "10 minutos",
           "viernes"
         ]
+      },
+      "quality": {
+        "review_status": "pending"
+      },
+      "provenance": {
+        "content_origin": "original_synthetic_authored",
+        "license": "TBD",
+        "license_review": "pending"
       }
     },
     {
@@ -247,6 +319,14 @@
           "decisión aprobada",
           "nueva agenda"
         ]
+      },
+      "quality": {
+        "review_status": "pending"
+      },
+      "provenance": {
+        "content_origin": "original_synthetic_authored",
+        "license": "TBD",
+        "license_review": "pending"
       }
     },
     {
@@ -278,6 +358,14 @@
           "martes",
           "presentación oral"
         ]
+      },
+      "quality": {
+        "review_status": "pending"
+      },
+      "provenance": {
+        "content_origin": "original_synthetic_authored",
+        "license": "TBD",
+        "license_review": "pending"
       }
     },
     {
@@ -309,6 +397,14 @@
           "reparación terminada",
           "costo"
         ]
+      },
+      "quality": {
+        "review_status": "pending"
+      },
+      "provenance": {
+        "content_origin": "original_synthetic_authored",
+        "license": "TBD",
+        "license_review": "pending"
       }
     },
     {
@@ -339,6 +435,14 @@
           "documento aprobado",
           "reunión"
         ]
+      },
+      "quality": {
+        "review_status": "pending"
+      },
+      "provenance": {
+        "content_origin": "original_synthetic_authored",
+        "license": "TBD",
+        "license_review": "pending"
       }
     },
     {
@@ -370,6 +474,14 @@
           "presupuesto",
           "participantes"
         ]
+      },
+      "quality": {
+        "review_status": "pending"
+      },
+      "provenance": {
+        "content_origin": "original_synthetic_authored",
+        "license": "TBD",
+        "license_review": "pending"
       }
     },
     {
@@ -399,6 +511,14 @@
           "jueves",
           "cancelado"
         ]
+      },
+      "quality": {
+        "review_status": "pending"
+      },
+      "provenance": {
+        "content_origin": "original_synthetic_authored",
+        "license": "TBD",
+        "license_review": "pending"
       }
     },
     {
@@ -424,6 +544,14 @@
           "sum(numeros)",
           "len(numeros)"
         ]
+      },
+      "quality": {
+        "review_status": "pending"
+      },
+      "provenance": {
+        "content_origin": "original_synthetic_authored",
+        "license": "TBD",
+        "license_review": "pending"
       }
     },
     {
@@ -447,6 +575,14 @@
           "numero % 2 == 0",
           "return"
         ]
+      },
+      "quality": {
+        "review_status": "pending"
+      },
+      "provenance": {
+        "content_origin": "original_synthetic_authored",
+        "license": "TBD",
+        "license_review": "pending"
       }
     },
     {
@@ -471,6 +607,14 @@
           "caracter in vocales",
           "return sum"
         ]
+      },
+      "quality": {
+        "review_status": "pending"
+      },
+      "provenance": {
+        "content_origin": "original_synthetic_authored",
+        "license": "TBD",
+        "license_review": "pending"
       }
     }
   ],
