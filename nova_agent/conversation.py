@@ -146,7 +146,10 @@ class ConversationSession:
                     planning=pending.planning,
                     reason="authorized_project_id_required",
                 )
-            combined = f"{pending.request} proyecto {matches[0]}"
+            if "proyecto" in pending.request.casefold().split():
+                combined = f"{pending.request} {matches[0]}"
+            else:
+                combined = f"{pending.request} proyecto {matches[0]}"
         else:
             combined = f"{pending.request} {reply}"
 
