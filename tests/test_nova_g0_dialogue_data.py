@@ -107,7 +107,9 @@ class DialogueTargetMaskTests(unittest.TestCase):
         example = examples[0]
         self.assertGreater(example.supervised_tokens, 0)
         self.assertEqual(sum(example.target_mask), len(self.tokenizer.encode("Es 4.")))
-        self.assertTrue(all(not flag for flag in example.target_mask[:0]))
+        first_target = len(example.token_ids) - example.supervised_tokens
+        self.assertTrue(all(not flag for flag in example.target_mask[:first_target - 1]))
+        self.assertTrue(all(example.target_mask[first_target - 1:]))
 
     def test_inputs_fit_model_context(self):
         examples = build_dialogue_training_examples(
