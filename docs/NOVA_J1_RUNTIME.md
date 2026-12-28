@@ -14,7 +14,7 @@ Se añade `nova_agent` separado de `nova_g0`. El runtime ofrece:
 - Modo simulación por defecto (`dry_run=True`), que nunca llama handlers.
 - Verificación conservadora: éxito no equivale a tarea completada; exige evidencia declarada por el handler.
 - Registro JSONL local opcional con metadatos mínimos; no guarda argumentos, salidas, rutas ni contenido privado.
-- Errores de handlers resumidos sin filtrar excepciones o rutas internas.
+- Errores de handlers resumidos sin filtrar excepciones o rutas internas. Las salidas de handlers exitosos se devuelven al llamador; nunca se copian al diario de auditoría.
 
 ## Límites deliberados
 
