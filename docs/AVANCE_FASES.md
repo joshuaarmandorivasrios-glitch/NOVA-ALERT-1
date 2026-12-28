@@ -910,3 +910,18 @@ Documento: `docs/NOVA_PERSONAL_AGENT_JARVIS_ROADMAP.md`.
 - [ ] Evaluar el resultado real antes de elegir backend de aislamiento.
 
 **Límite:** J2.2 no ejecuta código ni tests de proyectos. La presencia de `proot`, `unshare`, namespaces o cgroups no se considera prueba de sandbox seguro. `execution_enabled` permanece siempre en `false`. No existe todavía `run_tests_sandboxed`.
+
+
+## NOVA Personal — J2.2 validado en Termux y J2.3 política fail-closed (2026-12-27)
+
+- [x] Usuario sincronizó hasta `a5df2f2`.
+- [x] Usuario ejecutó J1 + J2 + J2.2 en Termux: **32/32 pruebas aprobadas**.
+- [x] Diagnóstico real Android 13 ARM64: `proot` y `unshare` presentes; namespaces visibles (`cgroup`, `mnt`, `net`, `uts`); cgroup v2 no visible.
+- [x] Conservar `execution_enabled=false`: la presencia de binarios/namespaces no acredita aislamiento efectivo.
+- [x] Crear `nova_agent/execution_gate.py`, contrato que falla cerrado y exige evidencia de backend confiable, aislamiento de filesystem/procesos, red deshabilitada, límites de recursos, workspace temporal, fuente de solo lectura, timeout y salida limitada.
+- [x] Añadir siete pruebas de política; incluso evidencia completa no habilita ejecución porque el runner todavía no existe.
+- [x] Exportar el contrato desde `nova_agent` y documentar `docs/NOVA_J2_3_EXECUTION_GATE.md`.
+- [ ] Ejecutar en Termux la suite combinada J1 + J2 + J2.2 + J2.3.
+- [ ] Decidir backend solo después de verificar aislamiento real; no activar ejecución en Android por ahora.
+
+**Límite:** no existe `run_tests_sandboxed`, no se ejecutan comandos de proyectos y no se considera `proot` una sandbox fuerte. La política J2.3 es un contrato de decisión, no una frontera de seguridad ni un ejecutor.
