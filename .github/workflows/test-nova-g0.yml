@@ -9,6 +9,7 @@ on:
       - "nova_g0/**"
       - "tests/test_nova_g0_*.py"
       - "scripts/prepare_nova_g0_corpus.py"
+      - "scripts/prepare_nova_g0_spanish_dataset.py"
       - "scripts/run_nova_g0_*.py"
       - "docs/NOVA_G0_*.md"
       - ".github/workflows/test-nova-g0.yml"
@@ -19,6 +20,7 @@ on:
       - "nova_g0/**"
       - "tests/test_nova_g0_*.py"
       - "scripts/prepare_nova_g0_corpus.py"
+      - "scripts/prepare_nova_g0_spanish_dataset.py"
       - "scripts/run_nova_g0_*.py"
       - "docs/NOVA_G0_*.md"
       - ".github/workflows/test-nova-g0.yml"
@@ -105,3 +107,6 @@ jobs:
         run: python scripts/run_nova_g0_13_learning_schedule.py
       - name: Pruebas G0.13 de estrategias de aprendizaje
         run: python -m unittest tests.test_nova_g0_13_learning_schedule -v
+
+      - name: Pruebas G0.14 de importación segura del corpus español
+        run: python -m unittest tests.test_nova_g0_spanish_dataset -v

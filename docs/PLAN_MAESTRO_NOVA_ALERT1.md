@@ -1042,3 +1042,12 @@ G0.13 compara dos políticas de optimización manteniendo constantes arquitectur
 La implementación está en `scripts/run_nova_g0_13_learning_schedule.py`, con pruebas en `tests/test_nova_g0_13_learning_schedule.py`, documento `docs/NOVA_G0_13_LEARNING_SCHEDULE.md` y ejecución integrada en CI. **Estado al publicar este addendum: pendiente de CI y validación local; no existe ganador ni pesos promovidos.**
 
 La ejecución corregida de G0.12 también debe repetirse para reemplazar las métricas anteriores afectadas por el objetivo composicional no identificable. Se mantienen intactos los pesos estables, la arquitectura y el corpus. El piloto V3 continúa bloqueado hasta revisión editorial y de licencia.
+
+
+## G0.14 — preparar corpus español con puerta de revisión (2026-12-28)
+
+Se prepara un adaptador para SFT-General-Spanish-50K v1.0.0. La fuente declara CC BY 4.0 y contenido editorial sintético original; NOVA conserva atribución, URL y cambios. Los hashes y tamaños de los tres JSONL quedan fijados a la release publicada para impedir importar silenciosamente otra versión.
+
+El adaptador conserva train/validation/test por separado, elimina mensajes system, convierte únicamente los turnos user/assistant al esquema propio y aplica comprobaciones de estructura, origen declarado, licencia declarada, duplicados y señales de privacidad. La salida se marca siempre como pendiente de revisión editorial y de licencia. No se entrena ni se habilita la carga de registros pendientes.
+
+**Puerta obligatoria:** revisar manualmente calidad, factualidad, sesgos, datos sensibles y condiciones de atribución; aprobar registros explícitamente; mantener validation/test reservados. La licencia CC BY 4.0 no equivale a garantía automática de idoneidad comercial del producto. Una futura colección hondureña/centroamericana se revisará por separado.

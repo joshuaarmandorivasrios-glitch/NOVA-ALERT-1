@@ -1145,3 +1145,14 @@ Se implementó un primer experimento posterior a G0.12 enfocado en una intervenc
 **Estado:** implementación publicada; pendiente CI y ejecución local. No hay todavía un resultado ganador ni se promueven pesos. El fixture es sintético y no mide comprensión del español. No se cargan corpus conversacionales ni el piloto V3 pendiente.
 
 **Siguiente paso:** validar G0.12 corregido ejecutando su auditoría completa y revisar los resultados comparativos G0.13 antes de decidir si el decay merece una siguiente prueba.
+
+
+### G0.14 — adaptador de corpus español a revisión (2026-12-28)
+
+- Se añade un importador fijado a SFT-General-Spanish-50K v1.0.0 con verificación SHA-256 y tamaño para train/validation/test.
+- Se conservan los splits, se elimina el mensaje system y se validan estructura, licencia declarada, origen, atribución, duplicados y señales automáticas de privacidad.
+- La salida es compatible con el esquema de diálogos de NOVA, pero mantiene `review_status=pending` y `license_review=pending`.
+- El importador no descarga, no aprueba, no entrena y no modifica pesos. Los archivos externos permanecen fuera del repositorio.
+- Se agregan pruebas unitarias y ejecución en GitHub Actions.
+
+**Estado al publicar:** implementación preparada; pendientes pruebas locales en Termux, CI y revisión editorial/licencia del conjunto. No se autoriza todavía entrenar con estos registros.
