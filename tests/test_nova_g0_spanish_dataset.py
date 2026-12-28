@@ -88,7 +88,7 @@ class SpanishDatasetImportTests(unittest.TestCase):
 
     def test_rejects_duplicate_ids_and_duplicate_dialogues_across_splits(self):
         repeated_id = sample("same-id", "train")
-        repeated_dialogue = sample("same-id", "validation")
+        repeated_dialogue = sample("different-id", "validation")
         unique = sample("unique", "test", messages=[
             {"role": "system", "content": "system"},
             {"role": "user", "content": "¿Cómo se organiza una biblioteca?"},
