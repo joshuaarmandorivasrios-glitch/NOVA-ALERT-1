@@ -1,6 +1,6 @@
 # NOVA Personal — J2.5 sesión conversacional segura
 
-**Estado:** implementación publicada en GitHub; validación local en Termux pendiente.
+**Estado:** implementación publicada; GitHub Actions confirmó 79/79 pruebas combinadas J1–J2.5. Validación local en Termux pendiente.
 **Base:** J2.4 (RequestPlanner + AgentRuntime).
 **Alcance:** administrar una aclaración pendiente, mostrar un plan antes de actuar y exigir confirmación explícita separada.
 
