@@ -963,3 +963,8 @@ Se añadió nova_g0/dialogue_data.py con:
 
 No añadir más respuestas fijas ni expandir reglas de intención como sustituto del modelo. Las respuestas de prueba pueden existir como fixtures, pero la capacidad lingüística debe provenir de pesos aprendidos y evaluaciones reservadas. El agente JARVIS queda como una capa separada que se conectará cuando el cerebro tenga capacidad suficiente.
 
+
+
+## G0.6 — alinear supervisión y evaluación contextual
+
+Se identificó una limitación metodológica en G0.5: la primera transición de cada secuencia se incluía en la pérdida de entrenamiento, aunque una predicción basada en un solo token no puede identificar el incremento modular. G0.6 compara el objetivo anterior con una máscara que excluye únicamente ese primer objetivo, conserva todos los tokens como contexto y mide ambos modelos sobre los mismos objetivos contextuales. También compara presupuestos de 240 y 960 actualizaciones, con semillas emparejadas y las siete reglas reservadas por turno. Es un diagnóstico sintético; no mide español ni cambia la arquitectura o los pesos de producción. Validar primero localmente y en GitHub Actions antes de interpretar resultados.

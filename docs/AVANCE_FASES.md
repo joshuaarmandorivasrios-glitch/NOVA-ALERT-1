@@ -1005,3 +1005,16 @@ Documento: `docs/NOVA_PERSONAL_AGENT_JARVIS_ROADMAP.md`.
 - [ ] Analizar tendencia de pérdidas y revisar manualmente la generación; no promover el modelo por una sola corrida.
 
 **Alcance:** experimento técnico pequeño, byte-level y desde pesos aleatorios. No demuestra todavía calidad conversacional. El piloto V3 sigue bloqueado hasta aprobación editorial y de licencia.
+
+
+### NOVA G0.6 — alineación del objetivo y presupuesto
+
+- [x] Detectar que G0.5 entrenaba también la primera transición, aunque su incremento no puede inferirse a partir de un solo token.
+- [x] Crear una comparación controlada entre el objetivo next-token completo y una máscara que excluye solo ese primer objetivo ambiguo.
+- [x] Mantener iguales los objetivos contextuales de evaluación, las semillas y las reglas reservadas.
+- [x] Añadir presupuestos emparejados de 240 y 960 actualizaciones, con cero solapamiento de transiciones.
+- [x] Integrar experimento y pruebas al workflow de G0.
+- [ ] Ejecutar G0.6 en Termux y analizar pérdida/exactitud por objetivo y presupuesto.
+- [ ] Confirmar CI del nuevo commit.
+
+**Límite:** benchmark modular sintético; no mide comprensión del español ni capacidad conversacional. No cambiar arquitectura ni pesos de producción con estos resultados.
