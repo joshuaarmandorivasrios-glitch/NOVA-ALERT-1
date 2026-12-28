@@ -60,7 +60,7 @@ def _score(model,rows,first_target=2):
         logits=model.forward(ids[:-1]).astype(np.float64)
         targets=ids[1:]
         start=max(1,first_target)
-        selected=logits[start-1:]; expected=targets[start:]
+        selected=logits[start:]; expected=targets[start:]
         if len(expected)==0 or len(selected)!=len(expected): raise ValueError("sin objetivos evaluables")
         shifted=selected-np.max(selected,axis=-1,keepdims=True)
         log_probs=shifted-np.log(np.exp(shifted).sum(axis=-1,keepdims=True))
@@ -74,7 +74,7 @@ def _shift(rows,count):
     return [[(7+i+j)%VOCAB_SIZE for j in range(count)]+row for i,row in enumerate(rows)]
 
 def _composition_metrics(model,rows,shift=0):
-    return _score(model,_shift(rows,shift),first_target=SWITCH_AFTER+1+shift)
+    return _score(model,_shift(rows,shift),first_target=SWITCH_AFTER+shift)
 
 def _triple_coverage(train,compositions):
     seen={(r[i-2],r[i-1],r[i]) for r in train for i in range(2,len(r))}
