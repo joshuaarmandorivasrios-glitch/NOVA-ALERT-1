@@ -929,3 +929,14 @@ La posible distribución pública o monetización queda fuera del alcance inmedi
 Documento de arquitectura: `docs/NOVA_PERSONAL_AGENT_JARVIS_ROADMAP.md`.
 
 **Siguiente paso:** después de validar el piloto de programación, diseñar contratos tipados para herramientas iniciales de lectura de proyectos, lectura de archivos, propuesta de parches, ejecución aislada de pruebas, estado Git y verificación de resultados. Empezar con lectura y borradores; no habilitar ejecución irrestricta.
+
+
+## Addendum — NOVA Personal J2.3 validado (2026-12-27)
+
+El usuario sincronizó `feat/nova-professional-experience` hasta `8bd3a5b` y ejecutó en Termux la suite combinada `python -m unittest discover -s tests -p 'test_nova_agent_*.py' -v`: **39 tests, OK**. GitHub Actions run `52231538970`, job `agent-tests`, también terminó con `success`.
+
+J2.3 cierra la puerta de política fail-closed, no la ejecución. `ExecutionGate` exige evidencia de backend confiable y controles de aislamiento; aun con evidencia completa devuelve `allowed=false` porque el runner no está implementado. No se ejecuta código de proyectos, no se habilita `proot`/`unshare` y no se trata GitHub Actions como sandbox para datos privados. El diagnóstico Android sigue sin demostrar aislamiento suficiente, por lo que no se habilita ejecución local en Termux.
+
+Las carpetas locales `audits/` y `__pycache__/` observadas por el usuario permanecen sin seguimiento y no se modificaron.
+
+**Siguiente paso recomendado:** diseñar la etapa de interpretación y planificación de solicitudes naturales hacia planes tipados, junto con la verificación de herramientas de solo lectura. Mantener `propose_patch` como vista previa y no introducir ejecución hasta contar con un backend de aislamiento real y verificado.
