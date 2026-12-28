@@ -1198,3 +1198,8 @@ Se implementó un primer experimento posterior a G0.12 enfocado en una intervenc
 - [ ] Revisar manualmente los 12 diálogos y decidir licencia/condiciones de uso antes de cualquier aprobación.
 
 **Estado:** borradores locales del repositorio; revisión editorial pendiente, licencia TBD/pending, cero registros aprobados y entrenamiento bloqueado. Las comprobaciones de términos no prueban comprensión semántica. El paquete no está conectado al cargador ni al entrenador y no modifica pesos.
+
+
+## G0.22 — banco contextual original de tres turnos (2026-12-28)
+
+Se incorpora un banco separado de 16 diálogos originales, dos por cada una de ocho familias: continuidad de contexto, actualización de restricciones, aclaración/desambiguación, seguimiento de estado, incertidumbre/límites, razonamiento multidato, fidelidad/transformación y adaptación de estilo. Cada diálogo contiene tres turnos user/assistant y 48 respuestas assistant quedan sujetas a anclajes literales. El validador fail-closed comprueba estructura, roles, cobertura, IDs, anclajes, duplicación de respuestas finales, privacidad heurística y procedencia. Los anclajes no sustituyen revisión semántica humana. Revisión editorial y licencia permanecen pendientes; no se aprueba contenido, no se habilita entrenamiento y no se modifican pesos ni checkpoints.
