@@ -1001,3 +1001,24 @@ El entrenamiento usa únicamente reglas modulares sintéticas. Los fixtures espa
 
 **Criterio de decisión:** analizar conjuntamente las brechas train/validation/composition/free-run, cobertura local, sensibilidad posicional, memoria y diferencias entre tamaños. G0.11 produce un mapa de síntomas e hipótesis; no atribuye una causa raíz única sin evidencia ni promueve automáticamente una arquitectura.
 
+
+
+## G0.12 — Auditoría causal por intervenciones
+
+**Estado:** [~] Implementada y publicada en la rama de desarrollo; pendiente de ejecución local y confirmación de CI.
+
+### Objetivo
+Distinguir qué componentes y qué alcance de contexto contribuyen al rendimiento del Transformer G0 en el fixture modular sintético, sin modificar la arquitectura ni promover pesos.
+
+### Experimentos
+- Modelo base con el mismo presupuesto, semillas y particiones que G0.11.
+- Ablación de embeddings posicionales, salida de atención y salida de MLP, cada una sobre una copia profunda independiente del modelo entrenado.
+- Comparación de predicción composicional con prefijo completo frente a una ventana de los dos últimos tokens.
+- Control oráculo algorítmico con exactitud esperada de 100% para verificar que el fixture y el evaluador son resolubles.
+- Métricas por semilla, huellas de particiones, presupuesto de actualizaciones y comprobación de parámetros finitos.
+
+### Interpretación y límites
+Las ablaciones son intervenciones diagnósticas dentro de este fixture; no prueban causalidad universal ni comprensión lingüística. Un componente cuya ablación no empeore el resultado puede no estar siendo utilizado, ser redundante o quedar oculto por el bajo rendimiento base. El oráculo conoce explícitamente las reglas y no es un modelo neuronal. No se usan conversaciones privadas ni el piloto V3 pendiente.
+
+### Criterio de cierre
+Ejecutar la auditoría local y en CI, revisar las métricas por semilla y decidir con evidencia qué componente requiere una investigación o cambio posterior.
