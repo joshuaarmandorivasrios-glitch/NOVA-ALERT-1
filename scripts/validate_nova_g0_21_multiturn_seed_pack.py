@@ -19,7 +19,7 @@ def validate_pack(path:str|Path)->dict:
  if pack.get("training_enabled") is not False: raise ValueError("training_enabled debe ser false.")
  policy=pack.get("policy")
  if not isinstance(policy,dict) or policy.get("editorial_review")!="pending" or policy.get("license_review")!="pending" or policy.get("approved_records_created")!=0 or policy.get("training_eligible") is not False or policy.get("training_started") is not False: raise ValueError("política editorial/licencia/entrenamiento no segura.")
- records=pack.get("records)
+ records=pack.get("records")
  if not isinstance(records,list) or not records: raise ValueError("records debe ser lista no vacía.")
  ids=set(); answers=set(); counts=Counter(); turns=0
  for index,record in enumerate(records,1):
