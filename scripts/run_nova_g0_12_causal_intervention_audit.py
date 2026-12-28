@@ -40,9 +40,9 @@ def _accuracy_for_context(model: TransformerG0, rows: list[list[int]], *, window
     correct = total = exact = 0
     per_sequence = []
     for row in rows:
-        expected = row[SWITCH_AFTER + 1 :]
+        expected = row[SWITCH_AFTER + 2 :]
         predicted = []
-        for target_index in range(SWITCH_AFTER + 1, len(row)):
+        for target_index in range(SWITCH_AFTER + 2, len(row)):
             prefix = row[:target_index]
             if window is not None:
                 prefix = prefix[-window:]
@@ -84,11 +84,10 @@ def _oracle_accuracy(rows: list[list[int]]) -> dict[str, Any]:
     for row in rows:
         expected = row[SWITCH_AFTER + 1 :]
         predicted = []
-        first_increment = (row[1] - row[0]) % 8
         second_increment = (row[SWITCH_AFTER + 1] - row[SWITCH_AFTER]) % 8
-        for transition in range(SWITCH_AFTER + 1, len(row)):
-            increment = second_increment if transition > SWITCH_AFTER else first_increment
-            predicted.append((row[transition - 1] + increment) % 8)
+        # The first second-rule token is observed context, not a predictable target.
+        for transition in range(SWITCH_AFTER + 2, len(row)):
+            predicted.append((row[transition - 1] + second_increment) % 8)
         matches = sum(a == b for a, b in zip(predicted, expected))
         correct += matches
         total += len(expected)
