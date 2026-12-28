@@ -35,5 +35,5 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Ejecutar pruebas de NOVA Personal J1 + J2 + J2.2 + J2.3 + J2.4
+      - name: Ejecutar pruebas de NOVA Personal J1 + J2 + J2.2 + J2.3 + J2.4 + J2.5
         run: python -m unittest discover -s tests -p 'test_nova_agent_*.py' -v
