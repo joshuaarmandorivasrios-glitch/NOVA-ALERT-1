@@ -32,7 +32,7 @@ python -m unittest discover -s tests -p 'test_nova_agent_runtime.py' -v
 
 Las pruebas cubren simulación, allowlist, argumentos, aprobación sensible, bloqueo crítico, evidencia de verificación, aislamiento de excepciones y registro sin contenido privado.
 
-La suite solo se considerará validada después de ejecutarse en el entorno local/CI. Este documento no afirma que las pruebas hayan pasado.
+**Resultado local confirmado por el usuario (2026-12-27): 13/13 pruebas aprobadas en Termux.** La suite completa de Python y CI aún no están confirmadas.
 
 ## Próximas puertas
 
