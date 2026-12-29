@@ -298,6 +298,9 @@ class OriginalCorpusReviewTests(unittest.TestCase):
         corrected = next(row for row in exported if row["example_id"] == record_id)
         self.assertEqual(corrected["messages"][0]["content"], "¿Qué diferencia hay entre ahorrar e invertir?")
         self.assertEqual(corrected["provenance"]["override_version"], 1)
+        manifest = json.loads((output / "run_manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(manifest["overrides_sha256"]), 64)
+        self.assertEqual(report["overrides_sha256"], manifest["overrides_sha256"])
         self.assertFalse(report["training_started"])
 
 
