@@ -1131,3 +1131,14 @@ Se incorporó `SubwordTokenizer` como candidato experimental independiente, con 
 La ruta estable `ByteTokenizer` y los checkpoints G0 actuales permanecen intactos. El modelo existente tiene vocabulario 256; no se puede conectar un tokenizador ampliado sin cambiar dimensiones de embeddings y salida. La siguiente decisión depende de validar pruebas, medir compresión sobre material original autorizado y evaluar calidad lingüística; no se debe asumir que BPE por sí solo mejora la generación.
 
 **Estado:** implementación publicada; validación local y CI pendientes. No se aprobó ningún corpus, no se habilitó entrenamiento de pesos y no se modificaron checkpoints.
+
+
+## Addendum — G0.31: revisión humana interactiva del corpus original (2026-12-29)
+
+La estrategia original-first se mantiene como prioridad; el dataset externo G0.14 no es requisito del núcleo privado. G0.24, G0.25 y G0.26 reúnen 64 borradores originales asistidos por IA y 216 respuestas de NOVA, todavía pendientes de revisión humana.
+
+Se incorpora `scripts/review_nova_original_corpus.py` para revisar los tres paquetes desde Termux sin modificar las fuentes. Cada registro exige cinco decisiones independientes: editorial, semántica, similitud, privacidad y derechos. El historial de decisiones queda fuera del repositorio, registra hashes de origen y se invalida si cambia una fuente. La exportación exige confirmación explícita, cinco puertas aprobadas y separación por familias entre train/validation/test. La exportación no inicia entrenamiento; `nova_private.py train --confirm-training` continúa siendo una confirmación separada.
+
+Se añaden pruebas de carga de los 64 registros, decisiones obsoletas, revisión interactiva, gates pendientes, exportación, compatibilidad con el cargador privado y separación de familias. **Estado al publicar:** implementación y pruebas publicadas; ejecución local y GitHub Actions de este nuevo commit pendientes. No se ha aprobado ningún registro, exportado corpus ni entrenado el modelo.
+
+**Límites:** la revisión de derechos es una evaluación interna y no una opinión jurídica ni una garantía de exclusividad. Los escáneres de privacidad y similitud son heurísticos. Ante cualquier duda, mantener el registro pendiente. No usar conversaciones privadas ni copiar texto de terceros.
