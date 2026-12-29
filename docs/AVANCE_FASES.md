@@ -1313,3 +1313,19 @@ Límite: la caché mejora la eficiencia de inferencia en principio, pero no aume
 - [ ] Evaluar calidad lingüística con un tokenizador apto y datos aprobados antes de activar estos controles en un flujo real.
 
 **Límite:** G0.29 mejora el control de decodificación, no los pesos ni el conocimiento del modelo. No demuestra por sí solo generación coherente en español. Los corpus pendientes continúan fuera del entrenamiento.
+
+
+### G0.30 — tokenizador experimental de subpalabras (2026-12-28)
+
+- [x] Revisar en GitHub el HEAD, el tokenizador byte-level, el modelo, la generación y el plan maestro antes de implementar.
+- [x] Añadir un candidato BPE determinista con fallback de los 256 bytes UTF-8.
+- [x] Mantener codificación/decodificación reversible para español, tildes, signos y emojis.
+- [x] Añadir serialización versionada y fingerprint SHA-256 verificable.
+- [x] Exigir aprobación editorial, de licencia y privacidad por registro antes de construir merges.
+- [x] Añadir pruebas para reversibilidad, compresión, determinismo, serialización y rechazo de datos pendientes.
+- [x] Mantener ByteTokenizer, generación, checkpoints y pesos actuales sin cambios.
+- [ ] Ejecutar pruebas G0.30 y suite completa en Termux.
+- [ ] Confirmar GitHub Actions del commit final.
+- [ ] Medir compresión sobre material original aprobado y comparar calidad lingüística antes de decidir integración.
+
+**Límite:** BPE reduce IDs en secuencias frecuentes, pero no demuestra comprensión ni coherencia. Los checkpoints actuales usan vocabulario 256 y no son compatibles directamente con un vocabulario ampliado; cualquier integración requiere un modelo nuevo o migración validada. No se aprobó corpus ni se habilitó entrenamiento de pesos.
