@@ -1096,3 +1096,8 @@ G0.24 crea 24 borradores originales asistidos por IA en español general neutro,
 ## Addendum — G0.26: auditoría cruzada del corpus original
 
 G0.26 incorpora una auditoría conjunta de G0.24 y G0.25: IDs, procedencia, estados de revisión, respuestas repetidas y similitud aproximada. Las coincidencias se reportan como candidatos para revisión humana, nunca como plagio o rechazo automático. La auditoría falla de forma cerrada ante un intento de habilitar entrenamiento, pero no modifica el corpus ni los parámetros del modelo. Ejecutar el auditor y sus pruebas desde el workflow G0. La revisión humana, semántica, privacidad y derechos siguen siendo obligatorias.
+
+
+### G0.26 — diálogos de seis turnos y auditoría consolidada
+
+Se agregan 16 diálogos originales asistidos por IA en español general neutro, con seis turnos por diálogo y ocho familias conversacionales. El paquete incluye validación de estructura, roles, anclajes por turno, procedencia, privacidad heurística y bloqueo de entrenamiento. La auditoría cruzada consolida G0.24, G0.25 y G0.26, identifica IDs repetidos, respuestas exactas reutilizadas y candidatos aproximados para revisión humana. El resultado de similitud no es una decisión automática de plagio ni una aprobación editorial. Los 64 diálogos y 216 respuestas contabilizados son borradores, no material aprobado. Revisiones y derechos siguen pendientes; entrenamiento bloqueado.
