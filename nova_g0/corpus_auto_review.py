@@ -10,7 +10,7 @@ from nova_g0.privacy import scan_sensitive_text
 REPORT_SCHEMA = "nova-original-corpus-auto-review-v1"
 DEFAULT_THRESHOLD = 0.92
 MAX_PAIRS = 500
-REPEATED = re.compile(r"\b([\wáéíóúüñ]{3,})\s+\1\b", re.I)
+REPEATED = re.compile(r"\b([\wáéíóúüñ]{2,})\s+\1\b", re.I)
 DIVISION = re.compile(r"\b(\d{1,6})\s+dividido\s+entre\s+(\d{1,6})\s+(?:es|da|son)\s+(\d{1,6})\b", re.I)
 PLACEHOLDER = re.compile(r"\[(?:nombre|apellido|correo|email|teléfono|telefono|dirección|direccion|contraseña|password|dato|pendiente|insertar|completar)[^\]]*\]", re.I)
 EUPHONY = re.compile(r"\bahorrar\s+y\s+invertir\b", re.I)
@@ -100,7 +100,7 @@ def analyse_records(records: list[dict[str, Any]], threshold: float = DEFAULT_TH
         if not left: continue
         for right_id,right in answers[i+1:]:
             if left_id == right_id or left == right: continue
-            if abs(len(left)-len(right))/max(len(left),len(right),1) > 0.15: continue
+            if abs(len(left)-len(right))/max(len(left),len(right),1) > 0.20: continue
             score = SequenceMatcher(None,left,right,autojunk=False).ratio()
             if score >= threshold and len(near) < MAX_PAIRS:
                 near.append({"record_a":left_id,"record_b":right_id,"similarity":round(score,4)})

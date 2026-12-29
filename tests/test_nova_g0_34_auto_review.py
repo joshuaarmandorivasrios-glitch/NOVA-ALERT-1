@@ -26,7 +26,7 @@ class AutoReviewTests(unittest.TestCase):
         self.assertIn("arithmetic_claim_needs_correction",{x["code"] for x in r["findings"]})
         self.assertEqual(r["risk_level"],"high")
     def test_detects_placeholder_and_repeated_word(self):
-        r=analyse_records([make_record(answer="Hola [nombre], este es es un ejemplo.")])["records"][0]
+        r=analyse_records([make_record(answer="Hola [nombre], este ejemplo ejemplo es un ejemplo.")])["records"][0]
         codes={x["code"] for x in r["findings"]}
         self.assertTrue({"unresolved_placeholder","repeated_word_candidate"}<=codes)
     def test_suggests_but_does_not_apply_editorial_correction(self):
@@ -61,7 +61,7 @@ class AutoReviewTests(unittest.TestCase):
         self.assertEqual(r["records_analysed"],0)
         self.assertFalse(r["training_started"])
     def test_delimiter_and_word_warnings(self):
-        r=analyse_records([make_record(answer="Este es es un ejemplo (abierto.")])["records"][0]
+        r=analyse_records([make_record(answer="Este ejemplo ejemplo es un ejemplo (abierto.")])["records"][0]
         codes={x["code"] for x in r["findings"]}
         self.assertTrue({"repeated_word_candidate","unbalanced_delimiters"}<=codes)
 
