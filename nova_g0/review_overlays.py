@@ -87,7 +87,7 @@ def load_overrides(
                 raise ValueError(f"Editor inválido para {record_id}.")
             if not isinstance(event["edited_at"], str) or not event["edited_at"].strip():
                 raise ValueError(f"Fecha de corrección inválida para {record_id}.")
-            if not isinstance(event["reason"], str) or len(event["reason"]) > 500:
+            if not isinstance(event["reason"], str) or len(event["reason"]) > 500 or scan_sensitive_text(event["reason"]):
                 raise ValueError(f"Motivo de corrección inválido para {record_id}.")
             item["messages"][index]["content"] = replacement
             versions[record_id] = version
