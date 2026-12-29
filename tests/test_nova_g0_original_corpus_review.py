@@ -102,6 +102,9 @@ class OriginalCorpusReviewTests(unittest.TestCase):
 
     def test_targeted_review_can_reopen_a_rejected_record_and_keeps_history(self):
         self.write_decisions(approved=False, count=1)
+        initial = json.loads(self.decisions.read_text(encoding="utf-8").splitlines()[0])
+        initial["gates"]["editorial"] = "rejected"
+        self.decisions.write_text(json.dumps(initial, ensure_ascii=False) + "\n", encoding="utf-8")
         history = self.root / "history.jsonl"
         with patch("builtins.input", side_effect=["a", "a", "a", "a", "a", "corregido"]):
             result = review_records(
@@ -117,7 +120,8 @@ class OriginalCorpusReviewTests(unittest.TestCase):
         events = [json.loads(line) for line in history.read_text(encoding="utf-8").splitlines()]
         self.assertEqual(len(events), 1)
         self.assertEqual(events[0]["schema"], "nova-human-review-history-event-v1")
-        self.assertTrue(all(events[0]["previous_gates"][gate] == "pending" for gate in GATES))
+        self.assertEqual(events[0]["previous_gates"]["editorial"], "rejected")
+        self.assertTrue(all(events[0]["previous_gates"][gate] == "pending" for gate in GATES if gate != "editorial"))
         self.assertEqual(result["reviewed_now"], 1)
 
     def test_export_requires_explicit_confirmation(self):
