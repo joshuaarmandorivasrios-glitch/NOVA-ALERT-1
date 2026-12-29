@@ -33,7 +33,8 @@
   ],
   "allowed_content_origins": [
     "human_authored_original",
-    "ai_assisted_original_human_reviewed"
+    "ai_assisted_original_human_reviewed",
+    "ai_assisted_original_pending_human_review"
   ],
   "prohibited_content_origins": [
     "private_conversation_import",
