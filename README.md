@@ -129,6 +129,14 @@ API: `buildAnswerContext()` desde `src/web/index.js` o `bridge.buildAnswerContex
 **Límites WB-7:** organiza evidencia, no redacta respuestas ni verifica hechos. Los IDs de fuente solo son referencias locales del paquete. Alert 1 sigue siendo un clasificador de intenciones y todavía no consume este paquete. No hay entrenamiento automático.
 
 
+## G0.33 — correcciones de corpus sin modificar los paquetes originales
+
+Se incorporó `nova_g0/review_overlays.py` y el subcomando `edit` en `scripts/review_nova_original_corpus.py`. Las correcciones se guardan localmente, fuera del repositorio, como eventos JSONL versionados y encadenados por hashes. La revisión y la exportación consumen el contenido efectivo corregido; cualquier aprobación anterior del registro editado se invalida y debe repetirse. Los paquetes fuente G0.24/G0.25/G0.26 permanecen intactos.
+
+La exportación conserva el hash del diálogo y la versión del override en la procedencia. No se aprueba automáticamente ningún texto, no se suben overrides/decisiones al repositorio y no se inicia entrenamiento.
+
+Pruebas focalizadas: `python -m unittest tests.test_nova_g0_original_corpus_review -v`.
+
 ## NOVA privada funcional — runtime generativo local
 
 Se añadió un flujo experimental de entrenamiento conversacional supervisado y chat offline propio:
