@@ -22,7 +22,7 @@ Cada puerta admite `pending`, `approved` o `rejected`. Si hay duda, conserva `pe
 
 - Los paquetes G0.24/G0.25/G0.26 y la política original-first se validan antes de iniciar la revisión.
 - Las decisiones se guardan fuera del repositorio, por defecto en `~/.nova/reviews/original-corpus-decisions.jsonl`.
-- El archivo principal conserva la última decisión por ID, hash de la fuente, revisor, fecha, estados y nota breve; no copia los textos de conversación.
+- El archivo principal conserva la última decisión por ID, hash de la fuente, hash del diálogo efectivo, versión de corrección, revisor, fecha, estados y nota breve; no copia los textos de conversación.
 - Cada cambio guardado añade un evento al historial append-only `~/.nova/reviews/original-corpus-history.jsonl`, con estados anteriores y nuevos; ambos archivos permanecen fuera del repositorio.
 - Si un paquete fuente cambia, las decisiones antiguas se rechazan por hash y deben revisarse de nuevo.
 - Los paquetes originales permanecen intactos.
