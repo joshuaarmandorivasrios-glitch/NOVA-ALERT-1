@@ -193,10 +193,10 @@ class OriginalCorpusReviewTests(unittest.TestCase):
     def test_versioned_correction_keeps_original_pack_immutable(self):
         overrides = self.root / "overrides.jsonl"
         history = self.root / "history.jsonl"
-        original = self.records[0]["messages"][1]["content"]
+        original = self.records[0]["messages"][0]["content"]
         result = edit_record_message(
             record_id=self.records[0]["record_id"],
-            message_index=1,
+            message_index=0,
             replacement="¿Qué diferencia hay entre ahorrar e invertir?",
             editor_id="test-editor",
             reason="Corrección gramatical",
@@ -206,8 +206,8 @@ class OriginalCorpusReviewTests(unittest.TestCase):
         )
         effective, hashes, versions = load_effective_records(overrides)
         corrected = next(row for row in effective if row["record_id"] == self.records[0]["record_id"])
-        self.assertEqual(corrected["messages"][1]["content"], "¿Qué diferencia hay entre ahorrar e invertir?")
-        self.assertEqual(self.records[0]["messages"][1]["content"], original)
+        self.assertEqual(corrected["messages"][0]["content"], "¿Qué diferencia hay entre ahorrar e invertir?")
+        self.assertEqual(self.records[0]["messages"][0]["content"], original)
         self.assertEqual(versions[self.records[0]["record_id"]], 1)
         self.assertFalse(result["approval_invalidated"])
         self.assertTrue(overrides.is_file())
@@ -220,7 +220,7 @@ class OriginalCorpusReviewTests(unittest.TestCase):
         record_id = self.records[0]["record_id"]
         result = edit_record_message(
             record_id=record_id,
-            message_index=1,
+            message_index=0,
             replacement="Respuesta corregida y pendiente de nueva revisión.",
             editor_id="test-editor",
             reason="Mejora editorial",
@@ -240,7 +240,7 @@ class OriginalCorpusReviewTests(unittest.TestCase):
         overrides = self.root / "overrides.jsonl"
         edit_record_message(
             record_id=self.records[0]["record_id"],
-            message_index=1,
+            message_index=0,
             replacement="Primera corrección.",
             editor_id="test-editor",
             reason="Prueba",
@@ -260,7 +260,7 @@ class OriginalCorpusReviewTests(unittest.TestCase):
         self.write_decisions(approved=True)
         edit_record_message(
             record_id=record_id,
-            message_index=1,
+            message_index=0,
             replacement="¿Qué diferencia hay entre ahorrar e invertir?",
             editor_id="test-editor",
             reason="Corrección gramatical",
@@ -294,7 +294,7 @@ class OriginalCorpusReviewTests(unittest.TestCase):
         )
         exported = [json.loads(line) for line in (output / "train.approved.jsonl").read_text(encoding="utf-8").splitlines()]
         corrected = next(row for row in exported if row["example_id"] == record_id)
-        self.assertEqual(corrected["messages"][1]["content"], "¿Qué diferencia hay entre ahorrar e invertir?")
+        self.assertEqual(corrected["messages"][0]["content"], "¿Qué diferencia hay entre ahorrar e invertir?")
         self.assertEqual(corrected["provenance"]["override_version"], 1)
         self.assertFalse(report["training_started"])
 
