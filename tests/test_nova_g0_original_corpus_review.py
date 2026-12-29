@@ -19,6 +19,7 @@ class OriginalCorpusReviewTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
         self.decisions = self.root / "decisions.jsonl"
+        self.overrides = self.root / "overrides-default.jsonl"
         self.records, self.hashes = load_source_records()
 
     def tearDown(self):
@@ -54,7 +55,7 @@ class OriginalCorpusReviewTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         result = subprocess.run(
             [sys.executable, str(root / "scripts/review_nova_original_corpus.py"),
-             "report", "--decisions", str(self.decisions)],
+             "report", "--decisions", str(self.decisions), "--overrides", str(self.overrides)],
             cwd=root, capture_output=True, text=True, check=False,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -79,6 +80,7 @@ class OriginalCorpusReviewTests(unittest.TestCase):
                 decisions_path=self.decisions,
                 reviewer_id="test-reviewer",
                 limit=1,
+                overrides_path=self.overrides,
             )
         self.assertEqual(result["reviewed_now"], 1)
         saved = _load_decisions(self.decisions, self.records, self.hashes)
@@ -95,6 +97,7 @@ class OriginalCorpusReviewTests(unittest.TestCase):
                 reviewer_id="test-reviewer",
                 limit=1,
                 history_path=history,
+                overrides_path=self.overrides,
             )
         self.assertEqual(result["reviewed_now"], 0)
         self.assertEqual(result["records_skipped"], 1)
@@ -114,6 +117,7 @@ class OriginalCorpusReviewTests(unittest.TestCase):
                 limit=1,
                 record_id=self.records[0]["record_id"],
                 history_path=history,
+                overrides_path=self.overrides,
             )
         saved = _load_decisions(self.decisions, self.records, self.hashes)
         row = saved[self.records[0]["record_id"]]
@@ -133,6 +137,7 @@ class OriginalCorpusReviewTests(unittest.TestCase):
                 output_dir=self.root / "out",
                 seed=19,
                 confirm=False,
+                overrides_path=self.overrides,
             )
 
     def test_export_refuses_records_with_pending_gates(self):
@@ -143,6 +148,7 @@ class OriginalCorpusReviewTests(unittest.TestCase):
                 output_dir=self.root / "out",
                 seed=19,
                 confirm=True,
+                overrides_path=self.overrides,
             )
         self.assertFalse((self.root / "out").exists())
 
@@ -154,6 +160,7 @@ class OriginalCorpusReviewTests(unittest.TestCase):
             output_dir=output,
             seed=20261229,
             confirm=True,
+            overrides_path=self.overrides,
         )
         self.assertEqual(report["records_approved"], 64)
         self.assertEqual(sum(report["splits"].values()), 64)
@@ -187,6 +194,7 @@ class OriginalCorpusReviewTests(unittest.TestCase):
                 output_dir=output,
                 seed=19,
                 confirm=True,
+                overrides_path=self.overrides,
             )
 
 
