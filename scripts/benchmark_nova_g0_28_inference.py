@@ -9,6 +9,15 @@ import argparse
 import json
 import statistics
 import time
+import sys
+from pathlib import Path
+
+# Al ejecutar `python scripts/...py`, Python coloca scripts/ y no la raíz
+# del repositorio en sys.path. Añadimos la raíz para resolver nova_g0 sin
+# exigir PYTHONPATH ni instalación editable del proyecto.
+_REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+if str(_REPOSITORY_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPOSITORY_ROOT))
 
 from nova_g0.generation import generate
 from nova_g0.model import TransformerConfig, TransformerG0
