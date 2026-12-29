@@ -28,3 +28,12 @@ git status --short --branch
 
 ## Decisión
 G0.26 entrega una auditoría agregada reproducible y un gate de seguridad. No abre el entrenamiento. La siguiente expansión debe responder a hallazgos y revisión humana real, no aumentar volumen por sí solo.
+
+
+## Paquete G0.26 de seis turnos
+
+Además de la auditoría agregada, G0.26 incorpora 16 diálogos originales asistidos por IA, dos por cada una de ocho familias. Cada diálogo contiene seis turnos completos (12 mensajes), con 96 respuestas del asistente sujetas a comprobación estructural mediante anclajes. Las familias cubren continuidad larga, restricciones acumulativas, corrección y recálculo, desambiguación, incertidumbre y evidencia, planificación multietapa, depuración iterativa y transformación fiel.
+
+El paquete tiene validador y pruebas negativas propias. Su procedencia individual, privacidad, revisión editorial, semántica y derechos permanecen pendientes. No está conectado al entrenador y declara cero registros elegibles.
+
+La auditoría conjunta ahora cubre G0.24, G0.25 y G0.26: 64 diálogos y 216 respuestas del asistente. Este conteo es estructural; no significa que las respuestas hayan sido aprobadas por una persona.
