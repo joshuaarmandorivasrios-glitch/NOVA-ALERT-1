@@ -152,5 +152,63 @@ class GenerationTests(unittest.TestCase):
                     generate(model, [1], **kwargs)
 
 
+    def test_no_repeat_unigram_blocks_tokens_already_in_context(self):
+        model = self.make_model()
+        logits = np.zeros(model.config.vocab_size, dtype=np.float32)
+        logits[1] = 10
+        logits[2] = 9
+        with patch.object(model, "next_token_logits", return_value=logits):
+            output = generate(
+                model, [1, 2], max_new_tokens=1, temperature=0,
+                no_repeat_ngram_size=1,
+            )
+        self.assertEqual(output, [0])
+
+    def test_repetition_penalty_changes_repeated_token_preference(self):
+        model = self.make_model()
+        logits = np.zeros(model.config.vocab_size, dtype=np.float32)
+        logits[1] = 10
+        logits[2] = 9
+        with patch.object(model, "next_token_logits", return_value=logits):
+            output = generate(
+                model, [1], max_new_tokens=1, temperature=0,
+                repetition_penalty=2.0,
+            )
+        self.assertEqual(output, [2])
+
+    def test_repetition_controls_are_identical_with_and_without_cache(self):
+        model = self.make_model()
+        kwargs = {
+            "max_new_tokens": 8, "temperature": 0.8, "top_k": 6,
+            "top_p": 0.95, "seed": 29029,
+            "repetition_penalty": 1.25, "no_repeat_ngram_size": 2,
+        }
+        plain = generate(model, [1, 2, 3], **kwargs)
+        cached = generate(model, [1, 2, 3], use_cache=True, **kwargs)
+        self.assertEqual(cached, plain)
+
+    def test_repetition_controls_reject_invalid_values(self):
+        model = self.make_model()
+        for kwargs in (
+            {"repetition_penalty": 0.9},
+            {"repetition_penalty": float("inf")},
+            {"repetition_penalty": True},
+            {"no_repeat_ngram_size": -1},
+            {"no_repeat_ngram_size": 1.5},
+            {"no_repeat_ngram_size": True},
+        ):
+            with self.subTest(kwargs=kwargs):
+                with self.assertRaises((TypeError, ValueError)):
+                    generate(model, [1], **kwargs)
+
+    def test_no_repeat_fails_clearly_if_every_token_is_banned(self):
+        model = self.make_model()
+        with self.assertRaisesRegex(ValueError, "bloqueó todo el vocabulario"):
+            generate(
+                model, list(range(model.config.vocab_size)),
+                max_new_tokens=1, temperature=0, no_repeat_ngram_size=1,
+            )
+
+
 if __name__ == "__main__":
     unittest.main()
