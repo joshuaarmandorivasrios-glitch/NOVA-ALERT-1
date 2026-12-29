@@ -110,6 +110,10 @@ jobs:
         run: python scripts/validate_nova_g0_24_original_dialogue_draft_pack.py
       - name: Pruebas G0.24 del banco original en borrador
         run: python -m unittest tests.test_nova_g0_24_original_dialogue_draft_pack -v
+      - name: Validar diálogos originales G0.25 sin aprobar ni entrenar
+        run: python scripts/validate_nova_g0_25_four_turn_original_dialogue_pack.py
+      - name: Pruebas G0.25 de diálogos originales de cuatro turnos
+        run: python -m unittest tests.test_nova_g0_25_four_turn_original_dialogue_pack -v
       - name: Ejecutar experimento conversacional sintético G0.2
         run: python scripts/run_nova_g0_dialogue_experiment.py --self-test --epochs 2
       - name: Ejecutar microentrenamiento sintético controlado
