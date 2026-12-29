@@ -9,7 +9,8 @@ from unittest.mock import patch
 from nova_g0.dialogue_data import load_approved_dialogues
 from scripts.review_nova_original_corpus import (
     DEFAULT_DECISIONS, GATES, STATES, DECISION_SCHEMA, _load_decisions,
-    build_report, export_approved, load_source_records, review_records,
+    build_report, edit_record_message, export_approved, load_effective_records,
+    load_source_records, review_records,
 )
 
 
@@ -187,6 +188,115 @@ class OriginalCorpusReviewTests(unittest.TestCase):
                 seed=19,
                 confirm=True,
             )
+
+
+    def test_versioned_correction_keeps_original_pack_immutable(self):
+        overrides = self.root / "overrides.jsonl"
+        history = self.root / "history.jsonl"
+        original = self.records[0]["messages"][1]["content"]
+        result = edit_record_message(
+            record_id=self.records[0]["record_id"],
+            message_index=1,
+            replacement="¿Qué diferencia hay entre ahorrar e invertir?",
+            editor_id="test-editor",
+            reason="Corrección gramatical",
+            overrides_path=overrides,
+            decisions_path=self.decisions,
+            history_path=history,
+        )
+        effective, hashes, versions = load_effective_records(overrides)
+        corrected = next(row for row in effective if row["record_id"] == self.records[0]["record_id"])
+        self.assertEqual(corrected["messages"][1]["content"], "¿Qué diferencia hay entre ahorrar e invertir?")
+        self.assertEqual(self.records[0]["messages"][1]["content"], original)
+        self.assertEqual(versions[self.records[0]["record_id"]], 1)
+        self.assertFalse(result["approval_invalidated"])
+        self.assertTrue(overrides.is_file())
+        self.assertTrue(history.is_file())
+
+    def test_correction_invalidates_previous_human_approval(self):
+        self.write_decisions(approved=True, count=1)
+        history = self.root / "history.jsonl"
+        overrides = self.root / "overrides.jsonl"
+        record_id = self.records[0]["record_id"]
+        result = edit_record_message(
+            record_id=record_id,
+            message_index=1,
+            replacement="Respuesta corregida y pendiente de nueva revisión.",
+            editor_id="test-editor",
+            reason="Mejora editorial",
+            overrides_path=overrides,
+            decisions_path=self.decisions,
+            history_path=history,
+        )
+        self.assertTrue(result["approval_invalidated"])
+        effective, hashes, versions = load_effective_records(overrides)
+        decisions = _load_decisions(self.decisions, effective, hashes)
+        self.assertNotIn(record_id, decisions)
+        events = [json.loads(line) for line in history.read_text(encoding="utf-8").splitlines()]
+        self.assertTrue(events[-1]["approval_invalidated"])
+        self.assertEqual(events[-1]["event_type"], "dialogue_content_corrected")
+
+    def test_override_chain_rejects_tampered_previous_text_hash(self):
+        overrides = self.root / "overrides.jsonl"
+        edit_record_message(
+            record_id=self.records[0]["record_id"],
+            message_index=1,
+            replacement="Primera corrección.",
+            editor_id="test-editor",
+            reason="Prueba",
+            overrides_path=overrides,
+            decisions_path=self.decisions,
+            history_path=self.root / "history.jsonl",
+        )
+        event = json.loads(overrides.read_text(encoding="utf-8").splitlines()[0])
+        event["previous_text_sha256"] = "0" * 64
+        overrides.write_text(json.dumps(event, ensure_ascii=False) + "\\n", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Cadena de correcciones rota"):
+            load_effective_records(overrides)
+
+    def test_review_and_export_use_corrected_content_and_bind_approval_hash(self):
+        overrides = self.root / "overrides.jsonl"
+        record_id = self.records[0]["record_id"]
+        edit_record_message(
+            record_id=record_id,
+            message_index=1,
+            replacement="¿Qué diferencia hay entre ahorrar e invertir?",
+            editor_id="test-editor",
+            reason="Corrección gramatical",
+            overrides_path=overrides,
+            decisions_path=self.decisions,
+            history_path=self.root / "history.jsonl",
+        )
+        self.write_decisions(approved=True)
+        # Las decisiones sintéticas legacy solo son válidas antes de una corrección;
+        # re-revisamos el registro corregido con las cinco puertas explícitas.
+        with patch("builtins.input", side_effect=["a", "a", "a", "a", "a", "revisado"]):
+            review_records(
+                decisions_path=self.decisions,
+                reviewer_id="test-reviewer",
+                limit=1,
+                record_id=record_id,
+                history_path=self.root / "history.jsonl",
+                overrides_path=overrides,
+            )
+        effective, hashes, versions = load_effective_records(overrides)
+        saved = _load_decisions(self.decisions, effective, hashes)
+        self.assertEqual(saved[record_id]["content_sha256"], __import__(
+            "nova_g0.review_overlays", fromlist=["content_sha256"]
+        ).content_sha256(next(row for row in effective if row["record_id"] == record_id)["messages"]))
+        output = self.root / "approved-overrides"
+        report = export_approved(
+            decisions_path=self.decisions,
+            output_dir=output,
+            seed=20261229,
+            confirm=True,
+            overrides_path=overrides,
+        )
+        exported = [json.loads(line) for line in (output / "train.approved.jsonl").read_text(encoding="utf-8").splitlines()]
+        corrected = next(row for row in exported if row["example_id"] == record_id)
+        self.assertEqual(corrected["messages"][1]["content"], "¿Qué diferencia hay entre ahorrar e invertir?")
+        self.assertEqual(corrected["provenance"]["override_version"], 1)
+        self.assertFalse(report["training_started"])
 
 
 if __name__ == "__main__":
