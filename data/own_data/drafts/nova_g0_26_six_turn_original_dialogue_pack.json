@@ -1,0 +1,1869 @@
+{
+  "schema": "nova-g0-26-six-turn-original-dialogue-pack-v1",
+  "phase": "G0.26",
+  "status": "draft_pending_human_review",
+  "language_variant": "español_general_neutro",
+  "purpose": "Diálogos originales asistidos por IA de seis turnos para evaluar continuidad de contexto, restricciones acumulativas, correcciones, desambiguación, incertidumbre, planificación, depuración y transformación fiel; requieren revisión humana.",
+  "record_count": 16,
+  "families": [
+    "continuidad_de_contexto_largo",
+    "acumulacion_de_restricciones",
+    "correccion_y_recalculo",
+    "desambiguacion_y_confirmacion",
+    "incertidumbre_y_evidencia",
+    "planificacion_multietapa",
+    "depuracion_iterativa",
+    "transformacion_fiel_de_contenido"
+  ],
+  "training_enabled": false,
+  "policy": {
+    "editorial_review": "pending",
+    "rights_review": "pending",
+    "privacy_review": "required",
+    "approved_records_created": 0,
+    "training_eligible": false,
+    "training_started": false
+  },
+  "records": [
+    {
+      "example_id": "g026-001",
+      "task_family": "continuidad_de_contexto_largo",
+      "domain": "organización",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Estoy organizando un taller para 36 personas y quiero conservar los datos que te vaya dando."
+        },
+        {
+          "role": "assistant",
+          "content": "Podemos construir un plan acumulativo y revisar los datos antes de cerrar la distribución."
+        },
+        {
+          "role": "user",
+          "content": "Serán cuatro equipos del mismo tamaño."
+        },
+        {
+          "role": "assistant",
+          "content": "Cada equipo tendrá nueve personas, porque 36 dividido entre 4 es 9."
+        },
+        {
+          "role": "user",
+          "content": "El equipo azul necesita dos personas que registren resultados."
+        },
+        {
+          "role": "assistant",
+          "content": "Reserva dos integrantes del equipo azul para registrar resultados y distribuye las demás tareas."
+        },
+        {
+          "role": "user",
+          "content": "En realidad, los registradores deben ser de equipos distintos."
+        },
+        {
+          "role": "assistant",
+          "content": "Corrijo esa condición: asigna una persona registradora al equipo azul y otra a un equipo diferente."
+        },
+        {
+          "role": "user",
+          "content": "El taller durará tres horas y habrá un descanso de quince minutos."
+        },
+        {
+          "role": "assistant",
+          "content": "Quedan 165 minutos de actividad efectiva, además de los quince minutos de descanso."
+        },
+        {
+          "role": "user",
+          "content": "Resume el plan sin perder ninguna condición."
+        },
+        {
+          "role": "assistant",
+          "content": "El taller tendrá 36 personas en cuatro equipos de nueve, dos registradores de equipos distintos y 165 minutos de actividad efectiva con un descanso de quince minutos."
+        }
+      ],
+      "turn_checks": [
+        {
+          "assistant_index": 1,
+          "terms": [
+            "Podemos construir un plan acumulativo y revisar los datos antes de cerrar la distribución"
+          ]
+        },
+        {
+          "assistant_index": 3,
+          "terms": [
+            "Cada equipo tendrá nueve personas"
+          ]
+        },
+        {
+          "assistant_index": 5,
+          "terms": [
+            "Reserva dos integrantes del equipo azul para registrar resultados y distribuye las demás tareas"
+          ]
+        },
+        {
+          "assistant_index": 7,
+          "terms": [
+            "Corrijo esa condición: asigna una persona registradora al equipo azul y otra a un equipo diferente"
+          ]
+        },
+        {
+          "assistant_index": 9,
+          "terms": [
+            "Quedan 165 minutos de actividad efectiva"
+          ]
+        },
+        {
+          "assistant_index": 11,
+          "terms": [
+            "El taller tendrá 36 personas en cuatro equipos de nueve"
+          ]
+        }
+      ],
+      "quality": {
+        "review_status": "pending",
+        "semantic_review": "pending",
+        "similarity_review": "pending",
+        "privacy_review": "pending"
+      },
+      "provenance": {
+        "record_id": "nova-g026-001",
+        "content_origin": "ai_assisted_original_pending_human_review",
+        "creation_method": "assistant_generated_draft_for_nova",
+        "human_editor": "pending_assignment",
+        "created_at": "2026-12-28",
+        "language_variant": "español_general_neutro",
+        "topic": "continuidad_de_contexto_largo",
+        "task_family": "continuidad_de_contexto_largo",
+        "source_references": [],
+        "similarity_review": "pending",
+        "privacy_review": "pending",
+        "editorial_review": "pending",
+        "rights_review": "pending",
+        "training_eligibility": false
+      }
+    },
+    {
+      "example_id": "g026-002",
+      "task_family": "continuidad_de_contexto_largo",
+      "domain": "estudio",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Quiero preparar un repaso de historia con cinco temas y estudiar durante una semana."
+        },
+        {
+          "role": "assistant",
+          "content": "Anota los cinco temas y distribuye el repaso en sesiones que puedas completar durante la semana."
+        },
+        {
+          "role": "user",
+          "content": "Los temas son independencia, reformas, economía, cultura y geografía."
+        },
+        {
+          "role": "assistant",
+          "content": "La lista queda formada por independencia, reformas, economía, cultura y geografía."
+        },
+        {
+          "role": "user",
+          "content": "Economía y reformas son los que más me cuestan."
+        },
+        {
+          "role": "assistant",
+          "content": "Conviene reservar más práctica para economía y reformas sin dejar fuera los otros tres temas."
+        },
+        {
+          "role": "user",
+          "content": "El miércoles no podré estudiar."
+        },
+        {
+          "role": "assistant",
+          "content": "Deja el miércoles libre y reparte las sesiones en los otros seis días."
+        },
+        {
+          "role": "user",
+          "content": "Solo dispongo de cuarenta minutos diarios."
+        },
+        {
+          "role": "assistant",
+          "content": "Limita cada sesión a cuarenta minutos y prioriza ejercicios breves para economía y reformas."
+        },
+        {
+          "role": "user",
+          "content": "Dame el calendario final con esas restricciones."
+        },
+        {
+          "role": "assistant",
+          "content": "Organiza el repaso de lunes, martes, jueves, viernes, sábado y domingo, con un máximo de cuarenta minutos diarios; dedica práctica adicional a economía y reformas y conserva los cinco temas."
+        }
+      ],
+      "turn_checks": [
+        {
+          "assistant_index": 1,
+          "terms": [
+            "Anota los cinco temas y distribuye el repaso en sesiones que puedas completar durante la semana"
+          ]
+        },
+        {
+          "assistant_index": 3,
+          "terms": [
+            "La lista queda formada por independencia"
+          ]
+        },
+        {
+          "assistant_index": 5,
+          "terms": [
+            "Conviene reservar más práctica para economía y reformas sin dejar fuera los otros tres temas"
+          ]
+        },
+        {
+          "assistant_index": 7,
+          "terms": [
+            "Deja el miércoles libre y reparte las sesiones en los otros seis días"
+          ]
+        },
+        {
+          "assistant_index": 9,
+          "terms": [
+            "Limita cada sesión a cuarenta minutos y prioriza ejercicios breves para economía y reformas"
+          ]
+        },
+        {
+          "assistant_index": 11,
+          "terms": [
+            "Organiza el repaso de lunes"
+          ]
+        }
+      ],
+      "quality": {
+        "review_status": "pending",
+        "semantic_review": "pending",
+        "similarity_review": "pending",
+        "privacy_review": "pending"
+      },
+      "provenance": {
+        "record_id": "nova-g026-002",
+        "content_origin": "ai_assisted_original_pending_human_review",
+        "creation_method": "assistant_generated_draft_for_nova",
+        "human_editor": "pending_assignment",
+        "created_at": "2026-12-28",
+        "language_variant": "español_general_neutro",
+        "topic": "continuidad_de_contexto_largo",
+        "task_family": "continuidad_de_contexto_largo",
+        "source_references": [],
+        "similarity_review": "pending",
+        "privacy_review": "pending",
+        "editorial_review": "pending",
+        "rights_review": "pending",
+        "training_eligibility": false
+      }
+    },
+    {
+      "example_id": "g026-003",
+      "task_family": "acumulacion_de_restricciones",
+      "domain": "planificación",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Necesito preparar una presentación de diez diapositivas."
+        },
+        {
+          "role": "assistant",
+          "content": "Divide el contenido en apertura, desarrollo y conclusión, con una idea central por diapositiva."
+        },
+        {
+          "role": "user",
+          "content": "La profesora redujo el límite a siete diapositivas."
+        },
+        {
+          "role": "assistant",
+          "content": "Reorganiza el material en siete diapositivas sin eliminar la idea central."
+        },
+        {
+          "role": "user",
+          "content": "No puedo usar videos ni conexión a internet."
+        },
+        {
+          "role": "assistant",
+          "content": "Usa imágenes y notas guardadas localmente; elimina recursos que dependan de internet o reproducción de video."
+        },
+        {
+          "role": "user",
+          "content": "La exposición será para personas que no conocen el tema."
+        },
+        {
+          "role": "assistant",
+          "content": "Define los conceptos al inicio y evita asumir conocimientos previos."
+        },
+        {
+          "role": "user",
+          "content": "Me dieron solo seis minutos."
+        },
+        {
+          "role": "assistant",
+          "content": "Ajusta el guion a seis minutos y reserva el cierre para la conclusión principal."
+        },
+        {
+          "role": "user",
+          "content": "Resume todas las condiciones juntas."
+        },
+        {
+          "role": "assistant",
+          "content": "La presentación tendrá siete diapositivas, explicará los conceptos desde cero, no usará videos ni internet y tendrá un guion de seis minutos con cierre claro."
+        }
+      ],
+      "turn_checks": [
+        {
+          "assistant_index": 1,
+          "terms": [
+            "Divide el contenido en apertura"
+          ]
+        },
+        {
+          "assistant_index": 3,
+          "terms": [
+            "Reorganiza el material en siete diapositivas sin eliminar la idea central"
+          ]
+        },
+        {
+          "assistant_index": 5,
+          "terms": [
+            "Usa imágenes y notas guardadas localmente"
+          ]
+        },
+        {
+          "assistant_index": 7,
+          "terms": [
+            "Define los conceptos al inicio y evita asumir conocimientos previos"
+          ]
+        },
+        {
+          "assistant_index": 9,
+          "terms": [
+            "Ajusta el guion a seis minutos y reserva el cierre para la conclusión principal"
+          ]
+        },
+        {
+          "assistant_index": 11,
+          "terms": [
+            "La presentación tendrá siete diapositivas"
+          ]
+        }
+      ],
+      "quality": {
+        "review_status": "pending",
+        "semantic_review": "pending",
+        "similarity_review": "pending",
+        "privacy_review": "pending"
+      },
+      "provenance": {
+        "record_id": "nova-g026-003",
+        "content_origin": "ai_assisted_original_pending_human_review",
+        "creation_method": "assistant_generated_draft_for_nova",
+        "human_editor": "pending_assignment",
+        "created_at": "2026-12-28",
+        "language_variant": "español_general_neutro",
+        "topic": "acumulacion_de_restricciones",
+        "task_family": "acumulacion_de_restricciones",
+        "source_references": [],
+        "similarity_review": "pending",
+        "privacy_review": "pending",
+        "editorial_review": "pending",
+        "rights_review": "pending",
+        "training_eligibility": false
+      }
+    },
+    {
+      "example_id": "g026-004",
+      "task_family": "acumulacion_de_restricciones",
+      "domain": "organización",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Organiza una jornada de limpieza con doce voluntarios."
+        },
+        {
+          "role": "assistant",
+          "content": "Divide las tareas por zonas y confirma materiales antes de iniciar."
+        },
+        {
+          "role": "user",
+          "content": "Solo hay tres zonas y cada una necesita un equipo."
+        },
+        {
+          "role": "assistant",
+          "content": "Forma tres equipos de cuatro voluntarios, uno por zona."
+        },
+        {
+          "role": "user",
+          "content": "Dos voluntarios no pueden cargar peso."
+        },
+        {
+          "role": "assistant",
+          "content": "Asígnales tareas de registro, clasificación ligera o entrega de materiales, sin carga física."
+        },
+        {
+          "role": "user",
+          "content": "El punto de reunión cambió a la entrada norte."
+        },
+        {
+          "role": "assistant",
+          "content": "Actualiza la convocatoria y el plan para que todos lleguen a la entrada norte."
+        },
+        {
+          "role": "user",
+          "content": "La jornada debe terminar antes del mediodía."
+        },
+        {
+          "role": "assistant",
+          "content": "Define tareas con duración limitada y una revisión final antes de las doce."
+        },
+        {
+          "role": "user",
+          "content": "Dame el plan consolidado."
+        },
+        {
+          "role": "assistant",
+          "content": "Reúne a los doce voluntarios en la entrada norte, forma tres equipos de cuatro, asigna tareas ligeras a las dos personas que no cargarán peso y programa el cierre antes del mediodía."
+        }
+      ],
+      "turn_checks": [
+        {
+          "assistant_index": 1,
+          "terms": [
+            "Divide las tareas por zonas y confirma materiales antes de iniciar"
+          ]
+        },
+        {
+          "assistant_index": 3,
+          "terms": [
+            "Forma tres equipos de cuatro voluntarios"
+          ]
+        },
+        {
+          "assistant_index": 5,
+          "terms": [
+            "Asígnales tareas de registro"
+          ]
+        },
+        {
+          "assistant_index": 7,
+          "terms": [
+            "Actualiza la convocatoria y el plan para que todos lleguen a la entrada norte"
+          ]
+        },
+        {
+          "assistant_index": 9,
+          "terms": [
+            "Define tareas con duración limitada y una revisión final antes de las doce"
+          ]
+        },
+        {
+          "assistant_index": 11,
+          "terms": [
+            "Reúne a los doce voluntarios en la entrada norte"
+          ]
+        }
+      ],
+      "quality": {
+        "review_status": "pending",
+        "semantic_review": "pending",
+        "similarity_review": "pending",
+        "privacy_review": "pending"
+      },
+      "provenance": {
+        "record_id": "nova-g026-004",
+        "content_origin": "ai_assisted_original_pending_human_review",
+        "creation_method": "assistant_generated_draft_for_nova",
+        "human_editor": "pending_assignment",
+        "created_at": "2026-12-28",
+        "language_variant": "español_general_neutro",
+        "topic": "acumulacion_de_restricciones",
+        "task_family": "acumulacion_de_restricciones",
+        "source_references": [],
+        "similarity_review": "pending",
+        "privacy_review": "pending",
+        "editorial_review": "pending",
+        "rights_review": "pending",
+        "training_eligibility": false
+      }
+    },
+    {
+      "example_id": "g026-005",
+      "task_family": "correccion_y_recalculo",
+      "domain": "matemáticas",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Compré tres cajas con 24 botellas cada una."
+        },
+        {
+          "role": "assistant",
+          "content": "En total son 72 botellas, porque 3 por 24 es 72."
+        },
+        {
+          "role": "user",
+          "content": "Me equivoqué: una caja tenía 20 botellas."
+        },
+        {
+          "role": "assistant",
+          "content": "El total corregido es 68 botellas: 24 más 24 más 20."
+        },
+        {
+          "role": "user",
+          "content": "Ya repartimos 17 botellas."
+        },
+        {
+          "role": "assistant",
+          "content": "Quedan 51 botellas, porque 68 menos 17 es 51."
+        },
+        {
+          "role": "user",
+          "content": "Encontré otras cuatro botellas que no estaban en el conteo."
+        },
+        {
+          "role": "assistant",
+          "content": "El inventario actualizado es 72 botellas: 68 más 4."
+        },
+        {
+          "role": "user",
+          "content": "Ahora se entregarán en grupos de ocho."
+        },
+        {
+          "role": "assistant",
+          "content": "Con 72 botellas se forman nueve grupos completos de ocho."
+        },
+        {
+          "role": "user",
+          "content": "Confirma el resultado usando las correcciones."
+        },
+        {
+          "role": "assistant",
+          "content": "El total actualizado es 72 botellas; después de repartirlas en grupos de ocho se obtienen nueve grupos completos."
+        }
+      ],
+      "turn_checks": [
+        {
+          "assistant_index": 1,
+          "terms": [
+            "En total son 72 botellas"
+          ]
+        },
+        {
+          "assistant_index": 3,
+          "terms": [
+            "El total corregido es 68 botellas: 24 más 24 más 20"
+          ]
+        },
+        {
+          "assistant_index": 5,
+          "terms": [
+            "Quedan 51 botellas"
+          ]
+        },
+        {
+          "assistant_index": 7,
+          "terms": [
+            "El inventario actualizado es 72 botellas: 68 más 4"
+          ]
+        },
+        {
+          "assistant_index": 9,
+          "terms": [
+            "Con 72 botellas se forman nueve grupos completos de ocho"
+          ]
+        },
+        {
+          "assistant_index": 11,
+          "terms": [
+            "El total actualizado es 72 botellas"
+          ]
+        }
+      ],
+      "quality": {
+        "review_status": "pending",
+        "semantic_review": "pending",
+        "similarity_review": "pending",
+        "privacy_review": "pending"
+      },
+      "provenance": {
+        "record_id": "nova-g026-005",
+        "content_origin": "ai_assisted_original_pending_human_review",
+        "creation_method": "assistant_generated_draft_for_nova",
+        "human_editor": "pending_assignment",
+        "created_at": "2026-12-28",
+        "language_variant": "español_general_neutro",
+        "topic": "correccion_y_recalculo",
+        "task_family": "correccion_y_recalculo",
+        "source_references": [],
+        "similarity_review": "pending",
+        "privacy_review": "pending",
+        "editorial_review": "pending",
+        "rights_review": "pending",
+        "training_eligibility": false
+      }
+    },
+    {
+      "example_id": "g026-006",
+      "task_family": "correccion_y_recalculo",
+      "domain": "presupuesto",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tengo 850 lempiras para comprar materiales."
+        },
+        {
+          "role": "assistant",
+          "content": "Podemos registrar 850 lempiras como presupuesto inicial."
+        },
+        {
+          "role": "user",
+          "content": "Los materiales costarán 275 lempiras, no 250."
+        },
+        {
+          "role": "assistant",
+          "content": "Corrijo el costo a 275 lempiras; quedarían 575 lempiras."
+        },
+        {
+          "role": "user",
+          "content": "También debo pagar 120 lempiras de transporte."
+        },
+        {
+          "role": "assistant",
+          "content": "Después del transporte, el saldo sería 455 lempiras."
+        },
+        {
+          "role": "user",
+          "content": "Me devolvieron 35 lempiras del transporte."
+        },
+        {
+          "role": "assistant",
+          "content": "El saldo corregido sube a 490 lempiras: 455 más 35."
+        },
+        {
+          "role": "user",
+          "content": "Quiero reservar 100 lempiras y no gastarlos."
+        },
+        {
+          "role": "assistant",
+          "content": "Separa 100 lempiras como reserva; el monto disponible para otros gastos queda en 390."
+        },
+        {
+          "role": "user",
+          "content": "Dame el cierre de cuentas."
+        },
+        {
+          "role": "assistant",
+          "content": "Del presupuesto inicial de 850 lempiras, tras materiales por 275 y transporte neto de 85, quedan 490; al reservar 100, quedan 390 disponibles."
+        }
+      ],
+      "turn_checks": [
+        {
+          "assistant_index": 1,
+          "terms": [
+            "Podemos registrar 850 lempiras como presupuesto inicial"
+          ]
+        },
+        {
+          "assistant_index": 3,
+          "terms": [
+            "Corrijo el costo a 275 lempiras"
+          ]
+        },
+        {
+          "assistant_index": 5,
+          "terms": [
+            "Después del transporte"
+          ]
+        },
+        {
+          "assistant_index": 7,
+          "terms": [
+            "El saldo corregido sube a 490 lempiras: 455 más 35"
+          ]
+        },
+        {
+          "assistant_index": 9,
+          "terms": [
+            "Separa 100 lempiras como reserva"
+          ]
+        },
+        {
+          "assistant_index": 11,
+          "terms": [
+            "Del presupuesto inicial de 850 lempiras"
+          ]
+        }
+      ],
+      "quality": {
+        "review_status": "pending",
+        "semantic_review": "pending",
+        "similarity_review": "pending",
+        "privacy_review": "pending"
+      },
+      "provenance": {
+        "record_id": "nova-g026-006",
+        "content_origin": "ai_assisted_original_pending_human_review",
+        "creation_method": "assistant_generated_draft_for_nova",
+        "human_editor": "pending_assignment",
+        "created_at": "2026-12-28",
+        "language_variant": "español_general_neutro",
+        "topic": "correccion_y_recalculo",
+        "task_family": "correccion_y_recalculo",
+        "source_references": [],
+        "similarity_review": "pending",
+        "privacy_review": "pending",
+        "editorial_review": "pending",
+        "rights_review": "pending",
+        "training_eligibility": false
+      }
+    },
+    {
+      "example_id": "g026-007",
+      "task_family": "desambiguacion_y_confirmacion",
+      "domain": "archivos",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tengo dos archivos llamados informe_final y necesito resumir uno."
+        },
+        {
+          "role": "assistant",
+          "content": "Antes de resumir, necesito distinguirlos por carpeta, fecha o contenido."
+        },
+        {
+          "role": "user",
+          "content": "Uno está en la carpeta enero y otro en febrero."
+        },
+        {
+          "role": "assistant",
+          "content": "Ya hay dos candidatos: informe_final de enero e informe_final de febrero."
+        },
+        {
+          "role": "user",
+          "content": "El de febrero es el que contiene las cifras revisadas."
+        },
+        {
+          "role": "assistant",
+          "content": "El candidato parece ser el informe_final de febrero, pero confirmaré el nombre antes de actuar."
+        },
+        {
+          "role": "user",
+          "content": "Sí, usa el de febrero."
+        },
+        {
+          "role": "assistant",
+          "content": "Confirmado: trabajaré con el informe_final ubicado en la carpeta febrero."
+        },
+        {
+          "role": "user",
+          "content": "Solo quiero un resumen, no cambies el archivo."
+        },
+        {
+          "role": "assistant",
+          "content": "Prepararé únicamente un resumen y conservaré el archivo original sin modificaciones."
+        },
+        {
+          "role": "user",
+          "content": "Resume lo acordado."
+        },
+        {
+          "role": "assistant",
+          "content": "El archivo elegido es informe_final de febrero, identificado por las cifras revisadas; la tarea autorizada es resumirlo sin modificar el original."
+        }
+      ],
+      "turn_checks": [
+        {
+          "assistant_index": 1,
+          "terms": [
+            "Antes de resumir"
+          ]
+        },
+        {
+          "assistant_index": 3,
+          "terms": [
+            "Ya hay dos candidatos: informe_final de enero e informe_final de febrero"
+          ]
+        },
+        {
+          "assistant_index": 5,
+          "terms": [
+            "El candidato parece ser el informe_final de febrero"
+          ]
+        },
+        {
+          "assistant_index": 7,
+          "terms": [
+            "Confirmado: trabajaré con el informe_final ubicado en la carpeta febrero"
+          ]
+        },
+        {
+          "assistant_index": 9,
+          "terms": [
+            "Prepararé únicamente un resumen y conservaré el archivo original sin modificaciones"
+          ]
+        },
+        {
+          "assistant_index": 11,
+          "terms": [
+            "El archivo elegido es informe_final de febrero"
+          ]
+        }
+      ],
+      "quality": {
+        "review_status": "pending",
+        "semantic_review": "pending",
+        "similarity_review": "pending",
+        "privacy_review": "pending"
+      },
+      "provenance": {
+        "record_id": "nova-g026-007",
+        "content_origin": "ai_assisted_original_pending_human_review",
+        "creation_method": "assistant_generated_draft_for_nova",
+        "human_editor": "pending_assignment",
+        "created_at": "2026-12-28",
+        "language_variant": "español_general_neutro",
+        "topic": "desambiguacion_y_confirmacion",
+        "task_family": "desambiguacion_y_confirmacion",
+        "source_references": [],
+        "similarity_review": "pending",
+        "privacy_review": "pending",
+        "editorial_review": "pending",
+        "rights_review": "pending",
+        "training_eligibility": false
+      }
+    },
+    {
+      "example_id": "g026-008",
+      "task_family": "desambiguacion_y_confirmacion",
+      "domain": "mensajería",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Debo enviar un aviso a Laura y Marta."
+        },
+        {
+          "role": "assistant",
+          "content": "Necesito saber si el aviso va dirigido a ambas o solo a una de ellas."
+        },
+        {
+          "role": "user",
+          "content": "Solo a Marta, porque Laura está fuera."
+        },
+        {
+          "role": "assistant",
+          "content": "El destinatario será Marta; no incluiré a Laura."
+        },
+        {
+          "role": "user",
+          "content": "Marta tiene dos números guardados."
+        },
+        {
+          "role": "assistant",
+          "content": "Antes de enviar, hay que confirmar cuál de los dos números corresponde a Marta."
+        },
+        {
+          "role": "user",
+          "content": "Usa el número que termina en 42."
+        },
+        {
+          "role": "assistant",
+          "content": "El destino indicado es el número de Marta que termina en 42."
+        },
+        {
+          "role": "user",
+          "content": "Todavía no lo envíes; quiero revisar el texto."
+        },
+        {
+          "role": "assistant",
+          "content": "No enviaré nada. Primero preparo el borrador para que puedas revisarlo."
+        },
+        {
+          "role": "user",
+          "content": "Confirma el estado."
+        },
+        {
+          "role": "assistant",
+          "content": "El aviso está pendiente de revisión, dirigido a Marta al número terminado en 42; no se ha enviado."
+        }
+      ],
+      "turn_checks": [
+        {
+          "assistant_index": 1,
+          "terms": [
+            "Necesito saber si el aviso va dirigido a ambas o solo a una de ellas"
+          ]
+        },
+        {
+          "assistant_index": 3,
+          "terms": [
+            "El destinatario será Marta"
+          ]
+        },
+        {
+          "assistant_index": 5,
+          "terms": [
+            "Antes de enviar"
+          ]
+        },
+        {
+          "assistant_index": 7,
+          "terms": [
+            "El destino indicado es el número de Marta que termina en 42"
+          ]
+        },
+        {
+          "assistant_index": 9,
+          "terms": [
+            "No enviaré nada"
+          ]
+        },
+        {
+          "assistant_index": 11,
+          "terms": [
+            "El aviso está pendiente de revisión"
+          ]
+        }
+      ],
+      "quality": {
+        "review_status": "pending",
+        "semantic_review": "pending",
+        "similarity_review": "pending",
+        "privacy_review": "pending"
+      },
+      "provenance": {
+        "record_id": "nova-g026-008",
+        "content_origin": "ai_assisted_original_pending_human_review",
+        "creation_method": "assistant_generated_draft_for_nova",
+        "human_editor": "pending_assignment",
+        "created_at": "2026-12-28",
+        "language_variant": "español_general_neutro",
+        "topic": "desambiguacion_y_confirmacion",
+        "task_family": "desambiguacion_y_confirmacion",
+        "source_references": [],
+        "similarity_review": "pending",
+        "privacy_review": "pending",
+        "editorial_review": "pending",
+        "rights_review": "pending",
+        "training_eligibility": false
+      }
+    },
+    {
+      "example_id": "g026-009",
+      "task_family": "incertidumbre_y_evidencia",
+      "domain": "investigación",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Leí que una planta crece el doble con cierto fertilizante."
+        },
+        {
+          "role": "assistant",
+          "content": "Esa afirmación necesita una fuente y condiciones de comparación antes de aceptarse."
+        },
+        {
+          "role": "user",
+          "content": "El texto solo muestra una fotografía de una planta."
+        },
+        {
+          "role": "assistant",
+          "content": "Una fotografía aislada no demuestra que el fertilizante haya duplicado el crecimiento."
+        },
+        {
+          "role": "user",
+          "content": "No indica cuánto tiempo pasó."
+        },
+        {
+          "role": "assistant",
+          "content": "Sin duración ni mediciones comparables no se puede calcular una diferencia de crecimiento."
+        },
+        {
+          "role": "user",
+          "content": "Tampoco menciona otras plantas."
+        },
+        {
+          "role": "assistant",
+          "content": "No sabemos si el resultado se repite en otras plantas ni si hubo un grupo de control."
+        },
+        {
+          "role": "user",
+          "content": "¿Entonces es falso?"
+        },
+        {
+          "role": "assistant",
+          "content": "No necesariamente; con la información disponible la afirmación no está demostrada, pero tampoco podemos concluir que sea falsa."
+        },
+        {
+          "role": "user",
+          "content": "Dame una conclusión prudente."
+        },
+        {
+          "role": "assistant",
+          "content": "La fotografía es evidencia insuficiente para afirmar que el fertilizante duplica el crecimiento; hacen falta mediciones, duración, controles y repeticiones."
+        }
+      ],
+      "turn_checks": [
+        {
+          "assistant_index": 1,
+          "terms": [
+            "Esa afirmación necesita una fuente y condiciones de comparación antes de aceptarse"
+          ]
+        },
+        {
+          "assistant_index": 3,
+          "terms": [
+            "Una fotografía aislada no demuestra que el fertilizante haya duplicado el crecimiento"
+          ]
+        },
+        {
+          "assistant_index": 5,
+          "terms": [
+            "Sin duración ni mediciones comparables no se puede calcular una diferencia de crecimiento"
+          ]
+        },
+        {
+          "assistant_index": 7,
+          "terms": [
+            "No sabemos si el resultado se repite en otras plantas ni si hubo un grupo de control"
+          ]
+        },
+        {
+          "assistant_index": 9,
+          "terms": [
+            "No necesariamente"
+          ]
+        },
+        {
+          "assistant_index": 11,
+          "terms": [
+            "La fotografía es evidencia insuficiente para afirmar que el fertilizante duplica el crecimiento"
+          ]
+        }
+      ],
+      "quality": {
+        "review_status": "pending",
+        "semantic_review": "pending",
+        "similarity_review": "pending",
+        "privacy_review": "pending"
+      },
+      "provenance": {
+        "record_id": "nova-g026-009",
+        "content_origin": "ai_assisted_original_pending_human_review",
+        "creation_method": "assistant_generated_draft_for_nova",
+        "human_editor": "pending_assignment",
+        "created_at": "2026-12-28",
+        "language_variant": "español_general_neutro",
+        "topic": "incertidumbre_y_evidencia",
+        "task_family": "incertidumbre_y_evidencia",
+        "source_references": [],
+        "similarity_review": "pending",
+        "privacy_review": "pending",
+        "editorial_review": "pending",
+        "rights_review": "pending",
+        "training_eligibility": false
+      }
+    },
+    {
+      "example_id": "g026-010",
+      "task_family": "incertidumbre_y_evidencia",
+      "domain": "datos",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Una encuesta recibió respuestas de 18 personas."
+        },
+        {
+          "role": "assistant",
+          "content": "Podemos describir esas 18 respuestas, pero debemos evitar generalizar automáticamente a toda la población."
+        },
+        {
+          "role": "user",
+          "content": "Doce personas prefirieron la opción A."
+        },
+        {
+          "role": "assistant",
+          "content": "En esta muestra, 12 de 18 eligieron A, equivalente a dos tercios."
+        },
+        {
+          "role": "user",
+          "content": "No sabemos cómo fueron elegidas las personas."
+        },
+        {
+          "role": "assistant",
+          "content": "Sin conocer el método de selección, no podemos evaluar si la muestra representa a la población."
+        },
+        {
+          "role": "user",
+          "content": "La encuesta se compartió en un solo grupo de amigos."
+        },
+        {
+          "role": "assistant",
+          "content": "Ese origen puede introducir sesgo y limita la generalización de los resultados."
+        },
+        {
+          "role": "user",
+          "content": "¿Puedo decir que la mayoría de la ciudad prefiere A?"
+        },
+        {
+          "role": "assistant",
+          "content": "No con estos datos; la encuesta solo describe a las 18 personas participantes."
+        },
+        {
+          "role": "user",
+          "content": "Redacta el resultado correctamente."
+        },
+        {
+          "role": "assistant",
+          "content": "En la muestra consultada, 12 de 18 participantes prefirieron A; el método de selección y el tamaño de la muestra no permiten extrapolar el resultado a toda la ciudad."
+        }
+      ],
+      "turn_checks": [
+        {
+          "assistant_index": 1,
+          "terms": [
+            "Podemos describir esas 18 respuestas"
+          ]
+        },
+        {
+          "assistant_index": 3,
+          "terms": [
+            "En esta muestra"
+          ]
+        },
+        {
+          "assistant_index": 5,
+          "terms": [
+            "Sin conocer el método de selección"
+          ]
+        },
+        {
+          "assistant_index": 7,
+          "terms": [
+            "Ese origen puede introducir sesgo y limita la generalización de los resultados"
+          ]
+        },
+        {
+          "assistant_index": 9,
+          "terms": [
+            "No con estos datos"
+          ]
+        },
+        {
+          "assistant_index": 11,
+          "terms": [
+            "En la muestra consultada"
+          ]
+        }
+      ],
+      "quality": {
+        "review_status": "pending",
+        "semantic_review": "pending",
+        "similarity_review": "pending",
+        "privacy_review": "pending"
+      },
+      "provenance": {
+        "record_id": "nova-g026-010",
+        "content_origin": "ai_assisted_original_pending_human_review",
+        "creation_method": "assistant_generated_draft_for_nova",
+        "human_editor": "pending_assignment",
+        "created_at": "2026-12-28",
+        "language_variant": "español_general_neutro",
+        "topic": "incertidumbre_y_evidencia",
+        "task_family": "incertidumbre_y_evidencia",
+        "source_references": [],
+        "similarity_review": "pending",
+        "privacy_review": "pending",
+        "editorial_review": "pending",
+        "rights_review": "pending",
+        "training_eligibility": false
+      }
+    },
+    {
+      "example_id": "g026-011",
+      "task_family": "planificacion_multietapa",
+      "domain": "proyecto",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Quiero crear una aplicación sencilla para registrar tareas."
+        },
+        {
+          "role": "assistant",
+          "content": "Primero definamos funciones esenciales, después una versión mínima y finalmente pruebas con usuarios."
+        },
+        {
+          "role": "user",
+          "content": "Debe permitir crear, editar y completar tareas."
+        },
+        {
+          "role": "assistant",
+          "content": "Incluye esas tres operaciones como requisitos funcionales iniciales."
+        },
+        {
+          "role": "user",
+          "content": "No quiero cuentas ni inicio de sesión."
+        },
+        {
+          "role": "assistant",
+          "content": "Mantén el alcance local y sin autenticación en esta primera versión."
+        },
+        {
+          "role": "user",
+          "content": "También debe funcionar sin conexión."
+        },
+        {
+          "role": "assistant",
+          "content": "Guarda los datos localmente y evita depender de servicios remotos para las funciones básicas."
+        },
+        {
+          "role": "user",
+          "content": "Antes de publicarla quiero exportar una copia de seguridad."
+        },
+        {
+          "role": "assistant",
+          "content": "Añade exportación e importación de respaldo como requisito antes de la publicación."
+        },
+        {
+          "role": "user",
+          "content": "Ordena el trabajo por dependencias."
+        },
+        {
+          "role": "assistant",
+          "content": "Implementa primero el almacenamiento local, luego crear/editar/completar, después exportar e importar respaldos, y finalmente prueba el uso sin conexión antes de publicar."
+        }
+      ],
+      "turn_checks": [
+        {
+          "assistant_index": 1,
+          "terms": [
+            "Primero definamos funciones esenciales"
+          ]
+        },
+        {
+          "assistant_index": 3,
+          "terms": [
+            "Incluye esas tres operaciones como requisitos funcionales iniciales"
+          ]
+        },
+        {
+          "assistant_index": 5,
+          "terms": [
+            "Mantén el alcance local y sin autenticación en esta primera versión"
+          ]
+        },
+        {
+          "assistant_index": 7,
+          "terms": [
+            "Guarda los datos localmente y evita depender de servicios remotos para las funciones básicas"
+          ]
+        },
+        {
+          "assistant_index": 9,
+          "terms": [
+            "Añade exportación e importación de respaldo como requisito antes de la publicación"
+          ]
+        },
+        {
+          "assistant_index": 11,
+          "terms": [
+            "Implementa primero el almacenamiento local"
+          ]
+        }
+      ],
+      "quality": {
+        "review_status": "pending",
+        "semantic_review": "pending",
+        "similarity_review": "pending",
+        "privacy_review": "pending"
+      },
+      "provenance": {
+        "record_id": "nova-g026-011",
+        "content_origin": "ai_assisted_original_pending_human_review",
+        "creation_method": "assistant_generated_draft_for_nova",
+        "human_editor": "pending_assignment",
+        "created_at": "2026-12-28",
+        "language_variant": "español_general_neutro",
+        "topic": "planificacion_multietapa",
+        "task_family": "planificacion_multietapa",
+        "source_references": [],
+        "similarity_review": "pending",
+        "privacy_review": "pending",
+        "editorial_review": "pending",
+        "rights_review": "pending",
+        "training_eligibility": false
+      }
+    },
+    {
+      "example_id": "g026-012",
+      "task_family": "planificacion_multietapa",
+      "domain": "estudio",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Tengo que entregar un informe con introducción, análisis y conclusión."
+        },
+        {
+          "role": "assistant",
+          "content": "Organiza el trabajo en esas tres secciones y define qué evidencia necesita cada una."
+        },
+        {
+          "role": "user",
+          "content": "Primero debo revisar dos documentos."
+        },
+        {
+          "role": "assistant",
+          "content": "La revisión de los dos documentos debe preceder al análisis para que las afirmaciones tengan respaldo."
+        },
+        {
+          "role": "user",
+          "content": "El análisis necesita una tabla comparativa."
+        },
+        {
+          "role": "assistant",
+          "content": "Prepara la tabla después de extraer los puntos comparables de ambos documentos."
+        },
+        {
+          "role": "user",
+          "content": "La conclusión no debe incluir información nueva."
+        },
+        {
+          "role": "assistant",
+          "content": "Limita la conclusión a sintetizar los resultados ya presentados en el análisis."
+        },
+        {
+          "role": "user",
+          "content": "La entrega debe estar lista el viernes."
+        },
+        {
+          "role": "assistant",
+          "content": "Reserva tiempo para revisar coherencia y formato antes del viernes."
+        },
+        {
+          "role": "user",
+          "content": "Dame el orden de ejecución."
+        },
+        {
+          "role": "assistant",
+          "content": "Revisa los dos documentos, extrae evidencia, construye la tabla comparativa, redacta introducción y análisis, sintetiza la conclusión y realiza una revisión final antes del viernes."
+        }
+      ],
+      "turn_checks": [
+        {
+          "assistant_index": 1,
+          "terms": [
+            "Organiza el trabajo en esas tres secciones y define qué evidencia necesita cada una"
+          ]
+        },
+        {
+          "assistant_index": 3,
+          "terms": [
+            "La revisión de los dos documentos debe preceder al análisis para que las afirmaciones tengan respaldo"
+          ]
+        },
+        {
+          "assistant_index": 5,
+          "terms": [
+            "Prepara la tabla después de extraer los puntos comparables de ambos documentos"
+          ]
+        },
+        {
+          "assistant_index": 7,
+          "terms": [
+            "Limita la conclusión a sintetizar los resultados ya presentados en el análisis"
+          ]
+        },
+        {
+          "assistant_index": 9,
+          "terms": [
+            "Reserva tiempo para revisar coherencia y formato antes del viernes"
+          ]
+        },
+        {
+          "assistant_index": 11,
+          "terms": [
+            "Revisa los dos documentos"
+          ]
+        }
+      ],
+      "quality": {
+        "review_status": "pending",
+        "semantic_review": "pending",
+        "similarity_review": "pending",
+        "privacy_review": "pending"
+      },
+      "provenance": {
+        "record_id": "nova-g026-012",
+        "content_origin": "ai_assisted_original_pending_human_review",
+        "creation_method": "assistant_generated_draft_for_nova",
+        "human_editor": "pending_assignment",
+        "created_at": "2026-12-28",
+        "language_variant": "español_general_neutro",
+        "topic": "planificacion_multietapa",
+        "task_family": "planificacion_multietapa",
+        "source_references": [],
+        "similarity_review": "pending",
+        "privacy_review": "pending",
+        "editorial_review": "pending",
+        "rights_review": "pending",
+        "training_eligibility": false
+      }
+    },
+    {
+      "example_id": "g026-013",
+      "task_family": "depuracion_iterativa",
+      "domain": "programación",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Mi función de Python devuelve None cuando espero una suma."
+        },
+        {
+          "role": "assistant",
+          "content": "Revisemos primero si la función calcula el resultado y si realmente lo devuelve con return."
+        },
+        {
+          "role": "user",
+          "content": "Tiene una línea que dice print(a + b)."
+        },
+        {
+          "role": "assistant",
+          "content": "print muestra el valor en pantalla, pero no lo entrega como resultado de la función."
+        },
+        {
+          "role": "user",
+          "content": "Entonces debo cambiar print por return."
+        },
+        {
+          "role": "assistant",
+          "content": "Sí, usa return a + b para que la función entregue la suma al código que la llama."
+        },
+        {
+          "role": "user",
+          "content": "Ahora funciona con enteros, pero no con texto."
+        },
+        {
+          "role": "assistant",
+          "content": "Define si la función debe aceptar solo números o también convertir entradas de texto de forma explícita."
+        },
+        {
+          "role": "user",
+          "content": "Quiero aceptar solo números y mostrar un error claro."
+        },
+        {
+          "role": "assistant",
+          "content": "Valida los tipos antes de sumar y lanza TypeError con un mensaje claro si alguno no es numérico."
+        },
+        {
+          "role": "user",
+          "content": "Resume la corrección sin inventar código adicional."
+        },
+        {
+          "role": "assistant",
+          "content": "El problema inicial era usar print en lugar de return; después se debe validar que ambos argumentos sean numéricos y comunicar un TypeError si no lo son."
+        }
+      ],
+      "turn_checks": [
+        {
+          "assistant_index": 1,
+          "terms": [
+            "Revisemos primero si la función calcula el resultado y si realmente lo devuelve con return"
+          ]
+        },
+        {
+          "assistant_index": 3,
+          "terms": [
+            "print muestra el valor en pantalla"
+          ]
+        },
+        {
+          "assistant_index": 5,
+          "terms": [
+            "usa return a + b para que la función entregue la suma al código que la llama"
+          ]
+        },
+        {
+          "assistant_index": 7,
+          "terms": [
+            "Define si la función debe aceptar solo números o también convertir entradas de texto de forma explícita"
+          ]
+        },
+        {
+          "assistant_index": 9,
+          "terms": [
+            "Valida los tipos antes de sumar y lanza TypeError con un mensaje claro si alguno no es numérico"
+          ]
+        },
+        {
+          "assistant_index": 11,
+          "terms": [
+            "El problema inicial era usar print en lugar de return"
+          ]
+        }
+      ],
+      "quality": {
+        "review_status": "pending",
+        "semantic_review": "pending",
+        "similarity_review": "pending",
+        "privacy_review": "pending"
+      },
+      "provenance": {
+        "record_id": "nova-g026-013",
+        "content_origin": "ai_assisted_original_pending_human_review",
+        "creation_method": "assistant_generated_draft_for_nova",
+        "human_editor": "pending_assignment",
+        "created_at": "2026-12-28",
+        "language_variant": "español_general_neutro",
+        "topic": "depuracion_iterativa",
+        "task_family": "depuracion_iterativa",
+        "source_references": [],
+        "similarity_review": "pending",
+        "privacy_review": "pending",
+        "editorial_review": "pending",
+        "rights_review": "pending",
+        "training_eligibility": false
+      }
+    },
+    {
+      "example_id": "g026-014",
+      "task_family": "depuracion_iterativa",
+      "domain": "programación",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Un ciclo muestra números del 1 al 4, pero necesito llegar al 6."
+        },
+        {
+          "role": "assistant",
+          "content": "Revisa el límite final del rango, porque en Python el extremo superior no se incluye."
+        },
+        {
+          "role": "user",
+          "content": "Estoy usando range(1, 6)."
+        },
+        {
+          "role": "assistant",
+          "content": "Ese rango genera 1, 2, 3, 4 y 5; el 6 queda excluido."
+        },
+        {
+          "role": "user",
+          "content": "Entonces el límite debe ser 7."
+        },
+        {
+          "role": "assistant",
+          "content": "Correcto: range(1, 7) incluye los valores del 1 al 6."
+        },
+        {
+          "role": "user",
+          "content": "Ahora aparecen seis números, pero en orden inverso los necesito."
+        },
+        {
+          "role": "assistant",
+          "content": "Puedes recorrer el rango con un paso negativo, empezando desde 6 y deteniéndote antes de 0."
+        },
+        {
+          "role": "user",
+          "content": "Quiero verificar que no falte ninguno."
+        },
+        {
+          "role": "assistant",
+          "content": "Comprueba que la secuencia resultante sea exactamente 6, 5, 4, 3, 2, 1."
+        },
+        {
+          "role": "user",
+          "content": "Explica la solución completa."
+        },
+        {
+          "role": "assistant",
+          "content": "Para contar hacia arriba usa range(1, 7); para recorrer hacia abajo desde seis usa range(6, 0, -1), que produce seis valores en orden inverso."
+        }
+      ],
+      "turn_checks": [
+        {
+          "assistant_index": 1,
+          "terms": [
+            "Revisa el límite final del rango"
+          ]
+        },
+        {
+          "assistant_index": 3,
+          "terms": [
+            "Ese rango genera 1"
+          ]
+        },
+        {
+          "assistant_index": 5,
+          "terms": [
+            "Correcto: range(1"
+          ]
+        },
+        {
+          "assistant_index": 7,
+          "terms": [
+            "Puedes recorrer el rango con un paso negativo"
+          ]
+        },
+        {
+          "assistant_index": 9,
+          "terms": [
+            "Comprueba que la secuencia resultante sea exactamente 6"
+          ]
+        },
+        {
+          "assistant_index": 11,
+          "terms": [
+            "Para contar hacia arriba usa range(1"
+          ]
+        }
+      ],
+      "quality": {
+        "review_status": "pending",
+        "semantic_review": "pending",
+        "similarity_review": "pending",
+        "privacy_review": "pending"
+      },
+      "provenance": {
+        "record_id": "nova-g026-014",
+        "content_origin": "ai_assisted_original_pending_human_review",
+        "creation_method": "assistant_generated_draft_for_nova",
+        "human_editor": "pending_assignment",
+        "created_at": "2026-12-28",
+        "language_variant": "español_general_neutro",
+        "topic": "depuracion_iterativa",
+        "task_family": "depuracion_iterativa",
+        "source_references": [],
+        "similarity_review": "pending",
+        "privacy_review": "pending",
+        "editorial_review": "pending",
+        "rights_review": "pending",
+        "training_eligibility": false
+      }
+    },
+    {
+      "example_id": "g026-015",
+      "task_family": "transformacion_fiel_de_contenido",
+      "domain": "redacción",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Convierte esta nota en un aviso breve: la reunión cambia de lugar."
+        },
+        {
+          "role": "assistant",
+          "content": "Puedo redactarlo sin añadir datos que no estén en la nota."
+        },
+        {
+          "role": "user",
+          "content": "El lugar nuevo es el salón B."
+        },
+        {
+          "role": "assistant",
+          "content": "El aviso debe indicar que la reunión se realizará en el salón B."
+        },
+        {
+          "role": "user",
+          "content": "No tenemos una hora confirmada."
+        },
+        {
+          "role": "assistant",
+          "content": "Omitiré la hora y no inventaré un horario."
+        },
+        {
+          "role": "user",
+          "content": "El cambio aplica desde mañana."
+        },
+        {
+          "role": "assistant",
+          "content": "Añadiré que el nuevo lugar se utilizará desde mañana."
+        },
+        {
+          "role": "user",
+          "content": "No digas que la reunión fue cancelada."
+        },
+        {
+          "role": "assistant",
+          "content": "Mantendré claro que la reunión sigue en pie y que solo cambia el lugar."
+        },
+        {
+          "role": "user",
+          "content": "Escribe el aviso final."
+        },
+        {
+          "role": "assistant",
+          "content": "La reunión sigue en pie y, desde mañana, se realizará en el salón B. La hora se comunicará cuando esté confirmada."
+        }
+      ],
+      "turn_checks": [
+        {
+          "assistant_index": 1,
+          "terms": [
+            "Puedo redactarlo sin añadir datos que no estén en la nota"
+          ]
+        },
+        {
+          "assistant_index": 3,
+          "terms": [
+            "El aviso debe indicar que la reunión se realizará en el salón B"
+          ]
+        },
+        {
+          "assistant_index": 5,
+          "terms": [
+            "Omitiré la hora y no inventaré un horario"
+          ]
+        },
+        {
+          "assistant_index": 7,
+          "terms": [
+            "Añadiré que el nuevo lugar se utilizará desde mañana"
+          ]
+        },
+        {
+          "assistant_index": 9,
+          "terms": [
+            "Mantendré claro que la reunión sigue en pie y que solo cambia el lugar"
+          ]
+        },
+        {
+          "assistant_index": 11,
+          "terms": [
+            "La reunión sigue en pie y"
+          ]
+        }
+      ],
+      "quality": {
+        "review_status": "pending",
+        "semantic_review": "pending",
+        "similarity_review": "pending",
+        "privacy_review": "pending"
+      },
+      "provenance": {
+        "record_id": "nova-g026-015",
+        "content_origin": "ai_assisted_original_pending_human_review",
+        "creation_method": "assistant_generated_draft_for_nova",
+        "human_editor": "pending_assignment",
+        "created_at": "2026-12-28",
+        "language_variant": "español_general_neutro",
+        "topic": "transformacion_fiel_de_contenido",
+        "task_family": "transformacion_fiel_de_contenido",
+        "source_references": [],
+        "similarity_review": "pending",
+        "privacy_review": "pending",
+        "editorial_review": "pending",
+        "rights_review": "pending",
+        "training_eligibility": false
+      }
+    },
+    {
+      "example_id": "g026-016",
+      "task_family": "transformacion_fiel_de_contenido",
+      "domain": "resumen",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Resume estos datos: se recibieron 40 solicitudes y 28 estaban completas."
+        },
+        {
+          "role": "assistant",
+          "content": "El resumen debe conservar ambas cantidades y no inferir causas."
+        },
+        {
+          "role": "user",
+          "content": "Se revisaron todas las solicitudes."
+        },
+        {
+          "role": "assistant",
+          "content": "Puedes indicar que las 40 solicitudes fueron revisadas."
+        },
+        {
+          "role": "user",
+          "content": "De las incompletas, no sabemos cuántas se pueden corregir."
+        },
+        {
+          "role": "assistant",
+          "content": "No atribuiré una cantidad de solicitudes corregibles porque ese dato no está disponible."
+        },
+        {
+          "role": "user",
+          "content": "El informe solo cubre el mes de abril."
+        },
+        {
+          "role": "assistant",
+          "content": "Limitaré el alcance del resumen al mes de abril."
+        },
+        {
+          "role": "user",
+          "content": "No incluyas recomendaciones."
+        },
+        {
+          "role": "assistant",
+          "content": "Presentaré únicamente los resultados observados, sin añadir recomendaciones."
+        },
+        {
+          "role": "user",
+          "content": "Dame el resumen fiel."
+        },
+        {
+          "role": "assistant",
+          "content": "En abril se revisaron 40 solicitudes; 28 estaban completas y 12 incompletas. No hay datos sobre cuántas de las incompletas pueden corregirse."
+        }
+      ],
+      "turn_checks": [
+        {
+          "assistant_index": 1,
+          "terms": [
+            "El resumen debe conservar ambas cantidades y no inferir causas"
+          ]
+        },
+        {
+          "assistant_index": 3,
+          "terms": [
+            "Puedes indicar que las 40 solicitudes fueron revisadas"
+          ]
+        },
+        {
+          "assistant_index": 5,
+          "terms": [
+            "No atribuiré una cantidad de solicitudes corregibles porque ese dato no está disponible"
+          ]
+        },
+        {
+          "assistant_index": 7,
+          "terms": [
+            "Limitaré el alcance del resumen al mes de abril"
+          ]
+        },
+        {
+          "assistant_index": 9,
+          "terms": [
+            "Presentaré únicamente los resultados observados"
+          ]
+        },
+        {
+          "assistant_index": 11,
+          "terms": [
+            "En abril se revisaron 40 solicitudes"
+          ]
+        }
+      ],
+      "quality": {
+        "review_status": "pending",
+        "semantic_review": "pending",
+        "similarity_review": "pending",
+        "privacy_review": "pending"
+      },
+      "provenance": {
+        "record_id": "nova-g026-016",
+        "content_origin": "ai_assisted_original_pending_human_review",
+        "creation_method": "assistant_generated_draft_for_nova",
+        "human_editor": "pending_assignment",
+        "created_at": "2026-12-28",
+        "language_variant": "español_general_neutro",
+        "topic": "transformacion_fiel_de_contenido",
+        "task_family": "transformacion_fiel_de_contenido",
+        "source_references": [],
+        "similarity_review": "pending",
+        "privacy_review": "pending",
+        "editorial_review": "pending",
+        "rights_review": "pending",
+        "training_eligibility": false
+      }
+    }
+  ]
+}
