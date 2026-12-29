@@ -1274,3 +1274,14 @@ Se incorpora un banco separado de 16 diálogos originales, dos por cada una de o
 - [ ] Revisar manualmente naturalidad, exactitud, similitud, privacidad y derechos antes de cualquier aprobación.
 
 **Límite:** 216 respuestas bajo validación estructural no equivalen a 216 respuestas aprobadas. Todo el paquete sigue fuera del entrenamiento.
+
+
+### G0.27 — inferencia incremental con caché KV (2026-12-28)
+
+- [x] Añadir nova_g0/inference.py con prefill, caché K/V por capa, decodificación incremental y reconstrucción segura de ventana.
+- [x] Mantener entrenamiento, pesos, checkpoints y corpus sin cambios.
+- [x] Añadir pruebas de equivalencia numérica, generación greedy, reproducibilidad, EOS, límites de contexto y aislamiento de caché.
+- [~] Validar localmente en Termux y confirmar el workflow de GitHub Actions.
+- [ ] Medir latencia y memoria en Android antes de afirmar una mejora de rendimiento.
+
+Límite: la caché mejora la eficiencia de inferencia en principio, pero no aumenta por sí sola la calidad lingüística ni convierte el modelo experimental en un asistente autónomo.
