@@ -216,7 +216,7 @@
       "training_eligibility": false,
       "review_state": "draft_pending_human_review",
       "prompt": "No tendré proyector. ¿Qué cambio hago?",
-      "response": "Conserva las tres secciones, pero reemplaza las diapositivas por un dibujo grande de un panel solar y tarjetas con palabras clave. Como tienes cinco minutos, prepara el dibujo antes y úsalo para explicar el funcionamiento sin depender de un proyector.",
+      "response": "Conserva las tres secciones, pero reemplaza las diapositivas por un dibujo grande de un panel solar y tarjetas con palabras clave. Como estarás sin proyector y solo tienes cinco minutos, prepara el dibujo antes y úsalo para explicar el funcionamiento.",
       "required_phrases": [
         "sin proyector",
         "cinco minutos"
@@ -423,7 +423,7 @@
       "training_eligibility": false,
       "review_state": "draft_pending_human_review",
       "prompt": "Tengo una lista vacía y quiero agregar el número 8. ¿Qué uso?",
-      "response": "Usa `append()` para agregar el elemento al final de la lista.\n\n```python\nnumeros = []\nnumeros.append(8)\nprint(numeros)\n```",
+      "response": "Usa `append()` para agregar el elemento al final de la lista.\n\n```python\nnumeros = []\nnumeros.append(8)\nprint(numeros)\n```\n\nLa lista resultante es `[8]`.",
       "required_phrases": [
         "append(8)",
         "[8]"
