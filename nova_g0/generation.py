@@ -87,12 +87,24 @@ def generate(
     top_p: float = 1.0,
     seed: int | None = None,
     eos_token_id: int | None = None,
+    use_cache: bool = False,
 ) -> list[int]:
     """Genera IDs nuevos; el prompt no se incluye en el resultado.
 
     temperature=0 usa greedy. El contexto se recorta al límite del modelo.
-    Esta versión recalcula el forward completo en cada paso; no usa KV cache.
+    Por defecto recalcula el forward completo; use_cache=True activa KV cache.
     """
+    if not isinstance(use_cache, bool):
+        raise TypeError("use_cache debe ser bool")
+    if use_cache:
+        # Importación local para evitar ciclo: inference reutiliza el muestreador
+        # y las validaciones de este módulo.
+        from .inference import generate_cached
+        return generate_cached(
+            model, prompt_token_ids, max_new_tokens=max_new_tokens,
+            temperature=temperature, top_k=top_k, top_p=top_p,
+            seed=seed, eos_token_id=eos_token_id,
+        )
     if not isinstance(model, TransformerG0):
         raise TypeError("model debe ser TransformerG0")
     if not isinstance(prompt_token_ids, (list, tuple)) or not prompt_token_ids:
