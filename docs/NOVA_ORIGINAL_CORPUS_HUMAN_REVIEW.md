@@ -76,7 +76,7 @@ python scripts/review_nova_original_corpus.py edit \
 
 Si omites `--replacement`, la herramienta te la solicita por consola. El texto corregido se vuelve a mostrar durante la revisión y se usa en la exportación. Se aplica el escáner heurístico de privacidad; si detecta una posible señal, no guarda el cambio. El log contiene el texto corregido, así que debe permanecer privado y fuera de GitHub.
 
-Una corrección invalida automáticamente cualquier decisión humana anterior de ese registro y deja un evento de auditoría con los hashes y las puertas anteriores. El registro vuelve a requerir las cinco revisiones. Cada nueva corrección incrementa la versión y enlaza el hash del mensaje previo. Nunca se modifica el paquete original.
+Una corrección invalida automáticamente cualquier decisión humana anterior de ese registro y deja un evento de auditoría con los hashes y las puertas anteriores. El registro vuelve a requerir las cinco revisiones. Cada nueva corrección incrementa la versión y enlaza el hash del mensaje previo. El reporte y el manifiesto de exportación registran también el SHA-256 del log de correcciones y el número de versiones aplicadas. Nunca se modifica el paquete original.
 
 Para ver los registros corregidos, revisa normalmente; para revisar todos los turnos y aprobar las puertas del contenido vigente:
 
