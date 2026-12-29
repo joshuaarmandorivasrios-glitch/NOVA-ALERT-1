@@ -202,7 +202,13 @@ class GenerationTests(unittest.TestCase):
                     generate(model, [1], **kwargs)
 
     def test_no_repeat_fails_clearly_if_every_token_is_banned(self):
-        model = self.make_model()
+        model = TransformerG0(
+            TransformerConfig(
+                vocab_size=8, max_context=8, d_model=8,
+                num_heads=2, num_layers=1, d_ff=12,
+            ),
+            seed=13,
+        )
         with self.assertRaisesRegex(ValueError, "bloqueó todo el vocabulario"):
             generate(
                 model, list(range(model.config.vocab_size)),
