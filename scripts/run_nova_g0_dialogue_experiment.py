@@ -146,7 +146,7 @@ def _create_synthetic_fixture(path: Path) -> None:
         for index in range(8):
             row = {
                 "schema_version": "nova-own-data-v1", "example_id": f"synthetic-{index:02d}",
-                "quality": {"review_status": "approved"},
+                "quality": {"review_status": "approved", "privacy_status": "approved"},
                 "provenance": {"license_review": "approved"},
                 "messages": [
                     {"role": "user", "content": f"¿Qué significa nube, ejemplo {index}?"},
