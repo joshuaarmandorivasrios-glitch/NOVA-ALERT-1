@@ -1348,6 +1348,6 @@ Límite: la caché mejora la eficiencia de inferencia en principio, pero no aume
 - [ ] Revisar manualmente los registros; todavía no hay aprobaciones ni corpus exportado.
 - [ ] No iniciar entrenamiento hasta terminar revisión, inspeccionar particiones y confirmar explícitamente.
 
-**Archivos:** `scripts/review_nova_original_corpus.py`, `tests/test_nova_original_corpus_review.py`, `docs/NOVA_ORIGINAL_CORPUS_HUMAN_REVIEW.md`.
+**Archivos:** `scripts/review_nova_original_corpus.py`, `tests/test_nova_g0_original_corpus_review.py`, `docs/NOVA_ORIGINAL_CORPUS_HUMAN_REVIEW.md`.
 
 **Estado:** implementación publicada; validación local/CI pendiente. El entrenamiento sigue bloqueado.
