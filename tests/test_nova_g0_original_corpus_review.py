@@ -257,6 +257,7 @@ class OriginalCorpusReviewTests(unittest.TestCase):
     def test_review_and_export_use_corrected_content_and_bind_approval_hash(self):
         overrides = self.root / "overrides.jsonl"
         record_id = self.records[0]["record_id"]
+        self.write_decisions(approved=True)
         edit_record_message(
             record_id=record_id,
             message_index=1,
@@ -267,7 +268,6 @@ class OriginalCorpusReviewTests(unittest.TestCase):
             decisions_path=self.decisions,
             history_path=self.root / "history.jsonl",
         )
-        self.write_decisions(approved=True)
         # Las decisiones sintéticas legacy solo son válidas antes de una corrección;
         # re-revisamos el registro corregido con las cinco puertas explícitas.
         with patch("builtins.input", side_effect=["a", "a", "a", "a", "a", "revisado"]):
