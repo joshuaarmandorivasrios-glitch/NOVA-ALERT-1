@@ -58,6 +58,21 @@ Ejemplo de estructura (texto ilustrativo; no es un corpus aprobado):
 
 Usa pending o needs_review mientras cualquier revisión siga incompleta. Mantén los registros de validación en un archivo separado y nunca los copies al split de entrenamiento.
 
+## Preparación y corrección de los borradores originales
+
+Los paquetes de borradores no se editan directamente. Antes de aprobar un registro, corrige los mensajes necesarios con el flujo local documentado en `docs/NOVA_ORIGINAL_CORPUS_HUMAN_REVIEW.md`:
+
+```bash
+python scripts/review_nova_original_corpus.py edit \
+  --record-id nova-g024-001 \
+  --message-index 0 \
+  --editor-id josh-local \
+  --replacement '¿Qué diferencia hay entre ahorrar e invertir?' \
+  --reason 'Corrección gramatical'
+```
+
+Las correcciones se almacenan en `~/.nova/reviews/original-corpus-overrides.jsonl`, nunca en Git. La herramienta registra versiones y hashes, invalida las aprobaciones anteriores del registro editado y obliga a revisar otra vez el contenido vigente. El exportador usa esos mensajes corregidos y conserva su hash/versión en la procedencia. El escáner de privacidad es heurístico y no sustituye la revisión humana.
+
 ## Entrenamiento en Termux
 
 Desde la raíz del repositorio:
