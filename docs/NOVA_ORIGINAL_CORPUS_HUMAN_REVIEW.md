@@ -59,6 +59,34 @@ La nota es opcional; no escribas datos personales ni secretos. La herramienta gu
 
 Repite el comando `review` en sesiones separadas hasta terminar los registros que quieras evaluar. El límite por defecto es uno para que sea manejable desde el teléfono; se puede aumentar con `--limit 3`. Para corregir una decisión concreta —incluso un registro aprobado o rechazado— usa `--record-id ID`; la nueva decisión reemplaza el estado vigente y queda registrada en el historial. Ejemplo: `python scripts/review_nova_original_corpus.py review --reviewer-id revisor-local --record-id nova-g024-001`.
 
+## Correcciones editoriales versionadas (sin tocar los originales)
+
+Si un borrador necesita cambios, corrige el mensaje antes de aprobar sus puertas. El editor conserva intactos los tres paquetes fuente y guarda un log JSONL local append-only en `~/.nova/reviews/original-corpus-overrides.jsonl`. Cada evento registra ID, índice de mensaje (empieza en 0), versión, editor, fecha, hash del texto anterior, hash del reemplazo y motivo. La cadena se valida al cargar; una fuente modificada o una secuencia/hash roto falla cerrada.
+
+Ejemplo para corregir el primer mensaje del registro inicial (la pregunta del usuario):
+
+```bash
+python scripts/review_nova_original_corpus.py edit \
+  --record-id nova-g024-001 \
+  --message-index 0 \
+  --editor-id josh-local \
+  --replacement '¿Qué diferencia hay entre ahorrar e invertir?' \
+  --reason 'Corrección gramatical'
+```
+
+Si omites `--replacement`, la herramienta te la solicita por consola. El texto corregido se vuelve a mostrar durante la revisión y se usa en la exportación. Se aplica el escáner heurístico de privacidad; si detecta una posible señal, no guarda el cambio. El log contiene el texto corregido, así que debe permanecer privado y fuera de GitHub.
+
+Una corrección invalida automáticamente cualquier decisión humana anterior de ese registro y deja un evento de auditoría con los hashes y las puertas anteriores. El registro vuelve a requerir las cinco revisiones. Cada nueva corrección incrementa la versión y enlaza el hash del mensaje previo. Nunca se modifica el paquete original.
+
+Para ver los registros corregidos, revisa normalmente; para revisar todos los turnos y aprobar las puertas del contenido vigente:
+
+```bash
+python scripts/review_nova_original_corpus.py review --reviewer-id josh-local --record-id nova-g024-001
+python scripts/review_nova_original_corpus.py report
+```
+
+Las decisiones nuevas quedan vinculadas al hash del diálogo corregido y a su versión. No se aceptan aprobaciones de una versión anterior.
+
 ## Exportación — solo después de revisar
 
 La exportación es una acción separada y requiere confirmación explícita:
