@@ -13,6 +13,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from nova_g0.review_overlays import (
+    append_override, build_override_event, content_sha256, load_overrides,
+)
+
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
@@ -27,6 +31,7 @@ GATES = ("editorial", "semantic", "similarity", "privacy", "rights")
 STATES = {"pending", "approved", "rejected"}
 DEFAULT_DECISIONS = Path.home() / ".nova/reviews/original-corpus-decisions.jsonl"
 DEFAULT_HISTORY = Path.home() / ".nova/reviews/original-corpus-history.jsonl"
+DEFAULT_OVERRIDES = Path.home() / ".nova/reviews/original-corpus-overrides.jsonl"
 DEFAULT_EXPORT = Path.home() / ".nova/corpora/original-reviewed"
 REVIEW_HELP = {
     "editorial": "claridad, gramática, naturalidad y utilidad",
@@ -158,6 +163,10 @@ def _load_decisions(path: Path, records: list[dict], source_hashes: dict[str, st
                 raise ValueError(f"ID desconocido o duplicado en decisiones: {record_id}.")
             if row.get("source_sha256") != source_hashes.get(row.get("source_pack")):
                 raise ValueError(f"La fuente cambió desde la revisión de {record_id}; revisa de nuevo.")
+            if row.get("content_sha256") is not None:
+                expected_content = content_sha256(by_id[record_id]["messages"])
+                if row["content_sha256"] != expected_content:
+                    raise ValueError(f"El contenido revisado cambió para {record_id}; vuelve a revisarlo.")
             gates = row.get("gates")
             if not isinstance(gates, dict) or set(gates) != set(GATES) or any(gates[g] not in STATES for g in GATES):
                 raise ValueError(f"Estados de revisión inválidos para {record_id}.")
@@ -183,6 +192,14 @@ def _append_history(path: Path, event: dict) -> None:
         stream.write(json.dumps(event, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n")
         stream.flush()
         os.fsync(stream.fileno())
+
+
+def load_effective_records(overrides_path: Path = DEFAULT_OVERRIDES) -> tuple[list[dict], dict[str, str], dict[str, int]]:
+    """Carga copias corregidas localmente; nunca escribe en los paquetes originales."""
+    override_file = _outside_repo(overrides_path, "El archivo de correcciones")
+    records, hashes = load_source_records()
+    effective, versions = load_overrides(override_file, records, hashes)
+    return effective, hashes, versions
 
 
 def _fully_approved(row: dict) -> bool:
@@ -217,14 +234,15 @@ def _ask_state(gate: str, current: str) -> str | None:
 
 
 def review_records(*, decisions_path: Path, reviewer_id: str, limit: int = 1,
-                   record_id: str | None = None, history_path: Path = DEFAULT_HISTORY) -> dict:
+                   record_id: str | None = None, history_path: Path = DEFAULT_HISTORY,
+                   overrides_path: Path = DEFAULT_OVERRIDES) -> dict:
     if not reviewer_id.strip() or len(reviewer_id) > 80:
         raise ValueError("reviewer-id debe tener entre 1 y 80 caracteres.")
     if isinstance(limit, bool) or limit < 1 or limit > 64:
         raise ValueError("limit debe estar entre 1 y 64.")
     path = _outside_repo(decisions_path, "El archivo de decisiones")
     history = _outside_repo(history_path, "El historial de revisión")
-    records, hashes = load_source_records()
+    records, hashes, override_versions = load_effective_records(overrides_path)
     decisions = _load_decisions(path, records, hashes)
     if record_id is not None:
         selected = [item for item in records if item["record_id"] == record_id]
@@ -263,6 +281,8 @@ def review_records(*, decisions_path: Path, reviewer_id: str, limit: int = 1,
             "record_id": item["record_id"],
             "source_pack": item["source_pack"],
             "source_sha256": hashes[item["source_pack"]],
+            "content_sha256": content_sha256(item["messages"]),
+            "override_version": override_versions.get(item["record_id"], 0),
             "reviewer_id": reviewer_id.strip(),
             "reviewed_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "gates": gates,
@@ -284,6 +304,52 @@ def review_records(*, decisions_path: Path, reviewer_id: str, limit: int = 1,
         reviewed += 1
         print("Decisión guardada localmente. Elegible para entrenamiento:", _fully_approved(decision))
     return {"reviewed_now": reviewed, "records_skipped": skipped, "decisions_saved": len(decisions), "training_started": False}
+
+
+def edit_record_message(*, record_id: str, message_index: int, replacement: str,
+                        editor_id: str, reason: str, overrides_path: Path = DEFAULT_OVERRIDES,
+                        decisions_path: Path = DEFAULT_DECISIONS,
+                        history_path: Path = DEFAULT_HISTORY) -> dict:
+    """Registra una corrección versionada y retira cualquier aprobación previa."""
+    override_file = _outside_repo(overrides_path, "El archivo de correcciones")
+    decisions_file = _outside_repo(decisions_path, "El archivo de decisiones")
+    history_file = _outside_repo(history_path, "El historial de revisión")
+    records, hashes = load_source_records()
+    effective, versions = load_overrides(override_file, records, hashes)
+    item = next((row for row in effective if row["record_id"] == record_id), None)
+    if item is None:
+        raise ValueError(f"No existe el registro solicitado: {record_id}")
+    decisions = _load_decisions(decisions_file, effective, hashes)
+    event = build_override_event(
+        item, message_index=message_index, replacement=replacement,
+        editor_id=editor_id, version=versions.get(record_id, 0) + 1,
+        source_sha256=hashes[item["source_pack"]], reason=reason,
+    )
+    previous_decision = decisions.pop(record_id, None)
+    if previous_decision is not None:
+        _write_decisions(decisions_file, decisions)
+    append_override(override_file, event)
+    _append_history(history_file, {
+        "schema": "nova-human-review-history-event-v1",
+        "event_type": "dialogue_content_corrected",
+        "record_id": record_id,
+        "editor_id": editor_id.strip(),
+        "edited_at": event["edited_at"],
+        "message_index": message_index,
+        "override_version": event["version"],
+        "previous_text_sha256": event["previous_text_sha256"],
+        "replacement_sha256": event["replacement_sha256"],
+        "previous_gates": previous_decision.get("gates") if previous_decision else None,
+        "approval_invalidated": previous_decision is not None,
+        "source_sha256": event["source_sha256"],
+    })
+    return {
+        "record_id": record_id,
+        "message_index": message_index,
+        "override_version": event["version"],
+        "approval_invalidated": previous_decision is not None,
+        "training_started": False,
+    }
 
 
 def build_report(records: list[dict], decisions: dict[str, dict]) -> dict:
@@ -330,7 +396,8 @@ def _split_by_family(records: list[dict], seed: int) -> dict[str, list[dict]]:
     return result
 
 
-def export_approved(*, decisions_path: Path, output_dir: Path, seed: int, confirm: bool) -> dict:
+def export_approved(*, decisions_path: Path, output_dir: Path, seed: int, confirm: bool,
+                    overrides_path: Path = DEFAULT_OVERRIDES) -> dict:
     if not confirm:
         raise ValueError("La exportación requiere --confirm-export.")
     if isinstance(seed, bool) or not isinstance(seed, int):
@@ -340,7 +407,7 @@ def export_approved(*, decisions_path: Path, output_dir: Path, seed: int, confir
     if output.exists():
         raise FileExistsError(f"La salida ya existe; no se sobrescribirá: {output}")
     output.parent.mkdir(parents=True, exist_ok=True)
-    records, hashes = load_source_records()
+    records, hashes, override_versions = load_effective_records(overrides_path)
     decisions = _load_decisions(decisions_file, records, hashes)
     approved = [item for item in records if item["record_id"] in decisions and _fully_approved(decisions[item["record_id"]])]
     if len(approved) < 6:
@@ -366,6 +433,8 @@ def export_approved(*, decisions_path: Path, output_dir: Path, seed: int, confir
                                        "content_origin": item["content_origin"], "creation_method": item["creation_method"],
                                        "source_pack": item["source_pack"], "source_pack_sha256": hashes[item["source_pack"]],
                                        "source_record_id": item["record_id"], "reviewer_id": decision["reviewer_id"],
+                                       "content_sha256": content_sha256(item["messages"]),
+                                       "override_version": override_versions.get(item["record_id"], 0),
                                        "reviewed_at": decision["reviewed_at"],
                                        "review_gates": dict(decision["gates"]),
                                        "rights_review_is_internal_not_legal_opinion": True},
@@ -407,29 +476,55 @@ def main() -> None:
     review.add_argument("--record-id", help="Reabrir un registro concreto, incluso si fue rechazado o aprobado.")
     review.add_argument("--decisions", type=Path, default=DEFAULT_DECISIONS)
     review.add_argument("--history", type=Path, default=DEFAULT_HISTORY)
+    review.add_argument("--overrides", type=Path, default=DEFAULT_OVERRIDES)
     report = sub.add_parser("report", help="Ver el estado de revisión sin mostrar contenido.")
     report.add_argument("--decisions", type=Path, default=DEFAULT_DECISIONS)
+    report.add_argument("--overrides", type=Path, default=DEFAULT_OVERRIDES)
     export = sub.add_parser("export", help="Exportar solo registros con las cinco puertas aprobadas.")
     export.add_argument("--decisions", type=Path, default=DEFAULT_DECISIONS)
+    export.add_argument("--overrides", type=Path, default=DEFAULT_OVERRIDES)
     export.add_argument("--output-dir", type=Path, default=DEFAULT_EXPORT)
     export.add_argument("--seed", type=int, default=20261229)
     export.add_argument("--confirm-export", action="store_true")
+    edit = sub.add_parser("edit", help="Corregir un mensaje sin modificar los paquetes originales.")
+    edit.add_argument("--record-id", required=True)
+    edit.add_argument("--message-index", type=int, required=True, help="Índice del mensaje empezando en 0.")
+    edit.add_argument("--editor-id", required=True)
+    edit.add_argument("--replacement", help="Texto completo corregido; si se omite se solicitará por consola.")
+    edit.add_argument("--reason", default="")
+    edit.add_argument("--overrides", type=Path, default=DEFAULT_OVERRIDES)
+    edit.add_argument("--decisions", type=Path, default=DEFAULT_DECISIONS)
+    edit.add_argument("--history", type=Path, default=DEFAULT_HISTORY)
     args = parser.parse_args()
 
-    if args.command == "review":
+    if args.command == "edit":
+        replacement = args.replacement if args.replacement is not None else input("Texto corregido completo: ")
+        result = edit_record_message(
+            record_id=args.record_id, message_index=args.message_index,
+            replacement=replacement, editor_id=args.editor_id, reason=args.reason,
+            overrides_path=args.overrides, decisions_path=args.decisions, history_path=args.history,
+        )
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        print("PAQUETES ORIGINALES: INTACTOS | ENTRENAMIENTO: NO INICIADO")
+    elif args.command == "review":
         result = review_records(decisions_path=args.decisions, reviewer_id=args.reviewer_id, limit=args.limit,
-                                record_id=args.record_id, history_path=args.history)
+                                record_id=args.record_id, history_path=args.history,
+                                overrides_path=args.overrides)
         print(f"Revisados ahora: {result['reviewed_now']} | omitidos: {result['records_skipped']} | "
               f"decisiones guardadas: {result['decisions_saved']}")
         print("ENTRENAMIENTO: NO INICIADO")
     elif args.command == "report":
         path = _outside_repo(args.decisions, "El archivo de decisiones")
-        records, hashes = load_source_records()
+        records, hashes, versions = load_effective_records(args.overrides)
         decisions = _load_decisions(path, records, hashes)
-        print(json.dumps(build_report(records, decisions), ensure_ascii=False, indent=2))
+        report_data = build_report(records, decisions)
+        report_data["records_with_overrides"] = sum(1 for value in versions.values() if value)
+        report_data["override_versions_total"] = sum(versions.values())
+        print(json.dumps(report_data, ensure_ascii=False, indent=2))
     else:
         result = export_approved(decisions_path=args.decisions, output_dir=args.output_dir,
-                                 seed=args.seed, confirm=args.confirm_export)
+                                 seed=args.seed, confirm=args.confirm_export,
+                                 overrides_path=args.overrides)
         print("NOVA — EXPORTACIÓN DE REGISTROS REVISADOS")
         print(f"Aprobados: {result['records_approved']} | train: {result['splits']['train']} | "
               f"validation: {result['splits']['validation']} | test: {result['splits']['test']}")
