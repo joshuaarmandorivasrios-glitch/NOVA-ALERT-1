@@ -1,0 +1,72 @@
+{
+  "schema": "nova-original-corpus-policy-v1",
+  "policy_id": "nova-original-first-v1",
+  "status": "internal_draft",
+  "language_strategy": [
+    "español_general_neutro",
+    "español_hondureño_y_centroamericano_futuro",
+    "otras_variedades_españolas_futuro",
+    "inglés_y_otros_idiomas_futuro"
+  ],
+  "source_policy": {
+    "primary": "original_content_created_for_nova",
+    "external_datasets": "optional_isolated_not_required_for_core_training",
+    "private_conversations": "prohibited_without_explicit_record_specific_authorization",
+    "third_party_text": "excluded_unless_source_rights_and_license_are_verified",
+    "code_dependencies": "tracked_separately_in_third_party_notices"
+  },
+  "provenance_required": [
+    "record_id",
+    "content_origin",
+    "creation_method",
+    "human_editor",
+    "created_at",
+    "language_variant",
+    "topic",
+    "task_family",
+    "source_references",
+    "similarity_review",
+    "privacy_review",
+    "editorial_review",
+    "rights_review",
+    "training_eligibility"
+  ],
+  "allowed_content_origins": [
+    "human_authored_original",
+    "ai_assisted_original_human_reviewed"
+  ],
+  "prohibited_content_origins": [
+    "private_conversation_import",
+    "unknown_source",
+    "copied_third_party_text",
+    "unverified_dataset"
+  ],
+  "review_gates": {
+    "editorial_review": "pending",
+    "rights_review": "pending",
+    "privacy_review": "required",
+    "semantic_quality_review": "required",
+    "training_requires_all_reviews_approved": true,
+    "no_automatic_approval": true
+  },
+  "licensing": {
+    "intended_model": "proprietary_nova_terms_for_nova_owned_material",
+    "current_status": "draft_not_granted",
+    "legal_review": "deferred_until_public_release_or_commercial_agreement",
+    "third_party_obligations": "remain_in_force_and_must_be_attributed_or_excluded",
+    "ai_assistance": "record_assistance_and_human_contribution; do_not_claim_exclusive_copyright_automatically"
+  },
+  "training": {
+    "enabled": false,
+    "eligible_records": 0,
+    "approved_records": 0,
+    "started": false,
+    "approved_data_only": true,
+    "validation_and_test_separated": true
+  },
+  "public_release": {
+    "planned": "after_computer_available_and_private_version_stable",
+    "separate_public_edition": true,
+    "public_release_requires_security_privacy_license_and_quality_review": true
+  }
+}
