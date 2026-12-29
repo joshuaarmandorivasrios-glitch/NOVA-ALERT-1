@@ -1122,3 +1122,12 @@ Se añadieron dos controles opcionales a la API generativa: penalización de tok
 **Advertencia de arquitectura:** el tokenizador actual representa cada byte UTF-8 como un token. Por tanto, estos controles no identifican palabras; operan sobre bytes y pueden perjudicar caracteres multibyte si se aplican de forma agresiva. No se activarán por defecto ni se presentarán como una mejora de calidad lingüística.
 
 La implementación no modifica pesos, checkpoints, corpus ni estados de aprobación. Los borradores y datos que requieren revisión humana siguen bloqueados. La validación local y Actions de G0.29 quedan pendientes hasta contar con resultados observables.
+
+
+## Continuidad G0.30 — candidato BPE de subpalabras
+
+Se incorporó `SubwordTokenizer` como candidato experimental independiente, con fallback byte-level UTF-8, merges BPE deterministas, serialización versionada y fingerprint SHA-256. La construcción del vocabulario exige que cada `TokenizerTrainingRecord` tenga revisión editorial, licencia y privacidad en estado `approved`, además de procedencia e ID no vacíos.
+
+La ruta estable `ByteTokenizer` y los checkpoints G0 actuales permanecen intactos. El modelo existente tiene vocabulario 256; no se puede conectar un tokenizador ampliado sin cambiar dimensiones de embeddings y salida. La siguiente decisión depende de validar pruebas, medir compresión sobre material original autorizado y evaluar calidad lingüística; no se debe asumir que BPE por sí solo mejora la generación.
+
+**Estado:** implementación publicada; validación local y CI pendientes. No se aprobó ningún corpus, no se habilitó entrenamiento de pesos y no se modificaron checkpoints.
