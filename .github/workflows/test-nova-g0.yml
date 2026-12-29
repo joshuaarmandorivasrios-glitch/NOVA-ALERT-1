@@ -1,5 +1,5 @@
 name: Pruebas de Nova G0 (Python)
-# G0.31: incluye revisión humana local del corpus original y validación held-out.
+# G0.33: incluye correcciones versionadas, revisión humana local y validación held-out.
 
 on:
   push:
@@ -140,7 +140,7 @@ jobs:
         run: python scripts/audit_nova_g0_26_cross_pack.py
       - name: Pruebas de auditoría cruzada G0.26
         run: python -m unittest tests.test_nova_g0_26_cross_pack -v
-      - name: Pruebas de revisión humana del corpus original G0.31
+      - name: Pruebas G0.33 de corrección versionada y revisión humana del corpus original
         run: python -m unittest tests.test_nova_g0_original_corpus_review -v
       - name: Comprobar informe de revisión local sin aprobar registros
         run: python scripts/review_nova_original_corpus.py report
