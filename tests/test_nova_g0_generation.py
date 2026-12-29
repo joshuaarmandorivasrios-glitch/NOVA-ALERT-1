@@ -114,6 +114,27 @@ class GenerationTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             generate(model, [1], max_new_tokens=1.5)
 
+    def test_public_generation_api_cached_route_matches_reference(self):
+        model = self.make_model()
+        prompt = [1, 2, 3, 4, 5]
+        for temperature, kwargs in ((0, {}), (0.8, {"top_k": 4, "top_p": 0.9, "seed": 31})):
+            with self.subTest(temperature=temperature):
+                plain = generate(model, prompt, max_new_tokens=7, temperature=temperature, **kwargs)
+                cached = generate(model, prompt, max_new_tokens=7, temperature=temperature, use_cache=True, **kwargs)
+                self.assertEqual(cached, plain)
+
+    def test_public_generation_api_cached_route_handles_context_rollover(self):
+        model = self.make_model()
+        prompt = [1, 2, 3, 4]
+        self.assertEqual(
+            generate(model, prompt, max_new_tokens=9, temperature=0),
+            generate(model, prompt, max_new_tokens=9, temperature=0, use_cache=True),
+        )
+
+    def test_public_generation_api_rejects_non_boolean_cache_flag(self):
+        with self.assertRaises(TypeError):
+            generate(self.make_model(), [1], use_cache=1)
+
     def test_rejects_invalid_sampling_parameters(self):
         model = self.make_model()
         for kwargs in (
