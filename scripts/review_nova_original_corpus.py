@@ -417,6 +417,8 @@ def export_approved(*, decisions_path: Path, output_dir: Path, seed: int, confir
     if output.exists():
         raise FileExistsError(f"La salida ya existe; no se sobrescribirá: {output}")
     output.parent.mkdir(parents=True, exist_ok=True)
+    overrides_file = _outside_repo(overrides_path, "El archivo de correcciones")
+    overrides_sha256 = _sha256(overrides_file) if overrides_file.is_file() else None
     records, hashes, override_versions = load_effective_records(overrides_path)
     decisions = _load_decisions(decisions_file, records, hashes)
     approved = [item for item in records if item["record_id"] in decisions and _fully_approved(decisions[item["record_id"]])]
@@ -457,6 +459,9 @@ def export_approved(*, decisions_path: Path, output_dir: Path, seed: int, confir
         report = {
             "schema": "nova-original-reviewed-export-v1",
             "source_pack_sha256": hashes,
+            "overrides_sha256": overrides_sha256,
+            "records_with_overrides": sum(1 for value in override_versions.values() if value),
+            "override_versions_total": sum(override_versions.values()),
             "seed": seed,
             "records_approved": len(approved),
             "splits": {name: len(items) for name, items in splits.items()},
@@ -467,7 +472,7 @@ def export_approved(*, decisions_path: Path, output_dir: Path, seed: int, confir
         report_path = temp / "report.json"
         report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         manifest = {"schema": "nova-original-reviewed-run-v1", "seed": seed,
-                    "source_pack_sha256": hashes,
+                    "source_pack_sha256": hashes, "overrides_sha256": overrides_sha256,
                     "artifacts_sha256": {**artifact_hashes, "report.json": _sha256(report_path)}}
         (temp / "run_manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         os.replace(temp, output)
