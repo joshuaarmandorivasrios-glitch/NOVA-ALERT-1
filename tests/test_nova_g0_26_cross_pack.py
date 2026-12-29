@@ -16,9 +16,9 @@ class G026Tests(unittest.TestCase):
    policy=root/"policy.json"; policy.write_text(json.dumps(p or self.p),encoding="utf-8")
    return audit(paths,policy)
  def test_both_repository_packs_remain_locked(self):
-  r=self.run_audit(); self.assertEqual(r["records_audited"],48); self.assertFalse(r["training_enabled"]); self.assertEqual(r["training_eligible_records"],0)
+  r=self.run_audit(); self.assertEqual(r["records_audited"],64); self.assertFalse(r["training_enabled"]); self.assertEqual(r["training_eligible_records"],0)
  def test_counts_assistant_outputs(self):
-  self.assertGreaterEqual(self.run_audit()["assistant_responses_audited"],120)
+  self.assertEqual(self.run_audit()["assistant_responses_audited"],216)
  def test_rejects_cross_pack_duplicate_ids(self):
   b=json.loads(json.dumps(self.b)); b["records"][0]["example_id"]=self.a["records"][0]["record_id"]; b["records"][0]["provenance"]["record_id"]=self.a["records"][0]["record_id"]
   with self.assertRaises(ValueError): self.run_audit(b=b)
