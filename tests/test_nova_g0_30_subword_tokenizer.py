@@ -41,7 +41,7 @@ class SubwordTokenizerTests(unittest.TestCase):
         first = SubwordTokenizer.train_from_records(records, vocab_size=257)
         second = SubwordTokenizer.train_from_records(records, vocab_size=257)
         self.assertEqual(first.to_dict(), second.to_dict())
-        self.assertEqual(first.merges[0], (ord("a"), ord(" "),) if False else (ord("a"), ord("b")) )
+        self.assertEqual(first.merges[0], (ord("a"), ord("b")) )
 
     def test_round_trip_serialization_preserves_encoding(self):
         tokenizer = SubwordTokenizer.train_from_records(
