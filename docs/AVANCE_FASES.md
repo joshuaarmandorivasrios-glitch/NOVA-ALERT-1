@@ -1329,3 +1329,25 @@ Límite: la caché mejora la eficiencia de inferencia en principio, pero no aume
 - [ ] Medir compresión sobre material original aprobado y comparar calidad lingüística antes de decidir integración.
 
 **Límite:** BPE reduce IDs en secuencias frecuentes, pero no demuestra comprensión ni coherencia. Los checkpoints actuales usan vocabulario 256 y no son compatibles directamente con un vocabulario ampliado; cualquier integración requiere un modelo nuevo o migración validada. No se aprobó corpus ni se habilitó entrenamiento de pesos.
+
+
+## G0.31 — revisión humana interactiva del corpus original (2026-12-29)
+
+- [x] Revisar GitHub, el plan maestro, la política original-first y los paquetes G0.24/G0.25/G0.26 antes de modificar.
+- [x] Confirmar que los paquetes contienen 64 borradores y 216 respuestas, todos pendientes.
+- [x] Crear una herramienta CLI para revisar registros individualmente desde Termux.
+- [x] Separar cinco puertas: editorial, semántica, similitud, privacidad y derechos.
+- [x] Guardar decisiones localmente, fuera del repositorio, con hash de fuente y guardado atómico.
+- [x] Rechazar decisiones obsoletas si cambia el paquete de origen.
+- [x] Preparar exportación explícita solo de registros con todas las puertas aprobadas.
+- [x] Mantener grupos de familia completos dentro de una sola partición.
+- [x] Mantener exportación y entrenamiento como acciones independientes.
+- [x] Añadir pruebas automatizadas para revisión, integridad, exportación y compatibilidad con el cargador privado.
+- [ ] Ejecutar las pruebas nuevas y la suite G0 completa en Termux.
+- [ ] Confirmar GitHub Actions del commit de G0.31.
+- [ ] Revisar manualmente los registros; todavía no hay aprobaciones ni corpus exportado.
+- [ ] No iniciar entrenamiento hasta terminar revisión, inspeccionar particiones y confirmar explícitamente.
+
+**Archivos:** `scripts/review_nova_original_corpus.py`, `tests/test_nova_original_corpus_review.py`, `docs/NOVA_ORIGINAL_CORPUS_HUMAN_REVIEW.md`.
+
+**Estado:** implementación publicada; validación local/CI pendiente. El entrenamiento sigue bloqueado.
