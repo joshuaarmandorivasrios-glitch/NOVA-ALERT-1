@@ -67,19 +67,19 @@
         {
           "assistant_index": 1,
           "terms": [
-            "30 estudiantes"
+            "grupos pequeños"
           ]
         },
         {
           "assistant_index": 3,
           "terms": [
-            "cinco grupos iguales"
+            "seis estudiantes por grupo"
           ]
         },
         {
           "assistant_index": 5,
           "terms": [
-            "seis estudiantes por grupo"
+            "dos grupos a cada cuento"
           ]
         },
         {
@@ -154,7 +154,7 @@
         {
           "assistant_index": 1,
           "terms": [
-            "informes, fotografías y recibos"
+            "Separa los archivos por tipo"
           ]
         },
         {
@@ -166,7 +166,7 @@
         {
           "assistant_index": 5,
           "terms": [
-            "recibos de enero y marzo"
+            "carpeta de recibos"
           ]
         },
         {
@@ -241,13 +241,13 @@
         {
           "assistant_index": 1,
           "terms": [
-            "tres temas de biología"
+            "sesiones cortas"
           ]
         },
         {
           "assistant_index": 3,
           "terms": [
-            "células, ecosistemas y genética"
+            "una sesión a cada tema"
           ]
         },
         {
@@ -328,25 +328,25 @@
         {
           "assistant_index": 1,
           "terms": [
-            "ocho diapositivas"
+            "introducción, desarrollo y cierre"
           ]
         },
         {
           "assistant_index": 3,
           "terms": [
-            "seis diapositivas"
+            "Reduce la presentación a seis"
           ]
         },
         {
           "assistant_index": 5,
           "terms": [
-            "sin conexión"
+            "dependan de internet"
           ]
         },
         {
           "assistant_index": 7,
           "terms": [
-            "cinco minutos"
+            "seis diapositivas, material disponible sin conexión"
           ]
         }
       ],
@@ -415,13 +415,13 @@
         {
           "assistant_index": 1,
           "terms": [
-            "sábado por la mañana"
+            "Define tareas, materiales"
           ]
         },
         {
           "assistant_index": 3,
           "terms": [
-            "ocho voluntarios"
+            "ocho personas"
           ]
         },
         {
@@ -502,25 +502,25 @@
         {
           "assistant_index": 1,
           "terms": [
-            "martes en el aula cinco"
+            "propósito, la fecha y el lugar"
           ]
         },
         {
           "assistant_index": 3,
           "terms": [
-            "no está confirmada"
+            "reunión escolar será el martes"
           ]
         },
         {
           "assistant_index": 5,
           "terms": [
-            "Deja la hora fuera"
+            "hora fuera"
           ]
         },
         {
           "assistant_index": 7,
           "terms": [
-            "tono sea amable y breve"
+            "La hora se comunicará"
           ]
         }
       ],
@@ -589,25 +589,25 @@
         {
           "assistant_index": 1,
           "terms": [
-            "cuatro cuadernos"
+            "128 lempiras"
           ]
         },
         {
           "assistant_index": 3,
           "terms": [
-            "total es 128"
+            "160 lempiras"
           ]
         },
         {
           "assistant_index": 5,
           "terms": [
-            "cinco cuadernos"
+            "40 lempiras"
           ]
         },
         {
           "assistant_index": 7,
           "terms": [
-            "160 lempiras"
+            "cinco cuadernos"
           ]
         }
       ],
@@ -676,25 +676,25 @@
         {
           "assistant_index": 1,
           "terms": [
-            "18 litros"
+            "Quedan 12 litros"
           ]
         },
         {
           "assistant_index": 3,
           "terms": [
-            "quedan 12 litros"
+            "quedan 10 litros"
           ]
         },
         {
           "assistant_index": 5,
           "terms": [
-            "se usaron 8 litros"
+            "13 litros"
           ]
         },
         {
           "assistant_index": 7,
           "terms": [
-            "13 litros"
+            "consumo corregido de 8 litros"
           ]
         }
       ],
@@ -763,25 +763,25 @@
         {
           "assistant_index": 1,
           "terms": [
-            "45 kilómetros por hora"
+            "90 kilómetros"
           ]
         },
         {
           "assistant_index": 3,
           "terms": [
-            "90 kilómetros"
+            "100 kilómetros"
           ]
         },
         {
           "assistant_index": 5,
           "terms": [
-            "50 kilómetros por hora"
+            "75 kilómetros"
           ]
         },
         {
           "assistant_index": 7,
           "terms": [
-            "75 kilómetros"
+            "distancia es 75 kilómetros"
           ]
         }
       ],
@@ -850,25 +850,25 @@
         {
           "assistant_index": 1,
           "terms": [
-            "plan_v1.docx y plan_final.docx"
+            "cuál necesitas"
           ]
         },
         {
           "assistant_index": 3,
           "terms": [
-            "el segundo"
+            "¿Te refieres a plan_final.docx"
           ]
         },
         {
           "assistant_index": 5,
           "terms": [
-            "plan_final.docx"
+            "únicamente un resumen"
           ]
         },
         {
           "assistant_index": 7,
           "terms": [
-            "sin modificar el archivo"
+            "resumen de plan_final.docx"
           ]
         }
       ],
@@ -937,25 +937,25 @@
         {
           "assistant_index": 1,
           "terms": [
-            "Ana, Beatriz y Carla"
+            "identificar a cada persona"
           ]
         },
         {
           "assistant_index": 3,
           "terms": [
-            "a la última"
+            "Carla, la tercera persona"
           ]
         },
         {
           "assistant_index": 5,
           "terms": [
-            "Carla"
+            "sin realizar ningún envío"
           ]
         },
         {
           "assistant_index": 7,
           "terms": [
-            "sin realizar ningún envío"
+            "Hola, Carla"
           ]
         }
       ],
@@ -1024,13 +1024,13 @@
         {
           "assistant_index": 1,
           "terms": [
-            "informe_A, informe_B e informe_C"
+            "confirmar la versión"
           ]
         },
         {
           "assistant_index": 3,
           "terms": [
-            "primera con la tercera"
+            "Compararé informe_A con informe_C"
           ]
         },
         {
@@ -1111,7 +1111,7 @@
         {
           "assistant_index": 1,
           "terms": [
-            "tres tareas"
+            "organizarlas por prioridad"
           ]
         },
         {
@@ -1198,7 +1198,7 @@
         {
           "assistant_index": 1,
           "terms": [
-            "diseñar una pantalla, probarla y documentar"
+            "tres etapas como pendientes"
           ]
         },
         {
@@ -1210,13 +1210,13 @@
         {
           "assistant_index": 5,
           "terms": [
-            "dos teléfonos"
+            "corregir el error de texto"
           ]
         },
         {
           "assistant_index": 7,
           "terms": [
-            "pendiente de corrección"
+            "error de texto aún pendiente de corrección"
           ]
         }
       ],
@@ -1285,19 +1285,19 @@
         {
           "assistant_index": 1,
           "terms": [
-            "papel, tinta y carpetas"
+            "lista de compras"
           ]
         },
         {
           "assistant_index": 3,
           "terms": [
-            "papel y las carpetas"
+            "tinta sigue pendiente"
           ]
         },
         {
           "assistant_index": 5,
           "terms": [
-            "tinta sigue pendiente"
+            "tres artículos están cubiertos"
           ]
         },
         {
@@ -1372,25 +1372,25 @@
         {
           "assistant_index": 1,
           "terms": [
-            "6 paquetes con 8 lápices"
+            "48 lápices"
           ]
         },
         {
           "assistant_index": 3,
           "terms": [
-            "48 lápices"
+            "Quedan 30 lápices"
           ]
         },
         {
           "assistant_index": 5,
           "terms": [
-            "quedan 30 lápices"
+            "Se llenan 6 bolsas"
           ]
         },
         {
           "assistant_index": 7,
           "terms": [
-            "6 bolsas"
+            "no sobran lápices"
           ]
         }
       ],
@@ -1459,25 +1459,25 @@
         {
           "assistant_index": 1,
           "terms": [
-            "10:35"
+            "Termina a las 11:25"
           ]
         },
         {
           "assistant_index": 3,
           "terms": [
-            "11:25"
+            "11:40"
           ]
         },
         {
           "assistant_index": 5,
           "terms": [
-            "11:40"
+            "12:15"
           ]
         },
         {
           "assistant_index": 7,
           "terms": [
-            "12:15"
+            "finaliza a las 12:15"
           ]
         }
       ],
@@ -1546,25 +1546,25 @@
         {
           "assistant_index": 1,
           "terms": [
-            "300 gramos de arroz"
+            "600 gramos"
           ]
         },
         {
           "assistant_index": 3,
           "terms": [
-            "600 gramos"
+            "450 gramos"
           ]
         },
         {
           "assistant_index": 5,
           "terms": [
-            "450 gramos"
+            "Faltan 50 gramos"
           ]
         },
         {
           "assistant_index": 7,
           "terms": [
-            "faltan 50 gramos"
+            "cantidad proporcional es 450 gramos"
           ]
         }
       ],
@@ -1633,19 +1633,19 @@
         {
           "assistant_index": 1,
           "terms": [
-            "inició en mayo"
+            "22 participantes"
           ]
         },
         {
           "assistant_index": 3,
           "terms": [
-            "22 personas"
+            "no hay datos de asistencia separados"
           ]
         },
         {
           "assistant_index": 5,
           "terms": [
-            "dos sesiones"
+            "asistencia se repartiera por igual"
           ]
         },
         {
@@ -1720,19 +1720,19 @@
         {
           "assistant_index": 1,
           "terms": [
-            "abrió los sábados durante junio"
+            "apertura los sábados"
           ]
         },
         {
           "assistant_index": 3,
           "terms": [
-            "no indica si abrió todos"
+            "no podemos asegurar que abrió cada sábado"
           ]
         },
         {
           "assistant_index": 5,
           "terms": [
-            "no podemos asegurar"
+            "no permite concluir"
           ]
         },
         {
@@ -1813,13 +1813,13 @@
         {
           "assistant_index": 3,
           "terms": [
-            "conservó mejor su forma"
+            "resistencia no fue medida"
           ]
         },
         {
           "assistant_index": 5,
           "terms": [
-            "resistencia no fue medida"
+            "no equivale a medir resistencia"
           ]
         },
         {
@@ -1894,13 +1894,13 @@
         {
           "assistant_index": 1,
           "terms": [
-            "sumar dos valores"
+            "revisa si ambos valores son números"
           ]
         },
         {
           "assistant_index": 3,
           "terms": [
-            "a` es una cadena"
+            "`a` es una cadena"
           ]
         },
         {
@@ -1987,13 +1987,13 @@
         {
           "assistant_index": 3,
           "terms": [
-            "range(1, 4)"
+            "cambia el límite final a 5"
           ]
         },
         {
           "assistant_index": 5,
           "terms": [
-            "límite final a 5"
+            "print(n * n)"
           ]
         },
         {
@@ -2068,13 +2068,13 @@
         {
           "assistant_index": 1,
           "terms": [
-            "lista de nombres"
+            "Comprueba si estás usando"
           ]
         },
         {
           "assistant_index": 3,
           "terms": [
-            "sin paréntesis"
+            "método con paréntesis"
           ]
         },
         {
