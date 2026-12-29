@@ -1081,3 +1081,8 @@ El validador es independiente del cargador aprobado. Todos los ejemplos permanec
 ## G0.22 — expansión controlada de diálogos originales
 
 G0.22 amplía la cobertura conversacional sintética con 16 diálogos de tres turnos en ocho familias. Mantenerlos aislados de los cargadores aprobados: editorial pending, license TBD/pending, training_enabled=false. Tras validar localmente y en CI, priorizar revisión humana y política de procedencia/licencia; no convertir fixtures automáticamente en entrenamiento.
+
+
+## Decisión estratégica — NOVA original-first y edición pública futura (2026-12-28)
+
+La prioridad es construir primero una versión privada y funcional de NOVA con arquitectura, código y corpus creados para el proyecto. Los datasets externos no son requisito del núcleo y, si se estudian en el futuro, permanecerán aislados con sus licencias y atribuciones. Se documentará procedencia humana o asistida por IA y no se presumirá exclusividad automática. La revisión editorial, semántica, privacidad y derechos son puertas separadas; no se entrenan registros pendientes. La futura edición pública será un producto separado, planificado para cuando exista computadora y una base privada estable. La política de corpus está en `docs/NOVA_ORIGINAL_CORPUS_POLICY.md`; G0.23 la valida con `scripts/validate_nova_g0_23_original_corpus_policy.py`.
