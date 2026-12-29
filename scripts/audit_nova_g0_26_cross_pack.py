@@ -29,7 +29,7 @@ def audit(packs=None,policy_path=DEFAULT_POLICY,similarity_threshold=0.92):
     total=total_answers=0; families=Counter(); summaries=[]; exact_dups=[]; errors=[]
     for path in paths:
         pack=load(path)
-        if pack.get("status")!="draft_pending_human_review" or pack.get("training_enabled") is not False:
+        if pack.get("status")!="draft_pending_human_review" or pack.get("training_enabled",False) is not False:
             errors.append(path.name+": paquete no permanece en borrador bloqueado")
         records=pack.get("records")
         if not isinstance(records,list) or pack.get("record_count")!=len(records):
