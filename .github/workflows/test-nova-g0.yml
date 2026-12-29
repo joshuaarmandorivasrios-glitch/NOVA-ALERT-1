@@ -27,11 +27,6 @@ on:
       - "tests/test_nova_g0_23_original_corpus_policy.py"
       - "docs/NOVA_G0_23_ORIGINAL_CORPUS_FOUNDATION.md"
       - "docs/NOVA_ORIGINAL_CORPUS_POLICY.md"
-      - "data/own_data/policy/nova_original_corpus_policy.json"
-      - "scripts/validate_nova_g0_23_original_corpus_policy.py"
-      - "tests/test_nova_g0_23_original_corpus_policy.py"
-      - "docs/NOVA_G0_23_ORIGINAL_CORPUS_FOUNDATION.md"
-      - "docs/NOVA_ORIGINAL_CORPUS_POLICY.md"
       - "data/own_data/drafts/nova_g0_20_original_seed_pack.json"
       - "data/reviews/nova_g0_*.json"
       - "scripts/run_nova_g0_*.py"
@@ -56,6 +51,11 @@ on:
       - "scripts/validate_nova_g0_22_contextual_dialogue_seed_pack.py"
       - "data/own_data/drafts/nova_g0_22_contextual_dialogue_seed_pack.json"
       - "tests/test_nova_g0_22_contextual_dialogue_seed_pack.py"
+      - "data/own_data/policy/nova_original_corpus_policy.json"
+      - "scripts/validate_nova_g0_23_original_corpus_policy.py"
+      - "tests/test_nova_g0_23_original_corpus_policy.py"
+      - "docs/NOVA_G0_23_ORIGINAL_CORPUS_FOUNDATION.md"
+      - "docs/NOVA_ORIGINAL_CORPUS_POLICY.md"
       - "data/own_data/drafts/nova_g0_21_multiturn_seed_pack.json"
       - "scripts/validate_nova_g0_20_seed_pack.py"
       - "data/reviews/nova_g0_*.json"
@@ -86,6 +86,8 @@ jobs:
         run: python -m pip install --upgrade numpy
       - name: Ejecutar pruebas de Nova G0
         run: python -m unittest discover -s tests -p 'test_nova_g0_*.py' -v
+      - name: Validar política original-first G0.23
+        run: python scripts/validate_nova_g0_23_original_corpus_policy.py
       - name: Ejecutar experimento conversacional sintético G0.2
         run: python scripts/run_nova_g0_dialogue_experiment.py --self-test --epochs 2
       - name: Ejecutar microentrenamiento sintético controlado
