@@ -1113,3 +1113,12 @@ La validación compara logits incrementales con el forward completo y la generac
 ## Addendum — G0.28 integración pública de KV cache (2026-12-28)
 
 G0.27 validó la caché incremental, pero la API pública `generate()` todavía utilizaba por defecto el forward completo y no ofrecía una opción explícita para activar la caché. G0.28 incorpora `use_cache=True` como ruta opt-in, mantiene intacto el comportamiento predeterminado, añade pruebas de equivalencia y un benchmark reproducible para medir el dispositivo real. No se fija un número arbitrario de subetapas G0: su cierre depende de completar el pipeline generativo, validar entrenamiento/checkpoints con datos autorizados, medir calidad en español con evaluación reservada y demostrar viabilidad de recursos. La medición Android y CI de este bloque siguen pendientes hasta ejecutarse.
+
+
+## Continuidad G0.29 — controles de decodificación
+
+Se añadieron dos controles opcionales a la API generativa: penalización de tokens repetidos y bloqueo de n-gramas repetidos. Ambos están desactivados por defecto y deben producir la misma secuencia en la ruta de forward completo y KV cache cuando se usan con la misma semilla.
+
+**Advertencia de arquitectura:** el tokenizador actual representa cada byte UTF-8 como un token. Por tanto, estos controles no identifican palabras; operan sobre bytes y pueden perjudicar caracteres multibyte si se aplican de forma agresiva. No se activarán por defecto ni se presentarán como una mejora de calidad lingüística.
+
+La implementación no modifica pesos, checkpoints, corpus ni estados de aprobación. Los borradores y datos que requieren revisión humana siguen bloqueados. La validación local y Actions de G0.29 quedan pendientes hasta contar con resultados observables.
