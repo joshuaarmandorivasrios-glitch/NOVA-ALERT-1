@@ -1261,3 +1261,16 @@ Se incorpora un banco separado de 16 diálogos originales, dos por cada una de o
 - [ ] Revisar manualmente los candidatos de similitud y cada registro antes de cualquier decisión editorial o de derechos.
 
 **Límite:** las señales heurísticas no demuestran plagio ni originalidad, y las pruebas no certifican calidad semántica. G0.26 es un gate de diagnóstico; no habilita entrenamiento.
+
+
+### Ampliación G0.26 — paquete conversacional de seis turnos
+
+- [x] Crear 16 diálogos originales asistidos por IA en ocho familias (dos por familia).
+- [x] Incorporar seis turnos por diálogo y 96 respuestas del asistente bajo validación estructural.
+- [x] Añadir validador fail-closed y pruebas positivas/negativas específicas.
+- [x] Extender la auditoría cruzada para cubrir G0.24, G0.25 y G0.26: 64 diálogos y 216 respuestas comprobadas estructuralmente.
+- [x] Integrar rutas, validador, pruebas y auditoría G0.26 en GitHub Actions.
+- [ ] Validar en Termux y comprobar el resultado de GitHub Actions.
+- [ ] Revisar manualmente naturalidad, exactitud, similitud, privacidad y derechos antes de cualquier aprobación.
+
+**Límite:** 216 respuestas bajo validación estructural no equivalen a 216 respuestas aprobadas. Todo el paquete sigue fuera del entrenamiento.
