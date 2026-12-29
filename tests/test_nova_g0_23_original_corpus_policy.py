@@ -21,7 +21,8 @@ class G023PolicyTests(unittest.TestCase):
         result = validate_policy(POLICY)
         self.assertEqual(result["provenance_fields"], 14)
         self.assertFalse(result["external_datasets_required"])
-        self.assertFalse(result["training_enabled"])\n        self.assertIn("ai_assisted_original_pending_human_review", result["allowed_origins"])
+        self.assertFalse(result["training_enabled"])
+        self.assertIn("ai_assisted_original_pending_human_review", result["allowed_origins"])
 
     def test_rejects_policy_activation(self):
         data = dict(self.data); data["status"] = "active"
