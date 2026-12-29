@@ -22,7 +22,8 @@ Cada puerta admite `pending`, `approved` o `rejected`. Si hay duda, conserva `pe
 
 - Los paquetes G0.24/G0.25/G0.26 y la política original-first se validan antes de iniciar la revisión.
 - Las decisiones se guardan fuera del repositorio, por defecto en `~/.nova/reviews/original-corpus-decisions.jsonl`.
-- El registro local conserva IDs, hash de la fuente, revisor, fecha, estados y nota breve; no copia los textos de conversación.
+- El archivo principal conserva la última decisión por ID, hash de la fuente, revisor, fecha, estados y nota breve; no copia los textos de conversación.
+- Cada cambio guardado añade un evento al historial append-only `~/.nova/reviews/original-corpus-history.jsonl`, con estados anteriores y nuevos; ambos archivos permanecen fuera del repositorio.
 - Si un paquete fuente cambia, las decisiones antiguas se rechazan por hash y deben revisarse de nuevo.
 - Los paquetes originales permanecen intactos.
 - Los registros rechazados quedan excluidos. Para un caso dudoso, usa `pending` en lugar de `rejected`.
@@ -51,11 +52,12 @@ En cada registro se muestran todos los turnos. Para cada puerta responde:
 - `a`: aprobar esa puerta después de revisarla.
 - `r`: rechazar el registro en esa puerta.
 - `p`: dejarla pendiente.
+- `s`: saltar el registro completo sin guardar ningún cambio.
 - Enter: conservar el estado anterior.
 
-La nota es opcional; no escribas datos personales ni secretos. La herramienta guarda cada decisión al terminar el registro, por lo que una interrupción no borra las revisiones ya guardadas.
+La nota es opcional; no escribas datos personales ni secretos. La herramienta guarda cada decisión al terminar el registro, por lo que una interrupción no borra las revisiones ya guardadas. El historial append-only permite auditar cambios posteriores sin perder el estado anterior.
 
-Repite el comando `review` en sesiones separadas hasta terminar los registros que quieras evaluar. El límite por defecto es uno para que sea manejable desde el teléfono; se puede aumentar con `--limit 3`.
+Repite el comando `review` en sesiones separadas hasta terminar los registros que quieras evaluar. El límite por defecto es uno para que sea manejable desde el teléfono; se puede aumentar con `--limit 3`. Para corregir una decisión concreta —incluso un registro aprobado o rechazado— usa `--record-id ID`; la nueva decisión reemplaza el estado vigente y queda registrada en el historial. Ejemplo: `python scripts/review_nova_original_corpus.py review --reviewer-id revisor-local --record-id nova-g024-001`.
 
 ## Exportación — solo después de revisar
 
