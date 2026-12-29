@@ -4,14 +4,14 @@ from scripts.audit_nova_g0_26_cross_pack import audit
 ROOT=Path(__file__).resolve().parents[1]
 P24=ROOT/"data/own_data/drafts/nova_g0_24_original_dialogue_draft_pack.json"
 P25=ROOT/"data/own_data/drafts/nova_g0_25_four_turn_original_dialogue_pack.json"
-POL=ROOT/"data/own_data/policy/nova_original_corpus_policy.json"
+P26=ROOT/"data/own_data/drafts/nova_g0_26_six_turn_original_dialogue_pack.json"\nPOL=ROOT/"data/own_data/policy/nova_original_corpus_policy.json"
 class G026Tests(unittest.TestCase):
  def setUp(self):
-  self.a=json.loads(P24.read_text(encoding="utf-8")); self.b=json.loads(P25.read_text(encoding="utf-8")); self.p=json.loads(POL.read_text(encoding="utf-8"))
- def run_audit(self,a=None,b=None,p=None):
+  self.a=json.loads(P24.read_text(encoding="utf-8")); self.b=json.loads(P25.read_text(encoding="utf-8")); self.c=json.loads(P26.read_text(encoding="utf-8")); self.p=json.loads(POL.read_text(encoding="utf-8"))
+ def run_audit(self,a=None,b=None,c=None,p=None):
   with tempfile.TemporaryDirectory() as d:
    root=Path(d); paths=[]
-   for name,data in (("a.json",a or self.a),("b.json",b or self.b)):
+   for name,data in (("a.json",a or self.a),("b.json",b or self.b),("c.json",c or self.c)):
     x=root/name; x.write_text(json.dumps(data,ensure_ascii=False),encoding="utf-8"); paths.append(x)
    policy=root/"policy.json"; policy.write_text(json.dumps(p or self.p),encoding="utf-8")
    return audit(paths,policy)
