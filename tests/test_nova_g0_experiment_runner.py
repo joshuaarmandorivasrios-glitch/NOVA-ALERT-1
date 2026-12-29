@@ -14,7 +14,7 @@ def write_dialogues(path, count=8, *, review="approved", license_review="approve
             row = {
                 "schema_version": "nova-own-data-v1",
                 "example_id": f"fixture-{index}",
-                "quality": {"review_status": review},
+                "quality": {"review_status": review, "privacy_status": "approved"},
                 "provenance": {"license_review": license_review},
                 "messages": [
                     {"role": "user", "content": f"Pregunta {index}: ¿qué es una estrella?"},
