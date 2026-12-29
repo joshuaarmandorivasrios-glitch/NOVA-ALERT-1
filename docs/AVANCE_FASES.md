@@ -1299,3 +1299,17 @@ Límite: la caché mejora la eficiencia de inferencia en principio, pero no aume
 - [ ] Confirmar GitHub Actions del commit G0.28.
 
 **Límite:** benchmark con IDs sintéticos; no evalúa español ni calidad generativa. No se modifican pesos, corpus ni checkpoints y el entrenamiento continúa bloqueado para datos pendientes de revisión editorial/licencia.
+
+
+### G0.29 — decodificación con control opcional de repetición (2026-12-28)
+
+- [x] Añadir `repetition_penalty` y `no_repeat_ngram_size` a la API pública de generación.
+- [x] Aplicar los mismos controles en generación con forward completo y KV cache.
+- [x] Mantener ambos controles desactivados por defecto para no alterar la generación existente.
+- [x] Añadir pruebas de bloqueo de n-gramas, penalización, validación y equivalencia entre rutas.
+- [x] Documentar la limitación del tokenizador byte-level: los controles operan sobre bytes, no palabras.
+- [ ] Ejecutar pruebas específicas y suite G0 completa en Termux.
+- [ ] Confirmar GitHub Actions para el commit final.
+- [ ] Evaluar calidad lingüística con un tokenizador apto y datos aprobados antes de activar estos controles en un flujo real.
+
+**Límite:** G0.29 mejora el control de decodificación, no los pesos ni el conocimiento del modelo. No demuestra por sí solo generación coherente en español. Los corpus pendientes continúan fuera del entrenamiento.
