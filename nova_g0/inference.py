@@ -5,7 +5,7 @@ no forma parte de checkpoints ni del estado de entrenamiento.
 from __future__ import annotations
 from dataclasses import dataclass
 import numpy as np
-from .generation import _sample_token, _validate_sampling
+from .generation import _apply_repetition_controls, _sample_token, _validate_sampling
 from .model import TransformerG0
 from .ops import gelu_forward, layer_norm_forward, linear_forward
 
@@ -112,6 +112,7 @@ def generate_cached(
     model: TransformerG0, prompt_token_ids: list[int] | tuple[int, ...], *,
     max_new_tokens: int = 32, temperature: float = 1.0, top_k: int | None = None,
     top_p: float = 1.0, seed: int | None = None, eos_token_id: int | None = None,
+    repetition_penalty: float = 1.0, no_repeat_ngram_size: int = 0,
 ) -> list[int]:
     """Genera usando KV cache; reconstruye la ventana solo al alcanzar el contexto."""
     if not isinstance(model, TransformerG0):
@@ -125,14 +126,22 @@ def generate_cached(
     if seed is not None and (isinstance(seed, bool) or not isinstance(seed, int)):
         raise TypeError("seed debe ser int o None")
     prompt = _validated_prompt(model, prompt_token_ids).tolist()
-    _validate_sampling(temperature, top_k, top_p, eos_token_id, model.config.vocab_size)
+    _validate_sampling(
+        temperature, top_k, top_p, eos_token_id, model.config.vocab_size,
+        repetition_penalty, no_repeat_ngram_size,
+    )
     if max_new_tokens == 0:
         return []
     context = prompt[-model.config.max_context:]
     cache = prefill(model, context)
     rng, generated = np.random.default_rng(seed), []
     for _ in range(max_new_tokens):
-        token = _sample_token(cache.logits, rng, temperature=temperature, top_k=top_k, top_p=top_p)
+        window = context[-model.config.max_context:]
+        adjusted = _apply_repetition_controls(
+            cache.logits, window, repetition_penalty=repetition_penalty,
+            no_repeat_ngram_size=no_repeat_ngram_size,
+        )
+        token = _sample_token(adjusted, rng, temperature=temperature, top_k=top_k, top_p=top_p)
         generated.append(token)
         if eos_token_id is not None and token == eos_token_id:
             break
