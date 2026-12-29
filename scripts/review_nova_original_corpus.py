@@ -26,6 +26,7 @@ DECISION_SCHEMA = "nova-human-review-decision-v1"
 GATES = ("editorial", "semantic", "similarity", "privacy", "rights")
 STATES = {"pending", "approved", "rejected"}
 DEFAULT_DECISIONS = Path.home() / ".nova/reviews/original-corpus-decisions.jsonl"
+DEFAULT_HISTORY = Path.home() / ".nova/reviews/original-corpus-history.jsonl"
 DEFAULT_EXPORT = Path.home() / ".nova/corpora/original-reviewed"
 REVIEW_HELP = {
     "editorial": "claridad, gramática, naturalidad y utilidad",
@@ -175,6 +176,15 @@ def _write_decisions(path: Path, decisions: dict[str, dict]) -> None:
     os.replace(temporary, path)
 
 
+def _append_history(path: Path, event: dict) -> None:
+    """Añade un evento de auditoría local sin sobrescribir eventos anteriores."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8", newline="\\n") as stream:
+        stream.write(json.dumps(event, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\\n")
+        stream.flush()
+        os.fsync(stream.fileno())
+
+
 def _fully_approved(row: dict) -> bool:
     return all(row["gates"].get(gate) == "approved" for gate in GATES)
 
@@ -190,9 +200,9 @@ def _show_record(item: dict) -> None:
     print("=" * 72)
 
 
-def _ask_state(gate: str, current: str) -> str:
+def _ask_state(gate: str, current: str) -> str | None:
     while True:
-        answer = input(f"{gate} ({REVIEW_HELP[gate]}) [a=aprobar/r=rechazar/p=pendiente, Enter={current}]: ").strip().lower()
+        answer = input(f"{gate} ({REVIEW_HELP[gate]}) [a=aprobar/r=rechazar/p=pendiente, s=saltar registro, Enter={current}]: ").strip().lower()
         if not answer:
             return current
         if answer in {"a", "aprobar", "approved"}:
@@ -201,26 +211,47 @@ def _ask_state(gate: str, current: str) -> str:
             return "rejected"
         if answer in {"p", "pendiente", "pending"}:
             return "pending"
+        if answer in {"s", "saltar", "skip"}:
+            return None
         print("Opción no válida. No se cambió el estado.")
 
 
-def review_records(*, decisions_path: Path, reviewer_id: str, limit: int = 1) -> dict:
+def review_records(*, decisions_path: Path, reviewer_id: str, limit: int = 1,
+                   record_id: str | None = None, history_path: Path = DEFAULT_HISTORY) -> dict:
     if not reviewer_id.strip() or len(reviewer_id) > 80:
         raise ValueError("reviewer-id debe tener entre 1 y 80 caracteres.")
     if isinstance(limit, bool) or limit < 1 or limit > 64:
         raise ValueError("limit debe estar entre 1 y 64.")
     path = _outside_repo(decisions_path, "El archivo de decisiones")
+    history = _outside_repo(history_path, "El historial de revisión")
     records, hashes = load_source_records()
     decisions = _load_decisions(path, records, hashes)
-    pending = [item for item in records if item["record_id"] not in decisions or
-               not _fully_approved(decisions[item["record_id"]]) and
-               not any(v == "rejected" for v in decisions[item["record_id"]]["gates"].values())]
+    if record_id is not None:
+        selected = [item for item in records if item["record_id"] == record_id]
+        if not selected:
+            raise ValueError(f"No existe el registro solicitado: {record_id}")
+    else:
+        selected = [item for item in records if item["record_id"] not in decisions or
+                    not _fully_approved(decisions[item["record_id"]]) and
+                    not any(v == "rejected" for v in decisions[item["record_id"]]["gates"].values())]
     reviewed = 0
-    for item in pending[:limit]:
+    skipped = 0
+    for item in selected[:limit]:
         _show_record(item)
         old = decisions.get(item["record_id"], {})
         old_gates = old.get("gates", {gate: "pending" for gate in GATES})
-        gates = {gate: _ask_state(gate, old_gates[gate]) for gate in GATES}
+        gates = {}
+        skip_record = False
+        for gate in GATES:
+            state = _ask_state(gate, old_gates[gate])
+            if state is None:
+                skip_record = True
+                break
+            gates[gate] = state
+        if skip_record:
+            skipped += 1
+            print("Registro omitido; no se guardó ningún cambio.")
+            continue
         note = input("Nota breve de revisión (opcional; no incluyas datos personales): ").strip()
         from nova_g0.privacy import scan_sensitive_text
         if scan_sensitive_text(note):
@@ -237,11 +268,22 @@ def review_records(*, decisions_path: Path, reviewer_id: str, limit: int = 1) ->
             "gates": gates,
             "note": note[:500],
         }
+        previous_gates = dict(old_gates)
         decisions[item["record_id"]] = decision
         _write_decisions(path, decisions)
+        _append_history(history, {
+            "schema": "nova-human-review-history-event-v1",
+            "record_id": item["record_id"],
+            "reviewer_id": reviewer_id.strip(),
+            "reviewed_at": decision["reviewed_at"],
+            "previous_gates": previous_gates,
+            "gates": dict(gates),
+            "note": decision["note"],
+            "source_sha256": decision["source_sha256"],
+        })
         reviewed += 1
         print("Decisión guardada localmente. Elegible para entrenamiento:", _fully_approved(decision))
-    return {"reviewed_now": reviewed, "decisions_saved": len(decisions), "training_started": False}
+    return {"reviewed_now": reviewed, "records_skipped": skipped, "decisions_saved": len(decisions), "training_started": False}
 
 
 def build_report(records: list[dict], decisions: dict[str, dict]) -> dict:
@@ -362,7 +404,9 @@ def main() -> None:
     review = sub.add_parser("review", help="Revisar diálogos uno por uno de forma interactiva.")
     review.add_argument("--reviewer-id", required=True)
     review.add_argument("--limit", type=int, default=1)
+    review.add_argument("--record-id", help="Reabrir un registro concreto, incluso si fue rechazado o aprobado.")
     review.add_argument("--decisions", type=Path, default=DEFAULT_DECISIONS)
+    review.add_argument("--history", type=Path, default=DEFAULT_HISTORY)
     report = sub.add_parser("report", help="Ver el estado de revisión sin mostrar contenido.")
     report.add_argument("--decisions", type=Path, default=DEFAULT_DECISIONS)
     export = sub.add_parser("export", help="Exportar solo registros con las cinco puertas aprobadas.")
@@ -373,8 +417,10 @@ def main() -> None:
     args = parser.parse_args()
 
     if args.command == "review":
-        result = review_records(decisions_path=args.decisions, reviewer_id=args.reviewer_id, limit=args.limit)
-        print(f"Revisados ahora: {result['reviewed_now']} | decisiones guardadas: {result['decisions_saved']}")
+        result = review_records(decisions_path=args.decisions, reviewer_id=args.reviewer_id, limit=args.limit,
+                                record_id=args.record_id, history_path=args.history)
+        print(f"Revisados ahora: {result['reviewed_now']} | omitidos: {result['records_skipped']} | "
+              f"decisiones guardadas: {result['decisions_saved']}")
         print("ENTRENAMIENTO: NO INICIADO")
     elif args.command == "report":
         path = _outside_repo(args.decisions, "El archivo de decisiones")
