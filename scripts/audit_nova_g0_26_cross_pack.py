@@ -1,4 +1,4 @@
-"""Auditoría cruzada G0.24/G0.25. Diagnóstico; nunca aprueba ni habilita entrenamiento."""
+"""Auditoría cruzada G0.24/G0.25/G0.26. Diagnóstico; nunca aprueba ni habilita entrenamiento."""
 from __future__ import annotations
 import argparse, json, re
 from collections import Counter
