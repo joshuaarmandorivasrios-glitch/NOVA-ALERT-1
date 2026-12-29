@@ -14,3 +14,8 @@
 10. La política se revisará antes de cualquier distribución pública, comercialización o acuerdo con terceros.
 
 La revisión jurídica puede posponerse mientras el proyecto sea privado y experimental. Debe realizarse antes de publicar o comercializar. Esta política no constituye asesoría legal.
+
+
+## Origen adicional para borradores asistidos (G0.24)
+
+Se admite el valor `ai_assisted_original_pending_human_review` únicamente para identificar material asistido por IA que todavía no ha recibido revisión humana. No equivale a `ai_assisted_original_human_reviewed`, no permite afirmar autoría humana, no concede derechos exclusivos y nunca habilita entrenamiento. El registro debe permanecer pendiente hasta que una persona revise el contenido, documente su intervención y complete por separado las revisiones editorial, de privacidad, similitud y derechos.
