@@ -163,6 +163,11 @@ def _load_decisions(path: Path, records: list[dict], source_hashes: dict[str, st
                 raise ValueError(f"ID desconocido o duplicado en decisiones: {record_id}.")
             if row.get("source_sha256") != source_hashes.get(row.get("source_pack")):
                 raise ValueError(f"La fuente cambió desde la revisión de {record_id}; revisa de nuevo.")
+            expected_version = by_id[record_id].get("override_version", 0)
+            if row.get("override_version", 0) != expected_version:
+                raise ValueError(f"La versión del contenido cambió para {record_id}; vuelve a revisarlo.")
+            if expected_version and row.get("content_sha256") is None:
+                raise ValueError(f"Falta el hash del contenido corregido para {record_id}; vuelve a revisarlo.")
             if row.get("content_sha256") is not None:
                 expected_content = content_sha256(by_id[record_id]["messages"])
                 if row["content_sha256"] != expected_content:
@@ -199,6 +204,8 @@ def load_effective_records(overrides_path: Path = DEFAULT_OVERRIDES) -> tuple[li
     override_file = _outside_repo(overrides_path, "El archivo de correcciones")
     records, hashes = load_source_records()
     effective, versions = load_overrides(override_file, records, hashes)
+    for item in effective:
+        item["override_version"] = versions.get(item["record_id"], 0)
     return effective, hashes, versions
 
 
