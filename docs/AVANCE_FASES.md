@@ -1285,3 +1285,17 @@ Se incorpora un banco separado de 16 diálogos originales, dos por cada una de o
 - [ ] Medir latencia y memoria en Android antes de afirmar una mejora de rendimiento.
 
 Límite: la caché mejora la eficiencia de inferencia en principio, pero no aumenta por sí sola la calidad lingüística ni convierte el modelo experimental en un asistente autónomo.
+
+
+### G0.28 — integración pública y benchmark de inferencia (2026-12-28)
+
+- [x] Revisar en GitHub la rama, el plan maestro, G0.27, la API de generación y sus pruebas.
+- [x] Exponer la KV cache desde `generate(..., use_cache=True)`, conservando la ruta sin caché como comportamiento predeterminado.
+- [x] Añadir pruebas de equivalencia de la API pública, sampling reproducible, rollover de contexto y validación del flag.
+- [x] Añadir benchmark reproducible de forward completo frente a KV cache con mediana, p95 y tokens/segundo.
+- [x] Documentar límites de medición y no atribuir mejora de rendimiento sin medición Android.
+- [ ] Ejecutar pruebas específicas y suite G0 completa en Termux.
+- [ ] Ejecutar benchmark en Android y compartir resultado para analizar latencia.
+- [ ] Confirmar GitHub Actions del commit G0.28.
+
+**Límite:** benchmark con IDs sintéticos; no evalúa español ni calidad generativa. No se modifican pesos, corpus ni checkpoints y el entrenamiento continúa bloqueado para datos pendientes de revisión editorial/licencia.
