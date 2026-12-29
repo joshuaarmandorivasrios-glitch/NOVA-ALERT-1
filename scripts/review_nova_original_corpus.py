@@ -323,6 +323,8 @@ def edit_record_message(*, record_id: str, message_index: int, replacement: str,
     history_file = _outside_repo(history_path, "El historial de revisión")
     records, hashes = load_source_records()
     effective, versions = load_overrides(override_file, records, hashes)
+    for row in effective:
+        row["override_version"] = versions.get(row["record_id"], 0)
     item = next((row for row in effective if row["record_id"] == record_id), None)
     if item is None:
         raise ValueError(f"No existe el registro solicitado: {record_id}")
