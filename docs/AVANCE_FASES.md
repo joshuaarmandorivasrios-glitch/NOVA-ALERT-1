@@ -1218,3 +1218,17 @@ Se incorpora un banco separado de 16 diálogos originales, dos por cada una de o
 - [ ] Revisar manualmente la política y, más adelante, crear un corpus de ejemplos originales bajo este contrato.
 
 **Límite:** la política es un borrador interno, no una licencia pública ni una garantía legal de exclusividad. Las obligaciones de terceros siguen vigentes.
+
+
+## NOVA G0.24 — primer banco original de tareas en español (2026-12-28)
+
+- [x] Revisar la política original-first, el esquema de procedencia, el escáner de privacidad y el workflow antes de ampliar el corpus.
+- [x] Crear 24 borradores originales asistidos por IA, distribuidos en 8 familias con 3 registros cada una.
+- [x] Registrar origen asistido por IA pendiente de revisión humana, sin atribuir una edición humana inexistente.
+- [x] Mantener referencias externas vacías y las revisiones de similitud, privacidad, calidad editorial y derechos pendientes.
+- [x] Añadir validador fail-closed, 14 pruebas negativas/positivas y pasos de CI para push y pull_request.
+- [x] Mantener cero registros elegibles para entrenamiento; no conectar el paquete al cargador ni modificar pesos/checkpoints.
+- [ ] Validar G0.24 y la suite completa en Termux.
+- [ ] Revisar manualmente cada borrador; corregir o retirar ejemplos antes de considerar cualquier aprobación.
+
+**Límite:** el banco es material asistido por IA en estado de borrador. La validación estructural y los anclajes no demuestran por sí solos originalidad jurídica, exactitud universal ni calidad conversacional. No entrenar con estos registros.
