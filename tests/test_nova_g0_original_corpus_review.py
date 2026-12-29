@@ -198,6 +198,28 @@ class OriginalCorpusReviewTests(unittest.TestCase):
             )
 
 
+
+    def test_cli_edit_command_creates_local_versioned_override(self):
+        root = Path(__file__).resolve().parents[1]
+        result = subprocess.run(
+            [
+                sys.executable, str(root / "scripts/review_nova_original_corpus.py"),
+                "edit", "--record-id", self.records[0]["record_id"],
+                "--message-index", "0", "--editor-id", "test-editor",
+                "--replacement", "¿Qué diferencia hay entre ahorrar e invertir?",
+                "--reason", "Corrección gramatical",
+                "--overrides", str(self.overrides),
+                "--decisions", str(self.decisions),
+                "--history", str(self.root / "history.jsonl"),
+            ],
+            cwd=root, capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('"override_version": 1', result.stdout)
+        effective, hashes, versions = load_effective_records(self.overrides)
+        self.assertEqual(versions[self.records[0]["record_id"]], 1)
+
+
     def test_versioned_correction_keeps_original_pack_immutable(self):
         overrides = self.root / "overrides.jsonl"
         history = self.root / "history.jsonl"
