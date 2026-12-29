@@ -179,8 +179,8 @@ def _write_decisions(path: Path, decisions: dict[str, dict]) -> None:
 def _append_history(path: Path, event: dict) -> None:
     """Añade un evento de auditoría local sin sobrescribir eventos anteriores."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("a", encoding="utf-8", newline="\\n") as stream:
-        stream.write(json.dumps(event, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\\n")
+    with path.open("a", encoding="utf-8", newline="\n") as stream:
+        stream.write(json.dumps(event, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n")
         stream.flush()
         os.fsync(stream.fileno())
 
