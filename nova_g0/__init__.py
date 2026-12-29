@@ -2,6 +2,7 @@
 
 from .attention import causal_attention, causal_attention_backward, causal_mask, stable_softmax
 from .byte_tokenizer import ByteTokenizer
+from .subword_tokenizer import SubwordTokenizer, TokenizerTrainingRecord
 from .checkpoint import load_checkpoint, save_checkpoint
 from .checkpoint_training import train_epochs_checkpointed
 from .generation import generate
@@ -25,6 +26,8 @@ __all__ = [
     "load_approved_dialogues",
     "to_training_arrays",
     "ByteTokenizer",
+    "SubwordTokenizer",
+    "TokenizerTrainingRecord",
     "load_checkpoint",
     "generate",
     "save_checkpoint",
