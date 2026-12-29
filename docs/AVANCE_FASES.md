@@ -1203,3 +1203,18 @@ Se implementó un primer experimento posterior a G0.12 enfocado en una intervenc
 ## G0.22 — banco contextual original de tres turnos (2026-12-28)
 
 Se incorpora un banco separado de 16 diálogos originales, dos por cada una de ocho familias: continuidad de contexto, actualización de restricciones, aclaración/desambiguación, seguimiento de estado, incertidumbre/límites, razonamiento multidato, fidelidad/transformación y adaptación de estilo. Cada diálogo contiene tres turnos user/assistant y 48 respuestas assistant quedan sujetas a anclajes literales. El validador fail-closed comprueba estructura, roles, cobertura, IDs, anclajes, duplicación de respuestas finales, privacidad heurística y procedencia. Los anclajes no sustituyen revisión semántica humana. Revisión editorial y licencia permanecen pendientes; no se aprueba contenido, no se habilita entrenamiento y no se modifican pesos ni checkpoints.
+
+
+## NOVA G0.23 — fundamento original-first (2026-12-28)
+
+- [x] Revisar GitHub, rama, plan maestro, avance, G0.22 y workflow antes de modificar.
+- [x] Definir corpus propio como fuente principal; datasets externos opcionales y aislados.
+- [x] Prohibir importación por defecto de conversaciones privadas, fuentes desconocidas y texto copiado sin derechos verificados.
+- [x] Exigir procedencia por registro y distinguir creación humana de asistencia de IA con revisión humana.
+- [x] Separar revisión editorial, semántica, privacidad y derechos.
+- [x] Mantener entrenamiento deshabilitado, cero registros aprobados y sin cambios de pesos/checkpoints.
+- [x] Separar la futura edición pública de la versión privada.
+- [ ] Ejecutar pruebas G0.23 y suite completa en Termux después del pull.
+- [ ] Revisar manualmente la política y, más adelante, crear un corpus de ejemplos originales bajo este contrato.
+
+**Límite:** la política es un borrador interno, no una licencia pública ni una garantía legal de exclusividad. Las obligaciones de terceros siguen vigentes.
