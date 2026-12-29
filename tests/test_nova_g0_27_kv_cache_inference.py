@@ -81,6 +81,11 @@ class KVCacheInferenceTests(unittest.TestCase):
         np.testing.assert_allclose(cache.logits, model.next_token_logits([3, 4, 5, 6, 7, 8]), rtol=2e-5, atol=2e-5)
         self.assertEqual(cache.length, model.config.max_context)
 
+    def test_prefill_accepts_numpy_integer_array(self):
+        model = self.make_model()
+        cache = prefill(model, np.asarray([2, 4, 6, 8], dtype=np.int64))
+        np.testing.assert_allclose(cache.logits, model.next_token_logits([2, 4, 6, 8]), rtol=1e-5, atol=1e-5)
+
     def test_zero_generation_returns_empty(self):
         self.assertEqual(generate_cached(self.make_model(), [1], max_new_tokens=0), [])
 
