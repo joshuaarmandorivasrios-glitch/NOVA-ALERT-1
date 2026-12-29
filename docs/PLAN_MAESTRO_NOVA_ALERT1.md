@@ -1101,3 +1101,10 @@ G0.26 incorpora una auditoría conjunta de G0.24 y G0.25: IDs, procedencia, esta
 ### G0.26 — diálogos de seis turnos y auditoría consolidada
 
 Se agregan 16 diálogos originales asistidos por IA en español general neutro, con seis turnos por diálogo y ocho familias conversacionales. El paquete incluye validación de estructura, roles, anclajes por turno, procedencia, privacidad heurística y bloqueo de entrenamiento. La auditoría cruzada consolida G0.24, G0.25 y G0.26, identifica IDs repetidos, respuestas exactas reutilizadas y candidatos aproximados para revisión humana. El resultado de similitud no es una decisión automática de plagio ni una aprobación editorial. Los 64 diálogos y 216 respuestas contabilizados son borradores, no material aprobado. Revisiones y derechos siguen pendientes; entrenamiento bloqueado.
+
+
+## G0.27 — inferencia incremental con caché KV (2026-12-28)
+
+Se incorpora una ruta de inferencia incremental independiente del entrenador. Cada capa conserva K/V de los tokens anteriores; la generación añade un token por paso y reconstruye la ventana al alcanzar el contexto máximo. La caché es efímera, ligada a una instancia del modelo y no forma parte de los checkpoints.
+
+La validación compara logits incrementales con el forward completo y la generación greedy con la ruta anterior. No se modifican pesos ni se desbloquea ningún borrador del corpus. La mejora de latencia y memoria debe medirse en el dispositivo real; no se declara rendimiento Android sin esa medición.
