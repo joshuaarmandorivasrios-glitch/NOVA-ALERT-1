@@ -1108,3 +1108,8 @@ Se agregan 16 diálogos originales asistidos por IA en español general neutro, 
 Se incorpora una ruta de inferencia incremental independiente del entrenador. Cada capa conserva K/V de los tokens anteriores; la generación añade un token por paso y reconstruye la ventana al alcanzar el contexto máximo. La caché es efímera, ligada a una instancia del modelo y no forma parte de los checkpoints.
 
 La validación compara logits incrementales con el forward completo y la generación greedy con la ruta anterior. No se modifican pesos ni se desbloquea ningún borrador del corpus. La mejora de latencia y memoria debe medirse en el dispositivo real; no se declara rendimiento Android sin esa medición.
+
+
+## Addendum — G0.28 integración pública de KV cache (2026-12-28)
+
+G0.27 validó la caché incremental, pero la API pública `generate()` todavía utilizaba por defecto el forward completo y no ofrecía una opción explícita para activar la caché. G0.28 incorpora `use_cache=True` como ruta opt-in, mantiene intacto el comportamiento predeterminado, añade pruebas de equivalencia y un benchmark reproducible para medir el dispositivo real. No se fija un número arbitrario de subetapas G0: su cierre depende de completar el pipeline generativo, validar entrenamiento/checkpoints con datos autorizados, medir calidad en español con evaluación reservada y demostrar viabilidad de recursos. La medición Android y CI de este bloque siguen pendientes hasta ejecutarse.
