@@ -222,6 +222,9 @@ def review_records(*, decisions_path: Path, reviewer_id: str, limit: int = 1) ->
         old_gates = old.get("gates", {gate: "pending" for gate in GATES})
         gates = {gate: _ask_state(gate, old_gates[gate]) for gate in GATES}
         note = input("Nota breve de revisión (opcional; no incluyas datos personales): ").strip()
+        from nova_g0.privacy import scan_sensitive_text
+        if scan_sensitive_text(note):
+            raise ValueError("La nota contiene una posible señal de privacidad; no se guardó.")
         if any(value == "rejected" for value in gates.values()) and not note:
             note = "Rechazado durante revisión humana; sin detalle adicional."
         decision = {
@@ -294,8 +297,7 @@ def export_approved(*, decisions_path: Path, output_dir: Path, seed: int, confir
     output = _outside_repo(output_dir, "La carpeta de salida")
     if output.exists():
         raise FileExistsError(f"La salida ya existe; no se sobrescribirá: {output}")
-    if not output.parent.is_dir():
-        raise FileNotFoundError(f"No existe la carpeta padre: {output.parent}")
+    output.parent.mkdir(parents=True, exist_ok=True)
     records, hashes = load_source_records()
     decisions = _load_decisions(decisions_file, records, hashes)
     approved = [item for item in records if item["record_id"] in decisions and _fully_approved(decisions[item["record_id"]])]
