@@ -1,7 +1,7 @@
 """Puente seguro de diálogos aprobados hacia ejemplos supervisados para G0.
 
-No entrena el modelo ni aprueba datos. Solo admite JSONL con revisión editorial
-y licencia explícitamente aprobadas, y construye objetivos next-token sobre
+No entrena el modelo ni aprueba datos. Solo admite JSONL con revisión editorial, licencia y privacidad explícitamente aprobadas,
+y construye objetivos next-token sobre
 bytes de respuestas del asistente.
 """
 from __future__ import annotations
@@ -69,6 +69,8 @@ def load_approved_dialogues(path: str | Path) -> tuple[ApprovedDialogue, ...]:
                 raise ValueError(f"registro no aprobado editorialmente en línea {line_number}")
             if not isinstance(provenance, dict) or provenance.get("license_review") != "approved":
                 raise ValueError(f"licencia no aprobada en línea {line_number}")
+            if quality.get("privacy_status") != "approved":
+                raise ValueError(f"revisión de privacidad no aprobada en línea {line_number}")
 
             messages = record.get("messages")
             if not isinstance(messages, list) or len(messages) < 2:
