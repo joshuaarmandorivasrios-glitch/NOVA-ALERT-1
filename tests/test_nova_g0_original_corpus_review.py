@@ -85,6 +85,41 @@ class OriginalCorpusReviewTests(unittest.TestCase):
         self.assertTrue(all(row["gates"][gate] == "approved" for gate in GATES))
         self.assertEqual(row["note"], "revisado")
 
+
+    def test_skip_does_not_create_or_overwrite_a_decision(self):
+        history = self.root / "history.jsonl"
+        with patch("builtins.input", side_effect=["s"]):
+            result = review_records(
+                decisions_path=self.decisions,
+                reviewer_id="test-reviewer",
+                limit=1,
+                history_path=history,
+            )
+        self.assertEqual(result["reviewed_now"], 0)
+        self.assertEqual(result["records_skipped"], 1)
+        self.assertFalse(self.decisions.exists())
+        self.assertFalse(history.exists())
+
+    def test_targeted_review_can_reopen_a_rejected_record_and_keeps_history(self):
+        self.write_decisions(approved=False, count=1)
+        history = self.root / "history.jsonl"
+        with patch("builtins.input", side_effect=["a", "a", "a", "a", "a", "corregido"]):
+            result = review_records(
+                decisions_path=self.decisions,
+                reviewer_id="test-reviewer",
+                limit=1,
+                record_id=self.records[0]["record_id"],
+                history_path=history,
+            )
+        saved = _load_decisions(self.decisions, self.records, self.hashes)
+        row = saved[self.records[0]["record_id"]]
+        self.assertTrue(all(row["gates"][gate] == "approved" for gate in GATES))
+        events = [json.loads(line) for line in history.read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(len(events), 1)
+        self.assertEqual(events[0]["schema"], "nova-human-review-history-event-v1")
+        self.assertTrue(all(events[0]["previous_gates"][gate] == "pending" for gate in GATES))
+        self.assertEqual(result["reviewed_now"], 1)
+
     def test_export_requires_explicit_confirmation(self):
         self.write_decisions()
         with self.assertRaisesRegex(ValueError, "confirm-export"):
