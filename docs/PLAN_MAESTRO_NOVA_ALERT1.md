@@ -1091,3 +1091,8 @@ La prioridad es construir primero una versión privada y funcional de NOVA con a
 ## Addendum — G0.24: primer banco original de tareas
 
 G0.24 crea 24 borradores originales asistidos por IA en español general neutro, distribuidos en ocho familias (tres registros por familia): explicación clara, matemáticas verificables, seguimiento de contexto, resumen fiel, reescritura fiel, programación básica, razonamiento multidato e incertidumbre/límites. La procedencia identifica explícitamente que son borradores pendientes de revisión humana; no se atribuye edición humana no realizada. Las referencias externas están vacías. Las revisiones de similitud, privacidad, calidad editorial y derechos siguen pendientes. El validador y las pruebas detectan incumplimientos estructurales y señales conocidas, pero no certifican calidad semántica ni derechos. El paquete permanece desconectado del cargador y entrenador: cero registros elegibles, sin cambios de pesos ni checkpoints.
+
+
+## Addendum — G0.26: auditoría cruzada del corpus original
+
+G0.26 incorpora una auditoría conjunta de G0.24 y G0.25: IDs, procedencia, estados de revisión, respuestas repetidas y similitud aproximada. Las coincidencias se reportan como candidatos para revisión humana, nunca como plagio o rechazo automático. La auditoría falla de forma cerrada ante un intento de habilitar entrenamiento, pero no modifica el corpus ni los parámetros del modelo. Ejecutar el auditor y sus pruebas desde el workflow G0. La revisión humana, semántica, privacidad y derechos siguen siendo obligatorias.
