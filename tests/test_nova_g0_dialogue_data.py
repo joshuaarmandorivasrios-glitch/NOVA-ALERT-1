@@ -16,7 +16,7 @@ from nova_g0.dialogue_data import (
 )
 
 
-def record(example_id="sample-1", *, review="approved", license_review="approved", messages=None):
+def record(example_id="sample-1", *, review="approved", license_review="approved", privacy="approved", messages=None):
     return {
         "schema_version": "nova-own-data-v1",
         "example_id": example_id,
@@ -24,7 +24,7 @@ def record(example_id="sample-1", *, review="approved", license_review="approved
             {"role": "user", "content": "Hola"},
             {"role": "assistant", "content": "¡Hola!"},
         ],
-        "quality": {"review_status": review, "synthetic": True},
+        "quality": {"review_status": review, "privacy_status": privacy, "synthetic": True},
         "provenance": {"license_review": license_review},
     }
 
@@ -50,6 +50,16 @@ class ApprovedDialogueLoaderTests(unittest.TestCase):
     def test_rejects_pending_license_review(self):
         with self.assertRaisesRegex(ValueError, "licencia no aprobada"):
             load_approved_dialogues(self.write_jsonl([record(license_review="pending")]))
+
+    def test_rejects_pending_privacy_review(self):
+        with self.assertRaisesRegex(ValueError, "privacidad no aprobada"):
+            load_approved_dialogues(self.write_jsonl([record(privacy="pending")]))
+
+    def test_rejects_missing_privacy_review(self):
+        item = record()
+        del item["quality"]["privacy_status"]
+        with self.assertRaisesRegex(ValueError, "privacidad no aprobada"):
+            load_approved_dialogues(self.write_jsonl([item]))
 
     def test_rejects_malformed_json(self):
         temporary = tempfile.TemporaryDirectory()
