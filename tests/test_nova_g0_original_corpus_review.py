@@ -250,7 +250,7 @@ class OriginalCorpusReviewTests(unittest.TestCase):
         )
         event = json.loads(overrides.read_text(encoding="utf-8").splitlines()[0])
         event["previous_text_sha256"] = "0" * 64
-        overrides.write_text(json.dumps(event, ensure_ascii=False) + "\\n", encoding="utf-8")
+        overrides.write_text(json.dumps(event, ensure_ascii=False) + "\n", encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "Cadena de correcciones rota"):
             load_effective_records(overrides)
 
