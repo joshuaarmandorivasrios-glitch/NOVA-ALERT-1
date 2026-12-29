@@ -124,7 +124,7 @@
       "training_eligibility": false,
       "review_state": "draft_pending_human_review",
       "prompt": "Tengo 150 páginas para leer y avanzo 25 páginas al día. ¿Cuántos días necesito?",
-      "response": "Necesitas 6 días: 150 ÷ 25 = 6.",
+      "response": "Necesitas 6 días, porque al dividir las 150 páginas entre 25 páginas por día: 150 ÷ 25 = 6 días.",
       "required_phrases": [
         "6 días",
         "150 ÷ 25 = 6"
