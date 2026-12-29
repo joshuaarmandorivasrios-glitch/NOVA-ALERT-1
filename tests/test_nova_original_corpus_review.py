@@ -1,4 +1,6 @@
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -46,6 +48,17 @@ class OriginalCorpusReviewTests(unittest.TestCase):
         self.assertTrue(all(item["content_origin"] == "ai_assisted_original_pending_human_review"
                             for item in self.records))
         self.assertTrue(all(item["messages"][-1]["role"] == "assistant" for item in self.records))
+
+    def test_cli_report_runs_as_a_script_from_repository_root(self):
+        root = Path(__file__).resolve().parents[1]
+        result = subprocess.run(
+            [sys.executable, str(root / "scripts/review_nova_original_corpus.py"),
+             "report", "--decisions", str(self.decisions)],
+            cwd=root, capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('"records_total": 64', result.stdout)
+        self.assertIn('"training_started": false', result.stdout)
 
     def test_empty_report_keeps_all_records_unreviewed(self):
         report = build_report(self.records, {})
