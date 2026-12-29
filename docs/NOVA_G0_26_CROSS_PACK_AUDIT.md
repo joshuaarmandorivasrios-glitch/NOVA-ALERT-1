@@ -20,6 +20,8 @@ La auditoría mecánica no demuestra calidad conversacional, corrección factual
 ```bash
 cd ~/NOVA-ALERT-1 || exit 1
 git pull --ff-only origin feat/nova-professional-experience || exit 1
+python -m unittest tests.test_nova_g0_26_six_turn_original_dialogue_pack -v || exit 1
+python scripts/validate_nova_g0_26_six_turn_original_dialogue_pack.py || exit 1
 python -m unittest tests.test_nova_g0_26_cross_pack -v || exit 1
 python scripts/audit_nova_g0_26_cross_pack.py || exit 1
 python -m unittest discover -s tests -p 'test_nova_g0_*.py' -v || exit 1
