@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import shutil
+import sys
 import tempfile
 from collections import Counter
 from datetime import datetime, timezone
@@ -13,6 +14,8 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 PACKS = {
     "G0.24": ROOT / "data/own_data/drafts/nova_g0_24_original_dialogue_draft_pack.json",
     "G0.25": ROOT / "data/own_data/drafts/nova_g0_25_four_turn_original_dialogue_pack.json",
