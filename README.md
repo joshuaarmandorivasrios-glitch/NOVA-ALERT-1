@@ -127,3 +127,14 @@ También conserva errores parciales, lecturas fallidas, afirmaciones sin estruct
 API: `buildAnswerContext()` desde `src/web/index.js` o `bridge.buildAnswerContext(input)`. Pruebas: `npm run test:answer-context`, integradas en `npm test`.
 
 **Límites WB-7:** organiza evidencia, no redacta respuestas ni verifica hechos. Los IDs de fuente solo son referencias locales del paquete. Alert 1 sigue siendo un clasificador de intenciones y todavía no consume este paquete. No hay entrenamiento automático.
+
+
+## NOVA privada funcional — runtime generativo local
+
+Se añadió un flujo experimental de entrenamiento conversacional supervisado y chat offline propio:
+- nova_g0/private_training.py: entrena solo JSONL con aprobación editorial, de privacidad y licencia.
+- nova_g0/private_runtime.py: genera respuestas desde un checkpoint propio, sin API externa.
+- scripts/nova_private.py: CLI de entrenamiento y conversación.
+- docs/NOVA_PRIVATE_FUNCTIONAL_RUNTIME.md: formato de datos, comandos, límites y criterios de validación.
+
+**Estado:** código publicado; validación local/CI y entrenamiento con datos aprobados todavía pendientes. El runtime no debe usarse con un checkpoint aleatorio ni se considera un asistente útil hasta completar la curación de datos, entrenamiento y evaluación reservada.
