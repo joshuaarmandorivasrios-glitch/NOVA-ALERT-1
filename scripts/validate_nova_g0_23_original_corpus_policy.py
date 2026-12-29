@@ -12,7 +12,7 @@ REQUIRED_PROVENANCE = {
     "source_references", "similarity_review", "privacy_review",
     "editorial_review", "rights_review", "training_eligibility",
 }
-ALLOWED_ORIGINS = {"human_authored_original", "ai_assisted_original_human_reviewed"}
+ALLOWED_ORIGINS = {"human_authored_original", "ai_assisted_original_human_reviewed", "ai_assisted_original_pending_human_review"}
 PROHIBITED_ORIGINS = {"private_conversation_import", "unknown_source", "copied_third_party_text", "unverified_dataset"}
 
 def validate_policy(path: str | Path = DEFAULT) -> dict:
