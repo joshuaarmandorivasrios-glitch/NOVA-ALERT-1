@@ -1,3 +1,4 @@
+# G0.34: cobertura del triaje automático conservador y sus límites.
 import tempfile, unittest
 from pathlib import Path
 from nova_g0.corpus_auto_review import analyse_records, write_report
