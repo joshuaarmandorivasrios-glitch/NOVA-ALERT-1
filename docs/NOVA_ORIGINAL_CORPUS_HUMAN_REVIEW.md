@@ -1,0 +1,84 @@
+# NOVA — revisión humana del corpus original
+
+## Objetivo
+
+La herramienta `scripts/review_nova_original_corpus.py` permite revisar desde Termux los 64 borradores originales de G0.24, G0.25 y G0.26, uno por uno. No modifica los paquetes fuente, no aprueba automáticamente, no entrena y no sube decisiones a GitHub.
+
+Los 64 registros contienen 216 respuestas de NOVA. Son borradores asistidos por IA en español general neutro; no deben presentarse como conversaciones humanas ni como material con derechos exclusivos ya demostrados.
+
+## Cinco puertas independientes
+
+Cada registro necesita una decisión explícita para:
+
+1. **Editorial:** claridad, gramática, naturalidad y utilidad.
+2. **Semántica:** exactitud, razonamiento y coherencia de todos los turnos.
+3. **Similitud:** posibles coincidencias con material conocido; la herramienta no puede demostrar originalidad jurídica.
+4. **Privacidad:** ausencia de datos personales, secretos o información privada. Los escáneres son heurísticos y no detectan todo.
+5. **Derechos:** evaluación interna de procedencia y permiso de uso. Marcarla aprobada no es un dictamen jurídico ni concede exclusividad; la revisión legal sigue pendiente antes de publicar o comercializar.
+
+Cada puerta admite `pending`, `approved` o `rejected`. Si hay duda, conserva `pending`. No marques una puerta aprobada sin haber revisado el contenido correspondiente.
+
+## Almacenamiento y seguridad
+
+- Los paquetes G0.24/G0.25/G0.26 y la política original-first se validan antes de iniciar la revisión.
+- Las decisiones se guardan fuera del repositorio, por defecto en `~/.nova/reviews/original-corpus-decisions.jsonl`.
+- El registro local conserva IDs, hash de la fuente, revisor, fecha, estados y nota breve; no copia los textos de conversación.
+- Si un paquete fuente cambia, las decisiones antiguas se rechazan por hash y deben revisarse de nuevo.
+- Los paquetes originales permanecen intactos.
+- Los registros rechazados quedan excluidos. Para un caso dudoso, usa `pending` en lugar de `rejected`.
+- Validation/test se mantienen separados de train por familias completas, no por mensajes individuales.
+
+## Uso en Termux
+
+Desde la raíz del repositorio:
+
+```bash
+cd ~/NOVA-ALERT-1 || exit 1
+git pull --ff-only origin feat/nova-professional-experience || exit 1
+
+# Ver el estado inicial; no muestra conversaciones ni aprueba nada.
+python scripts/review_nova_original_corpus.py report
+
+# Revisar un registro por sesión.
+python scripts/review_nova_original_corpus.py review --reviewer-id revisor-local --limit 1
+
+# Consultar el progreso después de cada sesión.
+python scripts/review_nova_original_corpus.py report
+```
+
+En cada registro se muestran todos los turnos. Para cada puerta responde:
+
+- `a`: aprobar esa puerta después de revisarla.
+- `r`: rechazar el registro en esa puerta.
+- `p`: dejarla pendiente.
+- Enter: conservar el estado anterior.
+
+La nota es opcional; no escribas datos personales ni secretos. La herramienta guarda cada decisión al terminar el registro, por lo que una interrupción no borra las revisiones ya guardadas.
+
+Repite el comando `review` en sesiones separadas hasta terminar los registros que quieras evaluar. El límite por defecto es uno para que sea manejable desde el teléfono; se puede aumentar con `--limit 3`.
+
+## Exportación — solo después de revisar
+
+La exportación es una acción separada y requiere confirmación explícita:
+
+```bash
+python scripts/review_nova_original_corpus.py export --confirm-export
+```
+
+Solo se incluyen registros cuyas cinco puertas estén aprobadas. Se requieren al menos seis registros y tres grupos de familias para crear particiones no vacías. Todas las conversaciones de una misma familia y paquete permanecen juntas en una sola partición. El seed queda registrado para reproducibilidad.
+
+La salida predeterminada está fuera del repositorio en `~/.nova/corpora/original-reviewed`, con:
+
+- `train.approved.jsonl`
+- `validation.approved.jsonl`
+- `test.approved.jsonl`
+- `report.json`
+- `run_manifest.json`
+
+La exportación no inicia entrenamiento. Para entrenar seguirán siendo necesarias la revisión del corpus completo, la inspección de las particiones y una acción independiente con `nova_private.py train --confirm-training`. No subas decisiones, corpus aprobado, historial privado ni checkpoints a GitHub.
+
+## Límites y criterio
+
+La herramienta administra decisiones humanas; no determina si un texto es verdadero, natural, original, jurídicamente protegible o libre de toda información sensible. Los validadores automáticos y los anclajes de turnos son controles estructurales, no sustitutos de la revisión humana.
+
+El estado inicial esperado es 64 registros sin revisar, cero aprobados, entrenamiento deshabilitado y ningún checkpoint nuevo.
