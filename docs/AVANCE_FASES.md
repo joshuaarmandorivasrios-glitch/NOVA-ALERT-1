@@ -1246,3 +1246,18 @@ Se incorpora un banco separado de 16 diálogos originales, dos por cada una de o
 - [ ] Revisar manualmente naturalidad, exactitud, contexto, similitud, privacidad y derechos de cada diálogo.
 
 **Límite:** los 24 diálogos son borradores asistidos por IA. Los anclajes y las pruebas estructurales no sustituyen revisión humana ni conceden derechos exclusivos.
+
+
+## NOVA G0.26 — auditoría cruzada original-first (2026-12-28)
+
+- [x] Auditar conjuntamente G0.24 y G0.25 contra la política original-first.
+- [x] Comprobar IDs duplicados entre paquetes, procedencia, revisiones pendientes y elegibilidad de entrenamiento.
+- [x] Contabilizar respuestas del asistente y familias sin exponer el texto de los registros en el reporte.
+- [x] Añadir detección de respuestas idénticas y candidatos de similitud aproximada como señales no decisorias.
+- [x] Añadir pruebas positivas y negativas para duplicados, cambios de política, referencias externas y estados de revisión.
+- [x] Integrar auditoría y pruebas en GitHub Actions para push y pull_request.
+- [x] Mantener los registros en borrador; cero aprobados/elegibles y sin cambios de pesos/checkpoints.
+- [ ] Ejecutar G0.26 y la suite completa en Termux y verificar CI remoto.
+- [ ] Revisar manualmente los candidatos de similitud y cada registro antes de cualquier decisión editorial o de derechos.
+
+**Límite:** las señales heurísticas no demuestran plagio ni originalidad, y las pruebas no certifican calidad semántica. G0.26 es un gate de diagnóstico; no habilita entrenamiento.
