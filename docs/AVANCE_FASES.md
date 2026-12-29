@@ -1232,3 +1232,17 @@ Se incorpora un banco separado de 16 diálogos originales, dos por cada una de o
 - [ ] Revisar manualmente cada borrador; corregir o retirar ejemplos antes de considerar cualquier aprobación.
 
 **Límite:** el banco es material asistido por IA en estado de borrador. La validación estructural y los anclajes no demuestran por sí solos originalidad jurídica, exactitud universal ni calidad conversacional. No entrenar con estos registros.
+
+## NOVA G0.25 — diálogos originales de cuatro turnos (2026-12-28)
+
+- [x] Revisar rama, G0.22, G0.23, G0.24, política de procedencia y workflow antes de ampliar el banco.
+- [x] Crear 24 diálogos originales asistidos por IA en ocho familias, tres por familia.
+- [x] Extender cada diálogo a cuatro turnos completos y comprobar 96 respuestas del asistente mediante anclajes.
+- [x] Exigir procedencia individual alineada con G0.23, referencias externas vacías y revisiones pendientes.
+- [x] Añadir validador fail-closed y pruebas negativas para estructura, roles, procedencia, privacidad, anclajes y bloqueo de entrenamiento.
+- [x] Integrar rutas G0.25 en los filtros de push y pull_request y añadir validación al workflow Python.
+- [x] Mantener cero registros elegibles; no conectar al cargador ni modificar pesos/checkpoints.
+- [ ] Ejecutar G0.25 y la suite completa en Termux después del pull.
+- [ ] Revisar manualmente naturalidad, exactitud, contexto, similitud, privacidad y derechos de cada diálogo.
+
+**Límite:** los 24 diálogos son borradores asistidos por IA. Los anclajes y las pruebas estructurales no sustituyen revisión humana ni conceden derechos exclusivos.
