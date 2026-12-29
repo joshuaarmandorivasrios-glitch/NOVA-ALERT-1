@@ -1,4 +1,4 @@
-# NOVA G0.26 — auditoría cruzada del corpus original
+# NOVA G0.26 — paquete conversacional y auditoría cruzada
 
 ## Objetivo
 Consolidar el control de calidad de G0.24 y G0.25 antes de ampliar el corpus. La auditoría detecta IDs repetidos, respuestas idénticas, candidatos de similitud, familias y estados de revisión inconsistentes entre paquetes.
