@@ -292,7 +292,9 @@ class OriginalCorpusReviewTests(unittest.TestCase):
             confirm=True,
             overrides_path=overrides,
         )
-        exported = [json.loads(line) for line in (output / "train.approved.jsonl").read_text(encoding="utf-8").splitlines()]
+        exported = []
+        for split_name in ("train", "validation", "test"):
+            exported.extend(json.loads(line) for line in (output / f"{split_name}.approved.jsonl").read_text(encoding="utf-8").splitlines())
         corrected = next(row for row in exported if row["example_id"] == record_id)
         self.assertEqual(corrected["messages"][0]["content"], "¿Qué diferencia hay entre ahorrar e invertir?")
         self.assertEqual(corrected["provenance"]["override_version"], 1)
