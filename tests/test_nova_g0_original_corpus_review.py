@@ -1,0 +1,154 @@
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from nova_g0.dialogue_data import load_approved_dialogues
+from scripts.review_nova_original_corpus import (
+    DEFAULT_DECISIONS, GATES, STATES, DECISION_SCHEMA, _load_decisions,
+    build_report, export_approved, load_source_records, review_records,
+)
+
+
+class OriginalCorpusReviewTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        self.decisions = self.root / "decisions.jsonl"
+        self.records, self.hashes = load_source_records()
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def write_decisions(self, *, approved=True, count=None, source_hash_override=None):
+        selected = self.records if count is None else self.records[:count]
+        rows = []
+        for item in selected:
+            rows.append({
+                "schema": DECISION_SCHEMA,
+                "record_id": item["record_id"],
+                "source_pack": item["source_pack"],
+                "source_sha256": source_hash_override or self.hashes[item["source_pack"]],
+                "reviewer_id": "test-reviewer",
+                "reviewed_at": "2026-12-29T12:00:00+00:00",
+                "gates": {gate: ("approved" if approved else "pending") for gate in GATES},
+                "note": "Decisión sintética exclusiva de la prueba.",
+            })
+        self.decisions.write_text(
+            "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows),
+            encoding="utf-8",
+        )
+
+    def test_loads_all_original_first_drafts_without_approving_them(self):
+        self.assertEqual(len(self.records), 64)
+        self.assertEqual(len(self.hashes), 3)
+        self.assertTrue(all(item["content_origin"] == "ai_assisted_original_pending_human_review"
+                            for item in self.records))
+        self.assertTrue(all(item["messages"][-1]["role"] == "assistant" for item in self.records))
+
+    def test_cli_report_runs_as_a_script_from_repository_root(self):
+        root = Path(__file__).resolve().parents[1]
+        result = subprocess.run(
+            [sys.executable, str(root / "scripts/review_nova_original_corpus.py"),
+             "report", "--decisions", str(self.decisions)],
+            cwd=root, capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('"records_total": 64', result.stdout)
+        self.assertIn('"training_started": false', result.stdout)
+
+    def test_empty_report_keeps_all_records_unreviewed(self):
+        report = build_report(self.records, {})
+        self.assertEqual(report["records_total"], 64)
+        self.assertEqual(report["status_counts"]["not_reviewed"], 64)
+        self.assertFalse(report["training_enabled"])
+        self.assertFalse(report["training_started"])
+
+    def test_rejects_unknown_duplicate_and_stale_decisions(self):
+        self.write_decisions(count=1, source_hash_override="0" * 64)
+        with self.assertRaisesRegex(ValueError, "fuente cambió"):
+            _load_decisions(self.decisions, self.records, self.hashes)
+
+    def test_review_requires_explicit_gate_answers_and_saves_outside_repo(self):
+        with patch("builtins.input", side_effect=["a", "a", "a", "a", "a", "revisado"]):
+            result = review_records(
+                decisions_path=self.decisions,
+                reviewer_id="test-reviewer",
+                limit=1,
+            )
+        self.assertEqual(result["reviewed_now"], 1)
+        saved = _load_decisions(self.decisions, self.records, self.hashes)
+        row = next(iter(saved.values()))
+        self.assertTrue(all(row["gates"][gate] == "approved" for gate in GATES))
+        self.assertEqual(row["note"], "revisado")
+
+    def test_export_requires_explicit_confirmation(self):
+        self.write_decisions()
+        with self.assertRaisesRegex(ValueError, "confirm-export"):
+            export_approved(
+                decisions_path=self.decisions,
+                output_dir=self.root / "out",
+                seed=19,
+                confirm=False,
+            )
+
+    def test_export_refuses_records_with_pending_gates(self):
+        self.write_decisions(approved=False)
+        with self.assertRaisesRegex(ValueError, "seis registros totalmente aprobados"):
+            export_approved(
+                decisions_path=self.decisions,
+                output_dir=self.root / "out",
+                seed=19,
+                confirm=True,
+            )
+        self.assertFalse((self.root / "out").exists())
+
+    def test_export_is_grouped_disjoint_and_compatible_with_private_loader(self):
+        self.write_decisions(approved=True)
+        output = self.root / "approved"
+        report = export_approved(
+            decisions_path=self.decisions,
+            output_dir=output,
+            seed=20261229,
+            confirm=True,
+        )
+        self.assertEqual(report["records_approved"], 64)
+        self.assertEqual(sum(report["splits"].values()), 64)
+        self.assertTrue(all(report["splits"][name] > 0 for name in ("train", "validation", "test")))
+        loaded = {
+            name: load_approved_dialogues(output / f"{name}.approved.jsonl")
+            for name in ("train", "validation", "test")
+        }
+        ids = {name: {item.example_id for item in rows} for name, rows in loaded.items()}
+        self.assertFalse(ids["train"] & ids["validation"])
+        self.assertFalse(ids["train"] & ids["test"])
+        self.assertFalse(ids["validation"] & ids["test"])
+        split_by_family = {}
+        for split, rows in loaded.items():
+            for row in rows:
+                source = next(item for item in self.records if item["record_id"] == row.example_id)
+                group = f"{source['phase']}:{source['task_family']}"
+                split_by_family.setdefault(group, set()).add(split)
+        self.assertTrue(all(len(splits) == 1 for splits in split_by_family.values()))
+        manifest = json.loads((output / "run_manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["schema"], "nova-original-reviewed-run-v1")
+        self.assertFalse(report["training_started"])
+
+    def test_export_refuses_existing_output(self):
+        self.write_decisions()
+        output = self.root / "already-there"
+        output.mkdir()
+        with self.assertRaises(FileExistsError):
+            export_approved(
+                decisions_path=self.decisions,
+                output_dir=output,
+                seed=19,
+                confirm=True,
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()
