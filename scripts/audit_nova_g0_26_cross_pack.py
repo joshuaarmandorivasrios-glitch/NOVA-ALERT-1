@@ -5,7 +5,7 @@ from collections import Counter
 from difflib import SequenceMatcher
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-DEFAULT_PACKS=[ROOT/"data/own_data/drafts/nova_g0_24_original_dialogue_draft_pack.json",ROOT/"data/own_data/drafts/nova_g0_25_four_turn_original_dialogue_pack.json"]
+DEFAULT_PACKS=[ROOT/"data/own_data/drafts/nova_g0_24_original_dialogue_draft_pack.json",ROOT/"data/own_data/drafts/nova_g0_25_four_turn_original_dialogue_pack.json",ROOT/"data/own_data/drafts/nova_g0_26_six_turn_original_dialogue_pack.json"]
 DEFAULT_POLICY=ROOT/"data/own_data/policy/nova_original_corpus_policy.json"
 def normalize(s): return re.sub(r"\s+"," ",s.casefold()).strip()
 def rid(r): return str(r.get("record_id") or r.get("example_id") or "")
