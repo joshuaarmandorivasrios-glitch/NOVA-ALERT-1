@@ -37,7 +37,7 @@ class SubwordTokenizerTests(unittest.TestCase):
         self.assertEqual(first.fingerprint, second.fingerprint)
 
     def test_tie_breaking_is_deterministic(self):
-        records = [approved("a", "ab ab"), approved("b", "ac ac")]
+        records = [approved("a", "abab"), approved("b", "acac")]
         first = SubwordTokenizer.train_from_records(records, vocab_size=257)
         second = SubwordTokenizer.train_from_records(records, vocab_size=257)
         self.assertEqual(first.to_dict(), second.to_dict())
